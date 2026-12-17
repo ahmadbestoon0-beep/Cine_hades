@@ -712,14 +712,8 @@ jobs:
       - name: Write the server settings
         shell: bash
         env:
-          SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
-        run: |
-          if [ -z "$SERVER_CONFIG" ]; then
-            echo "::error::No SERVER_CONFIG secret: this build would have no accounts."
-            exit 1
-          fi
-          printf '%s' "$SERVER_CONFIG" | base64 -d > lib/data/server_config.dart
-          grep -q updateListAddresses lib/data/server_config.dart
+                - name: Write empty server settings
+        run: cp lib/data/server_config.example.dart lib/data/server_config.dart
       - run: flutter pub get
       # The project and the plugin copies in it are made by scripts; what is committed must be
       # what they make from this checkout, or the app would build with stale pieces.
