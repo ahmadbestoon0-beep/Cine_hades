@@ -582,8 +582,8 @@ class VyseWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(
         TextSpan(children: [
-          TextSpan(text: 'Vyse'),
-          TextSpan(text: 'TV', style: TextStyle(color: VyseColors.accent)),
+          TextSpan(text: 'Cine'),
+          TextSpan(text: 'Hades', style: TextStyle(color: VyseColors.accent)),
         ]),
         maxLines: 1,
         softWrap: false,
