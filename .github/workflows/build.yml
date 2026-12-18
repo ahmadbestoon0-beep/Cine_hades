@@ -1,4 +1,3 @@
-
 name: Cinehades iOS + Android Build
 
 on:
@@ -132,11 +131,16 @@ jobs:
           cache: gradle
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: "true"
 
       - name: Install Android CMake
         run: |
-          sdkmanager "cmake;3.22.1"
+          set -e
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "cmake;3.22.1"
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2
