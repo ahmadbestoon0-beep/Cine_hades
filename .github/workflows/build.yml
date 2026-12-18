@@ -1,5 +1,5 @@
 
-name: Cinehades iOS Build
+name: Cinehades iOS + Android Build
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cinehades-ios-${{ github.ref }}
+  group: cinehades-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -110,5 +110,76 @@ jobs:
         with:
           name: Cinehades-iOS-unsigned-IPA
           path: Cinehades-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Build Cinehades Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android CMake
+        run: |
+          sdkmanager "cmake;3.22.1"
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Check required Android project files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/data/server_config.example.dart
+          test -f android/app/build.gradle.kts
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          test -f mpv-build.lock.json
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Prepare server configuration
+        run: |
+          cp lib/data/server_config.example.dart lib/data/server_config.dart
+
+      - name: Initialize native submodules
+        run: |
+          git submodule update --init --recursive
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Verify APK
+        run: |
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          ls -lh build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload Cinehades Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
