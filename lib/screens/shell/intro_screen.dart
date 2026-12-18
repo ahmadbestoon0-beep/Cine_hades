@@ -41,7 +41,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     TweenSequenceItem(tween: ConstantTween(1.0), weight: 40),
   ]).animate(_c);
   late final _sweep = _seg(.54, .72, Curves.easeInOut);
-  late final _tagline = _seg(.76, .9);
+  late final _tagline = _seg(.5, .65);
   late final _exit = _seg(.92, 1, Curves.easeInCubic);
 
   @override
@@ -114,26 +114,13 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                 scale: 1 + exit * .06,
                 child: Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Opacity(
-                      opacity: _helm.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 14 * (1 - _helm.value)),
-                        child: _Helm(
-                          size: markSize,
-                          reveal: _reveal.value,
-                          power: _power.value,
-                          sweep: _sweep.value,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: markSize * .14),
                     _RisingWordmark(progress: _c.value, fontSize: wordSize),
                     const SizedBox(height: 14),
                     Opacity(
                       opacity: _tagline.value,
                       child: Transform.translate(
                         offset: Offset(0, 6 * (1 - _tagline.value)),
-                        child: const _SpacedText('FIND YOUR NEXT OBSESSION', spacing: 3.2),
+                        child: const _SpacedText('YOUR UNIVERSE OF ENTERTAINMENT', spacing: 2.4),
                       ),
                     ),
                   ]),
@@ -292,13 +279,13 @@ class _RisingWordmark extends StatelessWidget {
   final double progress;
   final double fontSize;
 
-  static const _letters = ['V', 'y', 's', 'e', 'T', 'V'];
+  static const _letters = ['C', 'i', 'n', 'e', 'H', 'a', 'd', 'e', 's'];
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < _letters.length; i++)
           Builder(builder: (_) {
-            final start = .58 + i * .035;
+            final start = .08 + i * .035;
             final t = Curves.easeOutCubic.transform(((progress - start) / .14).clamp(0.0, 1.0));
             final tv = i >= 4;
             return Opacity(
