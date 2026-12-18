@@ -4306,11 +4306,20 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   /// "Load local file…": a subtitle file of your own. Windows and Android open the system's
   /// picker at once (1.1.0 only had a box to type a path into on a phone, which Android doesn't
   /// let an app read anyway); elsewhere, or on a device without a picker (many TVs), the path
-  /// is asked for, with a Browse button on a Mac or Linux.
-  Future<void> _loadLocalSubtitle() async {
+  /// is asked for, with a Browse button on a Mac or Linux. 
+    Future<void> _loadLocalSubtitle() async {
     String? picked;
     var asked = false;
-    if (Platform.isWindows || Platform.isAndroid) {
+    if (Platform.isIOS) {
+      try {
+        final r = await FilePicker.platform.pickFiles(type: FileType.any);
+        picked = r?.files.single.path;
+        asked = true;
+      } catch (e) {
+        SubLog.line('LOCAL: iOS picker failed ($e)');
+      }
+    }
+    if (!asked && (Platform.isWindows || Platform.isAndroid)) {
       try {
         picked = await _systemSubtitlePicker();
         asked = true;
