@@ -96,6 +96,7 @@ dependencies:
   vyse_whisper:
     path: packages/vyse_whisper
   path_provider: ^2.1.6
+  file_picker: ^8.0.0
   flutter_secure_storage: ^10.3.4
   # (named for lib/core/platform/webos_secrets.dart, which stands in front of the plugin's store on an LG TV)
   flutter_secure_storage_platform_interface: ^2.1.1
