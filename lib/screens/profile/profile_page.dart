@@ -3820,16 +3820,6 @@ class _AboutTab extends StatelessWidget {
           );
         },
       ),
-      _Section(
-        title: 'Community',
-        children: [
-          _Row(
-            title: 'Discord',
-            subtitle: 'News, help and a place to say what you want next.',
-            trailing: _SmallButton(label: 'Join', icon: Icons.open_in_new_rounded, onTap: () => openDiscord(context)),
-          ),
-        ],
-      ),
     ],
   );
 }
