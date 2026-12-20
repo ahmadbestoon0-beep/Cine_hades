@@ -690,20 +690,6 @@ class _Footer extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        Pressable(
-          onTap: () => openDiscord(context),
-          builder: (context, hovered, _) => Padding(
-            padding: const EdgeInsets.fromLTRB(0, 6, 16, 6),
-            child: Text(
-              'Discord',
-              style: TextStyle(
-                fontSize: 12,
-                color: hovered ? VyseColors.text : VyseColors.textFaint,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
         Text(
           'This product uses the TMDB API but is not endorsed or certified by TMDB.',
           style: TextStyle(fontSize: 11, color: VyseColors.textFaint),
