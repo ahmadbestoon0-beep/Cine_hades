@@ -1,124 +1,80 @@
-name: Cinehades iOS + Android Build
+
+name: Cinehades TV Build
 
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Select TV platform
+        type: choice
+        default: both
+        options:
+          - both
+          - android-tv
+          - samsung-tizen
+
   push:
-    branches:
-      - main
+    branches: [main]
 
-permissions:
-  contents: read
-
-concurrency:
-  group: cinehades-build-${{ github.ref }}
-  cancel-in-progress: true
+env:
+  FLUTTER_VERSION: 3.47.1
 
 jobs:
-  ios:
-    name: Build Cinehades iOS IPA
-    runs-on: macos-26-intel
-    timeout-minutes: 90
+
+  # Decide which TV builds should run
+  plan:
+    name: Select TV builds
+    runs-on: ubuntu-24.04
+    outputs:
+      android: ${{ steps.pick.outputs.android }}
+      tizen: ${{ steps.pick.outputs.tizen }}
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.1'
-          channel: stable
-          cache: true
-
-      - name: Enable Swift Package Manager
-        run: flutter config --enable-swift-package-manager
-
-      - name: Check required project files
+      - id: pick
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PLATFORM: ${{ inputs.platform }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          test -f pubspec.yaml
-          test -f lib/data/server_config.example.dart
-          test -f packages/vyse_usenet/binaries/vyse-usenet-ios-arm64.xcframework.zip
-          test -f packages/vyse_whisper/tool/build_apple.sh
-          test -f packages/vyse_whisper/tool/check_app.sh
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            PICK="$PLATFORM"
+          else
+            PICK=$(printf '%s' "$MESSAGE" |
+              grep -oE '\[(both|android-tv|samsung-tizen)\]' |
+              tr -d '[]' |
+              tr '\n' ' ' || true)
+          fi
 
-      - name: Prepare server configuration
-        run: |
-          cp lib/data/server_config.example.dart lib/data/server_config.dart
+          echo "Selected: $PICK"
 
-      - name: Prepare iOS streaming engines
-        run: |
-          set -e
-          rm -rf packages/vyse_usenet/ios/VyseUsenet-ios.xcframework
-          unzip -q packages/vyse_usenet/binaries/vyse-usenet-ios-arm64.xcframework.zip \
-            -d packages/vyse_usenet/ios/
+          if [[ "$PICK" == *"both"* ]] ||
+             [[ "$PICK" == *"android-tv"* ]]; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=false" >> "$GITHUB_OUTPUT"
+          fi
 
-          test -f packages/vyse_usenet/ios/VyseUsenet-ios.xcframework/Info.plist
-          test -f packages/vyse_usenet/ios/VyseUsenet-ios.xcframework/ios-arm64/libvyse_usenet.a
+          if [[ "$PICK" == *"both"* ]] ||
+             [[ "$PICK" == *"samsung-tizen"* ]]; then
+            echo "tizen=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tizen=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Initialize whisper.cpp
-        run: |
-          git submodule update --init --recursive third_party/whisper.cpp
-          test -f third_party/whisper.cpp/CMakeLists.txt
+  # =====================================================
+  # HOMATICS BOX R LITE 4K - ANDROID TV
+  # =====================================================
 
-      - name: Build whisper.cpp for iOS
-        run: |
-          bash packages/vyse_whisper/tool/build_apple.sh \
-            ios \
-            packages/vyse_whisper/darwin/VyseWhisper.xcframework
-
-      - name: Install Flutter dependencies
-        run: flutter pub get
-
-      - name: Generate iOS build configuration
-        run: flutter build ios --config-only --release --no-codesign
-
-      - name: Resolve iOS Swift packages
-        run: |
-          xcodebuild -resolvePackageDependencies \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner
-
-      - name: Build unsigned iOS application
-        run: flutter build ios --release --no-codesign
-
-      - name: Verify streaming engines
-        run: |
-          bash packages/vyse_usenet/tool/one_go_runtime.sh \
-            build/ios/iphoneos/Runner.app
-
-      - name: Verify whisper.cpp integration
-        run: |
-          bash packages/vyse_whisper/tool/check_app.sh \
-            build/ios/iphoneos/Runner.app
-
-      - name: Create unsigned IPA
-        run: |
-          set -e
-          rm -rf Payload
-          mkdir -p Payload
-          cp -R build/ios/iphoneos/Runner.app Payload/
-          cd Payload
-          zip -qry ../Cinehades-unsigned.ipa Runner.app
-          cd ..
-          test -s Cinehades-unsigned.ipa
-
-      - name: Upload Cinehades IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: Cinehades-iOS-unsigned-IPA
-          path: Cinehades-unsigned.ipa
-          if-no-files-found: error
-          retention-days: 7
-
-  android:
-    name: Build Cinehades Android APK
+  android-tv:
+    name: Cinehades - Homatics Android TV
+    needs: plan
+    if: ${{ needs.plan.outputs.android == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Cinehades
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -127,156 +83,179 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-          cache: gradle
+          java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
-          log-accepted-android-sdk-licenses: "true"
-
-      - name: Install Android CMake
-        run: |
-          set -e
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install "cmake;3.22.1"
-
-      - name: Install Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.1'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
-      - name: Check required Android project files
+      - name: Write Cinehades server settings
+        shell: bash
+        env:
+          SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
         run: |
-          test -f pubspec.yaml
-          test -f lib/data/server_config.example.dart
-          test -f android/app/build.gradle.kts
-          test -f android/gradle/wrapper/gradle-wrapper.properties
-          test -f mpv-build.lock.json
-          test -f third_party/llama.cpp/CMakeLists.txt
-          test -f third_party/whisper.cpp/CMakeLists.txt
+          if [ -z "$SERVER_CONFIG" ]; then
+            echo "::error::Missing SERVER_CONFIG secret"
+            exit 1
+          fi
 
-      - name: Prepare server configuration
-        run: |
-          cp lib/data/server_config.example.dart lib/data/server_config.dart
+          printf '%s' "$SERVER_CONFIG" |
+            base64 -d > lib/data/server_config.dart
 
-      - name: Initialize native submodules
-        run: |
-          git submodule update --init --recursive
-          test -f third_party/llama.cpp/CMakeLists.txt
-          test -f third_party/whisper.cpp/CMakeLists.txt
+          grep -q updateListAddresses lib/data/server_config.dart
 
-      - name: Install Flutter dependencies
+      - name: Install dependencies
         run: flutter pub get
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build Android TV APK
+        run: flutter build apk --release --split-per-abi
 
-      - name: Verify APK
+      - name: Check Whisper native library
         run: |
-          test -s build/app/outputs/flutter-apk/app-release.apk
-          ls -lh build/app/outputs/flutter-apk/app-release.apk
+          bad=0
 
-      - name: Upload Cinehades Android APK
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            abi="$(basename "$apk" |
+              sed -E 's/^app-(.*)-release\.apk$/\1/')"
+
+            rm -f /tmp/llama.so
+
+            if ! unzip -p "$apk" \
+              "lib/$abi/libvysetv_llama.so" \
+              > /tmp/llama.so 2>/dev/null ||
+              [ ! -s /tmp/llama.so ]; then
+
+              if [ "$abi" = arm64-v8a ]; then
+                echo "::error::Missing ARM64 Whisper library"
+                bad=1
+              else
+                echo "::warning::Whisper library unavailable for $abi"
+              fi
+
+              continue
+            fi
+
+            syms="$(readelf -W --dyn-syms /tmp/llama.so)"
+
+            for s in \
+              vysetv_whisper_open \
+              vysetv_whisper_close \
+              vysetv_whisper_abort \
+              vysetv_whisper_transcribe \
+              vysetv_whisper_free \
+              vysetv_vad_probs; do
+
+              if ! grep -q -E \
+                "FUNC +GLOBAL +DEFAULT +[0-9]+ $s\$" \
+                <<< "$syms"; then
+                echo "::error::$abi missing $s"
+                bad=1
+              fi
+            done
+
+            echo "Checked $abi"
+          done
+
+          exit "$bad"
+
+      - name: Upload Homatics Android TV APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Cinehades-Android-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: cinehades-homatics-android-tv
+          path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
           retention-days: 7
-  windows:
-    name: Build Cinehades Windows
-    runs-on: windows-latest
-    timeout-minutes: 90
+
+  # =====================================================
+  # SAMSUNG DU8000 - TIZEN SMART TV
+  # =====================================================
+
+  samsung-tizen:
+    name: Cinehades - Samsung Tizen TV
+    needs: plan
+    if: ${{ needs.plan.outputs.tizen == 'true' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Cinehades
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
+      - name: Check Tizen SDK licence
+        env:
+          TIZEN_SDK_LICENSE: ${{ vars.TIZEN_SDK_LICENSE }}
+        run: |
+          if [ "$TIZEN_SDK_LICENSE" != "accepted" ]; then
+            echo "::error::Accept the Tizen SDK licence and set TIZEN_SDK_LICENSE to accepted."
+            exit 1
+          fi
+
+      - name: Write Cinehades server settings
+        shell: bash
+        env:
+          SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
+        run: |
+          if [ -z "$SERVER_CONFIG" ]; then
+            echo "::error::Missing SERVER_CONFIG secret"
+            exit 1
+          fi
+
+          printf '%s' "$SERVER_CONFIG" |
+            base64 -d > lib/data/server_config.dart
+
+          grep -q updateListAddresses lib/data/server_config.dart
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
-          flutter-version: '3.47.1'
-          channel: stable
-          cache: true
+          dotnet-version: 8.0.x
 
-      - name: Check required Windows project files
-        shell: bash
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Tizen SDK and Flutter Tizen
+        run: bash tool/tizen/setup.sh --accept-tizen-sdk-license
+
+      - name: Cache TV converter
+        uses: actions/cache@v4
+        with:
+          path: native/tvconv/build/cache
+          key: tvconv-tizen-${{ hashFiles('native/tvconv/build.py') }}
+
+      - name: Build Cinehades for Samsung Tizen
+        run: bash tool/tizen/build.sh
+
+      - name: Check generated Samsung packages
         run: |
-          test -f pubspec.yaml
-          test -f lib/data/server_config.example.dart
-          test -f windows/CMakeLists.txt
-          test -f windows/tool/install-patched-engine.ps1
-          test -f packages/vyse_usenet/binaries/vyse-usenet-windows-amd64.zip
-          test -f packages/torrserver_flutter/binaries/torrserver-windows-amd64.zip
-          test -f third_party/llama.cpp/CMakeLists.txt
-          test -f third_party/whisper.cpp/CMakeLists.txt
+          echo "Checking Cinehades Tizen packages..."
 
-      - name: Prepare server configuration
-        shell: bash
-        run: |
-          cp lib/data/server_config.example.dart lib/data/server_config.dart
+          if ! ls build/tizen/*.tpk >/dev/null 2>&1; then
+            echo "::error::No Tizen packages were generated"
+            exit 1
+          fi
 
-      - name: Initialize native submodules
-        shell: bash
-        run: |
-          git submodule update --init --recursive
-          test -f third_party/llama.cpp/CMakeLists.txt
-          test -f third_party/whisper.cpp/CMakeLists.txt
+          for package in build/tizen/*.tpk; do
+            echo "Generated: $package"
+            ls -lh "$package"
+          done
 
-      - name: Install Flutter dependencies
-        run: flutter pub get
-
-      # The player needs the patched Windows engine (video under the UI).
-      - name: Install patched Windows engine
-        shell: pwsh
-        run: |
-          flutter precache --windows
-          ./windows/tool/install-patched-engine.ps1
-
-      - name: Build Windows release
-        run: flutter build windows --release
-
-      - name: Verify Windows build
-        shell: bash
-        run: |
-          test -s build/windows/x64/runner/Release/vyse_tv.exe
-          ls -lh build/windows/x64/runner/Release
-
-      - name: Create Windows ZIP
-        shell: pwsh
-        run: |
-          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath Cinehades-Windows.zip
-          if (-not (Test-Path Cinehades-Windows.zip)) { throw 'zip was not created' }
-
-      - name: Upload Cinehades Windows ZIP
+      - name: Upload Samsung Tizen packages
         uses: actions/upload-artifact@v4
         with:
-          name: Cinehades-Windows-ZIP
-          path: Cinehades-Windows.zip
+          name: cinehades-samsung-tizen
+          path: build/tizen/*.tpk
           if-no-files-found: error
-          retention-days: 7
-
-      # Optional installer: a failure here does not fail the build.
-      - name: Create Windows installer
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)').Matches[0].Groups[1].Value
-          New-Item -ItemType Directory -Force -Path installer-out | Out-Null
-          & $iscc "/DAppVersion=$ver" "/Oinstaller-out" windows\installer\vysetv.iss
-
-      - name: Upload Cinehades Windows installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: Cinehades-Windows-Installer
-          path: installer-out/*.exe
-          if-no-files-found: ignore
           retention-days: 7
