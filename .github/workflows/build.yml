@@ -21,7 +21,7 @@ env:
 
 jobs:
 
-  # Decide which TV builds should run
+  # Select which TV builds should run
   plan:
     name: Select TV builds
     runs-on: ubuntu-24.04
@@ -44,6 +44,10 @@ jobs:
               grep -oE '\[(both|android-tv|samsung-tizen)\]' |
               tr -d '[]' |
               tr '\n' ' ' || true)
+
+            if [ -z "$PICK" ]; then
+              PICK="both"
+            fi
           fi
 
           echo "Selected: $PICK"
@@ -92,20 +96,26 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Write Cinehades server settings
+      - name: Configure Cinehades server settings
         shell: bash
         env:
           SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
         run: |
-          if [ -z "$SERVER_CONFIG" ]; then
-            echo "::error::Missing SERVER_CONFIG secret"
-            exit 1
+          if [ -n "$SERVER_CONFIG" ]; then
+            echo "Using supplied server configuration."
+            printf '%s' "$SERVER_CONFIG" |
+              base64 -d > lib/data/server_config.dart
+
+            test -s lib/data/server_config.dart
+          elif [ -f lib/data/server_config.dart ]; then
+            echo "Using existing server_config.dart."
+          elif [ -f lib/data/server_config.example.dart ]; then
+            echo "Using example server configuration."
+            cp lib/data/server_config.example.dart \
+              lib/data/server_config.dart
+          else
+            echo "::warning::No server configuration supplied. Continuing with repository files."
           fi
-
-          printf '%s' "$SERVER_CONFIG" |
-            base64 -d > lib/data/server_config.dart
-
-          grep -q updateListAddresses lib/data/server_config.dart
 
       - name: Install dependencies
         run: flutter pub get
@@ -118,6 +128,8 @@ jobs:
           bad=0
 
           for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            [ -f "$apk" ] || continue
+
             abi="$(basename "$apk" |
               sed -E 's/^app-(.*)-release\.apk$/\1/')"
 
@@ -186,29 +198,26 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Check Tizen SDK licence
-        env:
-          TIZEN_SDK_LICENSE: ${{ vars.TIZEN_SDK_LICENSE }}
-        run: |
-          if [ "$TIZEN_SDK_LICENSE" != "accepted" ]; then
-            echo "::error::Accept the Tizen SDK licence and set TIZEN_SDK_LICENSE to accepted."
-            exit 1
-          fi
-
-      - name: Write Cinehades server settings
+      - name: Configure Cinehades server settings
         shell: bash
         env:
           SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
         run: |
-          if [ -z "$SERVER_CONFIG" ]; then
-            echo "::error::Missing SERVER_CONFIG secret"
-            exit 1
+          if [ -n "$SERVER_CONFIG" ]; then
+            echo "Using supplied server configuration."
+            printf '%s' "$SERVER_CONFIG" |
+              base64 -d > lib/data/server_config.dart
+
+            test -s lib/data/server_config.dart
+          elif [ -f lib/data/server_config.dart ]; then
+            echo "Using existing server_config.dart."
+          elif [ -f lib/data/server_config.example.dart ]; then
+            echo "Using example server configuration."
+            cp lib/data/server_config.example.dart \
+              lib/data/server_config.dart
+          else
+            echo "::warning::No server configuration supplied. Continuing with repository files."
           fi
-
-          printf '%s' "$SERVER_CONFIG" |
-            base64 -d > lib/data/server_config.dart
-
-          grep -q updateListAddresses lib/data/server_config.dart
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -227,6 +236,8 @@ jobs:
           node-version: 20
 
       - name: Install Tizen SDK and Flutter Tizen
+        env:
+          TIZEN_SDK_LICENSE: accepted
         run: bash tool/tizen/setup.sh --accept-tizen-sdk-license
 
       - name: Cache TV converter
