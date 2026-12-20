@@ -1,8 +1,7 @@
 <p align="center">
   <img src="assets/brand/cinehades_logo.png"
        width="140"
-       alt="Cinehades">
-</p>
+       alt="Cinehades"></p>
 <h1 align="center">Cinehades</h1>
 <p align="center">
   Everything you watch, in one app.<br>
