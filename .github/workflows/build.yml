@@ -187,3 +187,96 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
+  windows:
+    name: Build Cinehades Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Check required Windows project files
+        shell: bash
+        run: |
+          test -f pubspec.yaml
+          test -f lib/data/server_config.example.dart
+          test -f windows/CMakeLists.txt
+          test -f windows/tool/install-patched-engine.ps1
+          test -f packages/vyse_usenet/binaries/vyse-usenet-windows-amd64.zip
+          test -f packages/torrserver_flutter/binaries/torrserver-windows-amd64.zip
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Prepare server configuration
+        shell: bash
+        run: |
+          cp lib/data/server_config.example.dart lib/data/server_config.dart
+
+      - name: Initialize native submodules
+        shell: bash
+        run: |
+          git submodule update --init --recursive
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      # The player needs the patched Windows engine (video under the UI).
+      - name: Install patched Windows engine
+        shell: pwsh
+        run: |
+          flutter precache --windows
+          ./windows/tool/install-patched-engine.ps1
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Verify Windows build
+        shell: bash
+        run: |
+          test -s build/windows/x64/runner/Release/vyse_tv.exe
+          ls -lh build/windows/x64/runner/Release
+
+      - name: Create Windows ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath Cinehades-Windows.zip
+          if (-not (Test-Path Cinehades-Windows.zip)) { throw 'zip was not created' }
+
+      - name: Upload Cinehades Windows ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-Windows-ZIP
+          path: Cinehades-Windows.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      # Optional installer: a failure here does not fail the build.
+      - name: Create Windows installer
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force -Path installer-out | Out-Null
+          & $iscc "/DAppVersion=$ver" "/Oinstaller-out" windows\installer\vysetv.iss
+
+      - name: Upload Cinehades Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-Windows-Installer
+          path: installer-out/*.exe
+          if-no-files-found: ignore
+          retention-days: 7
