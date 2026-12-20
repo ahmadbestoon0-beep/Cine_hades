@@ -226,7 +226,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 _Part('Backup & Restore', 'Your settings, libraries and addons to a file, the clipboard or a browser, and back', Icons.settings_backup_restore_rounded, (_) => const BackupSettingsView()),
               ]),
             _Tab.about => _Parts(tab: 'About', open: _askedOf(_Tab.about), parts: [
-                _Part('About CineHades', 'Its version, , Icons.info_outline_rounded, (_) => const _AboutTab()),
+            _Part('About CineHades', 'Its version, updates and where to find us', Icons.info_outline_rounded, (_) => const _AboutTab()),
                 _Part('Danger zone', "Resets that can't be undone", Icons.warning_amber_rounded, (_) => const _DangerTab()),
               ]),
           },
