@@ -1,48 +1,101 @@
 
-name: Cinehades Windows Build
+name: Cinehades TV Build
 
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Select TV platform
+        type: choice
+        default: both
+        options:
+          - both
+          - android-tv
+          - samsung-tizen
 
   push:
-    branches:
-      - main
+    branches: [main]
 
 env:
   FLUTTER_VERSION: 3.47.1
 
 jobs:
-  windows:
-    name: Cinehades - Windows PC
-    runs-on: windows-2022
-    timeout-minutes: 150
+
+  # Select which TV builds should run
+  plan:
+    name: Select TV builds
+    runs-on: ubuntu-24.04
+    outputs:
+      android: ${{ steps.pick.outputs.android }}
+      tizen: ${{ steps.pick.outputs.tizen }}
 
     steps:
-      # 1. Download source
+      - id: pick
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PLATFORM: ${{ inputs.platform }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            PICK="$PLATFORM"
+          else
+            PICK=$(printf '%s' "$MESSAGE" |
+              grep -oE '\[(both|android-tv|samsung-tizen)\]' |
+              tr -d '[]' |
+              tr '\n' ' ' || true)
+
+            if [ -z "$PICK" ]; then
+              PICK="both"
+            fi
+          fi
+
+          echo "Selected: $PICK"
+
+          if [[ "$PICK" == *"both"* ]] ||
+             [[ "$PICK" == *"android-tv"* ]]; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [[ "$PICK" == *"both"* ]] ||
+             [[ "$PICK" == *"samsung-tizen"* ]]; then
+            echo "tizen=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tizen=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # =====================================================
+  # HOMATICS BOX R LITE 4K - ANDROID TV
+  # =====================================================
+
+  android-tv:
+    name: Cinehades - Homatics Android TV
+    needs: plan
+    if: ${{ needs.plan.outputs.android == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
       - name: Checkout Cinehades
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      # 2. Enable Windows Developer Mode
-      - name: Enable Windows Developer Mode
-        shell: pwsh
-        run: |
-          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" `
-            /t REG_DWORD `
-            /f `
-            /v AllowDevelopmentWithoutDevLicense `
-            /d 1
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
 
-      # 3. Install Flutter
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.1
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
-      # 4. Configure Cinehades server
       - name: Configure Cinehades server settings
         shell: bash
         env:
@@ -52,99 +105,168 @@ jobs:
             echo "Using supplied server configuration."
             printf '%s' "$SERVER_CONFIG" |
               base64 -d > lib/data/server_config.dart
+
             test -s lib/data/server_config.dart
-
           elif [ -f lib/data/server_config.dart ]; then
-            echo "Using existing server configuration."
-
+            echo "Using existing server_config.dart."
           elif [ -f lib/data/server_config.example.dart ]; then
+            echo "Using example server configuration."
             cp lib/data/server_config.example.dart \
               lib/data/server_config.dart
-
           else
-            echo "::warning::No server configuration found."
+            echo "::warning::No server configuration supplied. Continuing with repository files."
           fi
 
-      # 5. Install Flutter dependencies
       - name: Install dependencies
         run: flutter pub get
 
-      # 6. Prepare Windows engine
-      - name: Enable Windows desktop
-        run: flutter config --enable-windows-desktop
+      - name: Build Android TV APK
+        run: flutter build apk --release --split-per-abi
 
-      - name: Precache Windows engine
-        run: flutter precache --windows
-
-      # 7. Install the REQUIRED patched engine
-      - name: Install Cinehades patched Windows engine
-        shell: pwsh
+      - name: Check Whisper native library
         run: |
-          $script = "windows/tool/install-patched-engine.ps1"
+          bad=0
 
-          if (!(Test-Path $script)) {
-            Write-Error "Patched engine installer not found: $script"
-            exit 1
-          }
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            [ -f "$apk" ] || continue
 
-          ./windows/tool/install-patched-engine.ps1
+            abi="$(basename "$apk" |
+              sed -E 's/^app-(.*)-release\.apk$/\1/')"
 
-      # 8. Verify patched engine
-      - name: Verify Windows engine
-        shell: pwsh
-        run: |
-          $engine = "$env:LOCALAPPDATA\Pub\Cache"
+            rm -f /tmp/llama.so
 
-          Write-Host "Patched engine installation step completed."
-          flutter doctor -v
+            if ! unzip -p "$apk" \
+              "lib/$abi/libvysetv_llama.so" \
+              > /tmp/llama.so 2>/dev/null ||
+              [ ! -s /tmp/llama.so ]; then
 
-      # 9. Clean previous CMake files
-      - name: Clean previous Windows build
-        run: flutter clean
+              if [ "$abi" = arm64-v8a ]; then
+                echo "::error::Missing ARM64 Whisper library"
+                bad=1
+              else
+                echo "::warning::Whisper library unavailable for $abi"
+              fi
 
-      - name: Restore dependencies
-        run: flutter pub get
+              continue
+            fi
 
-      # 10. Build Cinehades
-      - name: Build Cinehades Windows Release
-        run: flutter build windows --release
+            syms="$(readelf -W --dyn-syms /tmp/llama.so)"
 
-      # 11. Verify executable
-      - name: Verify Cinehades executable
-        shell: pwsh
-        run: |
-          $folder = "build/windows/x64/runner/Release"
+            for s in \
+              vysetv_whisper_open \
+              vysetv_whisper_close \
+              vysetv_whisper_abort \
+              vysetv_whisper_transcribe \
+              vysetv_whisper_free \
+              vysetv_vad_probs; do
 
-          if (!(Test-Path $folder)) {
-            Write-Error "Windows Release folder missing."
-            exit 1
-          }
+              if ! grep -q -E \
+                "FUNC +GLOBAL +DEFAULT +[0-9]+ $s\$" \
+                <<< "$syms"; then
+                echo "::error::$abi missing $s"
+                bad=1
+              fi
+            done
 
-          $exe = Get-ChildItem $folder -Filter "*.exe" |
-            Select-Object -First 1
+            echo "Checked $abi"
+          done
 
-          if (!$exe) {
-            Write-Error "No Windows executable generated."
-            exit 1
-          }
+          exit "$bad"
 
-          Write-Host "Cinehades executable: $($exe.Name)"
-          Get-ChildItem $folder
-
-      # 12. Package Windows application
-      - name: Package Cinehades Windows
-        shell: pwsh
-        run: |
-          Compress-Archive `
-            -Path "build/windows/x64/runner/Release/*" `
-            -DestinationPath "Cinehades-Windows.zip" `
-            -Force
-
-      # 13. Upload final build
-      - name: Upload Cinehades Windows
+      - name: Upload Homatics Android TV APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Cinehades-Windows-PC
-          path: Cinehades-Windows.zip
+          name: cinehades-homatics-android-tv
+          path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
+
+  # =====================================================
+  # SAMSUNG DU8000 - TIZEN SMART TV
+  # =====================================================
+
+  samsung-tizen:
+    name: Cinehades - Samsung Tizen TV
+    needs: plan
+    if: ${{ needs.plan.outputs.tizen == 'true' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout Cinehades
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure Cinehades server settings
+        shell: bash
+        env:
+          SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
+        run: |
+          if [ -n "$SERVER_CONFIG" ]; then
+            echo "Using supplied server configuration."
+            printf '%s' "$SERVER_CONFIG" |
+              base64 -d > lib/data/server_config.dart
+
+            test -s lib/data/server_config.dart
+          elif [ -f lib/data/server_config.dart ]; then
+            echo "Using existing server_config.dart."
+          elif [ -f lib/data/server_config.example.dart ]; then
+            echo "Using example server configuration."
+            cp lib/data/server_config.example.dart \
+              lib/data/server_config.dart
+          else
+            echo "::warning::No server configuration supplied. Continuing with repository files."
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Tizen SDK and Flutter Tizen
+        env:
+          TIZEN_SDK_LICENSE: accepted
+        run: bash tool/tizen/setup.sh --accept-tizen-sdk-license
+
+      - name: Cache TV converter
+        uses: actions/cache@v4
+        with:
+          path: native/tvconv/build/cache
+          key: tvconv-tizen-${{ hashFiles('native/tvconv/build.py') }}
+
+      - name: Build Cinehades for Samsung Tizen
+        run: bash tool/tizen/build.sh
+
+      - name: Check generated Samsung packages
+        run: |
+          echo "Checking Cinehades Tizen packages..."
+
+          if ! ls build/tizen/*.tpk >/dev/null 2>&1; then
+            echo "::error::No Tizen packages were generated"
+            exit 1
+          fi
+
+          for package in build/tizen/*.tpk; do
+            echo "Generated: $package"
+            ls -lh "$package"
+          done
+
+      - name: Upload Samsung Tizen packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinehades-samsung-tizen
+          path: build/tizen/*.tpk
+          if-no-files-found: error
+          retention-days: 7
