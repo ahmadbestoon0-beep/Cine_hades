@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_settings.dart';
+import 'christmas.dart';
 import 'platform/platform_detector.dart' show PlatformDetector;
 import 'tv_theme.dart';
 
@@ -124,6 +125,8 @@ String? get appFont => defaultTargetPlatform == TargetPlatform.windows ? 'Segoe 
 /// logo's monochrome where there isn't.
 ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
   final picked = AppSettings.theme;
+  final fx = fxSchemes[picked.id];
+  if (fx != null && brightness == Brightness.dark) return fx;
   if (!AppSettings.solidStyle) return glowScheme(picked.color, brightness);
   if (picked.id != 'vyse') return ColorScheme.fromSeed(seedColor: picked.color, brightness: brightness);
   return system ?? monoScheme(brightness);
