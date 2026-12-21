@@ -51,6 +51,7 @@ import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'core/frame_timing.dart';
+import 'core/christmas.dart';
 import 'core/selftest.dart';
 import 'core/platform/smooth_motion.dart';
 import 'core/interface_scale.dart';
@@ -427,13 +428,15 @@ class VyseApp extends StatelessWidget {
                 WindowBackground.follow(VyseColors.bg);
                 // (a TV: Settings > Appearance > Interface > Show frame timing, over everything;
                 // Settings > Appearance > Interface size: everything, menus and sheets too)
-                return FrameTimingReadout(
+                final app = FrameTimingReadout(
                   child: InterfaceScale(
                     child: _TvTextSize(
                       child: MacFullScreenScope(child: withThemeAccent(DpadRoot(onBack: () => rootNavigatorKey.currentState?.maybePop(), child: WindowBarLayer(child: child ?? const SizedBox.shrink())))),
                     ),
                   ),
                 );
+                // themed looks (Christmas, Heaven, Hell, Cyberpunk, Aurora): a moving backdrop over everything, not on a TV
+                return ChristmasBackdrop(theme: AppSettings.themeId.value, enabled: fxThemeIds.contains(AppSettings.themeId.value) && !tvLook, child: app);
               },
             ),
           ),
