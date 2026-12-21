@@ -92,6 +92,7 @@ import 'sources_page.dart';
 import 'volume_slider.dart';
 import '../../media_servers/media_servers.dart' show serverError;
 import 'subtitle_sync_panel.dart';
+import '../../core/christmas.dart' show ChristmasBackdrop;
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/nav_sections.dart';
 
@@ -774,7 +775,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+  WidgetsBinding.instance.addPostFrameCallback((_) => ChristmasBackdrop.paused.value = true); 
+  WidgetsBinding.instance.addObserver(this);
     _picture.attach();
     AppSettings.videoBrightness.addListener(_pictureBrightnessChanged);
     TitleFacts.language(widget.media).then((l) {
@@ -1027,6 +1029,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    ChristmasBackdrop.paused.value = false;
     WidgetsBinding.instance.removeObserver(this);
     AppSettings.videoBrightness.removeListener(_pictureBrightnessChanged);
     _warningTimer?.cancel();
