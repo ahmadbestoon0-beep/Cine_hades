@@ -11,12 +11,14 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 
 import '../data/playback/intro_db.dart' show Segment, SegmentKind;
 import '../data/playback/outside_play.dart';
+import '../data/playback/stream_proxy.dart' show qualityLabel;
 import '../data/sources/sources.dart' show StreamSource;
 import '../data/subtitles/subtitles.dart' as sub;
 import '../data/catalog/tmdb.dart' show Media, Season;
 import 'media/media_item.dart';
 import 'media/media_kind.dart';
 import 'media/media_server_client.dart';
+import 'models/transcode_quality_preset.dart';
 import 'services/playback_initialization_types.dart';
 import '../screens/player/player_episodes.dart' show EpisodeInfo, EpisodeStore;
 import '../screens/player/player_page.dart' show PlayerEpisode;
@@ -147,6 +149,10 @@ class ServerPlayback implements OutsidePlayback {
     final result = await client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item, selectedMediaIndex: 0));
     final url = result.videoUrl;
     if (url == null || url.isEmpty) throw StateError("The server didn't give a way to play this");
+    // A title with several versions on the server (a 4K file and a 1080p one) used to play only
+    // the first, with nothing to pick from. Every version is asked for its own link, so the
+    // player's Quality menu lists them all (4K, 1080p...).
+    final qualities = await _versionQualities(item, result);
     _item = item;
     _result = result;
     _reportedStart = false;
@@ -192,11 +198,63 @@ class ServerPlayback implements OutsidePlayback {
         userAgent: '',
         headers: headers,
         hls: false,
+        qualities: qualities,
+        playsUrlFirst: qualities.isNotEmpty,
       ),
       resumeAt: resume,
       subtitles: subs,
       segments: segments,
     );
+  }
+
+  /// The Quality menu's choices: every version the server holds of [item] (a 4K file and a 1080p
+  /// one) played as it is, then lower sizes the server makes on the fly (1080p, 720p, 480p) for
+  /// anything smaller than the best version. Best first, each with its own link. Empty when there
+  /// is nothing to pick from.
+  Future<List<({String label, String url})>> _versionQualities(MediaItem item, PlaybackInitializationResult first) async {
+    final versions = first.availableVersions;
+    Future<PlaybackInitializationResult?> ask(int index, TranscodeQualityPreset preset) => client
+        .getPlaybackInitialization(PlaybackInitializationOptions(metadata: item, selectedMediaIndex: index, qualityPreset: preset))
+        .then<PlaybackInitializationResult?>((r) => r, onError: (Object _) => null);
+
+    // 1. Each version as it is
+    final results = await Future.wait([
+      for (var i = 0; i < versions.length; i++)
+        i == first.selectedMediaIndex ? Future<PlaybackInitializationResult?>.value(first) : ask(i, TranscodeQualityPreset.original),
+    ]);
+    final found = <({int lines, int bitrate, String label, String url})>[];
+    var best = 0;
+    for (var i = 0; i < versions.length; i++) {
+      final u = results[i]?.videoUrl;
+      if (u == null || u.isEmpty) continue;
+      final v = versions[i];
+      final h = v.resolutionHeight ?? v.height ?? 0;
+      if (h > best) best = h;
+      found.add((lines: h, bitrate: v.bitrate ?? 0, label: qualityLabel(v.width ?? 0, v.height ?? h), url: u));
+    }
+
+    // 2. Smaller sizes the server makes on the fly, for what is smaller than the best version
+    const steps = [
+      (lines: 1080, label: '1080p', preset: TranscodeQualityPreset.p1080_12mbps),
+      (lines: 720, label: '720p', preset: TranscodeQualityPreset.p720_4mbps),
+      (lines: 480, label: '480p', preset: TranscodeQualityPreset.p480_1_5mbps),
+    ];
+    final wanted = [for (final st in steps) if (best > st.lines) st];
+    final made = await Future.wait([for (final st in wanted) ask(first.selectedMediaIndex, st.preset)]);
+    for (var i = 0; i < wanted.length; i++) {
+      final u = made[i]?.videoUrl;
+      if (u == null || u.isEmpty) continue;
+      found.add((lines: wanted[i].lines, bitrate: 0, label: wanted[i].label, url: u));
+    }
+
+    // best first; of two with the same size, the one as it is (higher bitrate) comes first
+    found.sort((x, y) => y.lines != x.lines ? y.lines.compareTo(x.lines) : y.bitrate.compareTo(x.bitrate));
+    final seen = <String>{};
+    final out = [
+      for (final f in found)
+        if (seen.add(f.label)) (label: f.label, url: f.url),
+    ];
+    return out.length < 2 ? const [] : out;
   }
 
   static SegmentKind? _kind(String type) => switch (type.toLowerCase()) {
