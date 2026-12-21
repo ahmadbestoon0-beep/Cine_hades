@@ -33,6 +33,11 @@ const appThemes = [
   AppTheme('canopy', 'Canopy', 'Emerald mist', Color(0xFF10B981)),
   AppTheme('glacier', 'Glacier', 'Steel blue, cyan frost', Color(0xFF06B6D4)),
   AppTheme('violet', 'Violet', 'Purple dusk', Color(0xFF8B5CF6)),
+  AppTheme('christmas', 'Christmas', 'Emerald, ruby and gold, with snow and a flying sleigh', Color(0xFFE23B4E)),
+  AppTheme('heaven', 'Heaven', 'Golden light, clouds and sparkles', Color(0xFFFFD98A)),
+  AppTheme('hell', 'Hell', 'Flames and rising embers', Color(0xFFFF4A1C)),
+  AppTheme('cyberpunk', 'Cyberpunk', 'Neon city and rain', Color(0xFFFF2BD6)),
+  AppTheme('aurora', 'Aurora', 'Northern lights', Color(0xFF3DFFB5)),
 ];
 
 /// A saved preference you can listen to.
