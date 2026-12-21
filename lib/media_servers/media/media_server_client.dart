@@ -17,8 +17,6 @@ import 'library_query.dart';
 import 'live_tv_support.dart';
 import 'lyrics.dart';
 import 'media_backend.dart';
-import 'models/transcode_quality_preset.dart';
-import '../data/playback/stream_proxy.dart' show qualityLabel;
 import 'media_file_info.dart';
 import 'media_hub.dart';
 import '../services/scrub_preview_source.dart';
