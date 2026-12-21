@@ -10,6 +10,7 @@ import '../party/watch_start.dart';
 import '../player/player_episodes.dart' show AnimeEpisodeStore, EpisodeInfo, EpisodeStore;
 import '../home/up_next.dart';
 import '../player/player_page.dart';
+import 'mdb_ratings_row.dart';
 
 import '../../core/format.dart';
 import '../../core/layout.dart';
@@ -621,6 +622,7 @@ class _TitleBlock extends StatelessWidget {
         offset: 10,
         child: _MetaLine(media: media, details: details, centered: centered),
       ),
+      MdbRatingsRow(media: media, centered: centered),
       const SizedBox(height: 12),
       // Genres arrive with the details call; let them ease in rather than pop.
       AnimatedSize(
