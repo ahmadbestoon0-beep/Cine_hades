@@ -1,0 +1,318 @@
+name: Cinehades iOS + Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinehades-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Build Cinehades iOS IPA
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Enable Swift Package Manager
+        run: flutter config --enable-swift-package-manager
+
+      - name: Check required project files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/data/server_config.example.dart
+          test -f packages/vyse_usenet/binaries/vyse-usenet-ios-arm64.xcframework.zip
+          test -f packages/vyse_whisper/tool/build_apple.sh
+          test -f packages/vyse_whisper/tool/check_app.sh
+
+      - name: Prepare server configuration
+        run: |
+          cp lib/data/server_config.example.dart lib/data/server_config.dart
+
+      - name: Prepare iOS streaming engines
+        run: |
+          set -e
+          rm -rf packages/vyse_usenet/ios/VyseUsenet-ios.xcframework
+          unzip -q packages/vyse_usenet/binaries/vyse-usenet-ios-arm64.xcframework.zip \
+            -d packages/vyse_usenet/ios/
+
+          test -f packages/vyse_usenet/ios/VyseUsenet-ios.xcframework/Info.plist
+          test -f packages/vyse_usenet/ios/VyseUsenet-ios.xcframework/ios-arm64/libvyse_usenet.a
+
+      - name: Initialize whisper.cpp
+        run: |
+          git submodule update --init --recursive third_party/whisper.cpp
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Build whisper.cpp for iOS
+        run: |
+          bash packages/vyse_whisper/tool/build_apple.sh \
+            ios \
+            packages/vyse_whisper/darwin/VyseWhisper.xcframework
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Generate iOS build configuration
+        run: flutter build ios --config-only --release --no-codesign
+
+      - name: Resolve iOS Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner
+
+      # xcodebuild directly, with signing off for every target.
+      - name: Build unsigned iOS application
+        shell: bash
+        run: |
+          xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios_dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build 2>&1 | tee xcodebuild.log
+
+          # Put the app where the next steps expect it
+          rm -rf build/ios/iphoneos/Runner.app
+          mkdir -p build/ios/iphoneos
+          cp -R build/ios_dd/Build/Products/Release-iphoneos/Runner.app build/ios/iphoneos/
+
+      - name: Show iOS build errors
+        if: failure()
+        run: |
+          if [ -f xcodebuild.log ]; then
+            grep -n -B2 -A5 "error:" xcodebuild.log | head -150 || true
+          fi
+
+      - name: Upload iOS build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-iOS-build-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Verify streaming engines
+        run: |
+          bash packages/vyse_usenet/tool/one_go_runtime.sh \
+            build/ios/iphoneos/Runner.app
+
+      - name: Verify whisper.cpp integration
+        run: |
+          bash packages/vyse_whisper/tool/check_app.sh \
+            build/ios/iphoneos/Runner.app
+
+      - name: Create unsigned IPA
+        run: |
+          set -e
+          rm -rf Payload Cinehades-unsigned.ipa
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry Cinehades-unsigned.ipa Payload
+          test -s Cinehades-unsigned.ipa
+
+      - name: Upload Cinehades IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-iOS-unsigned-IPA
+          path: Cinehades-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Build Cinehades Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: "true"
+
+      - name: Install Android CMake
+        run: |
+          set -e
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "cmake;3.22.1"
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Check required Android project files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/data/server_config.example.dart
+          test -f android/app/build.gradle.kts
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          test -f mpv-build.lock.json
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Prepare server configuration
+        run: |
+          cp lib/data/server_config.example.dart lib/data/server_config.dart
+
+      - name: Initialize native submodules
+        run: |
+          git submodule update --init --recursive
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Verify APK
+        run: |
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          ls -lh build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload Cinehades Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Build Cinehades Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Check required Windows project files
+        shell: bash
+        run: |
+          test -f pubspec.yaml
+          test -f lib/data/server_config.example.dart
+          test -f windows/CMakeLists.txt
+          test -f windows/tool/install-patched-engine.ps1
+          test -f packages/vyse_usenet/binaries/vyse-usenet-windows-amd64.zip
+          test -f packages/torrserver_flutter/binaries/torrserver-windows-amd64.zip
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Prepare server configuration
+        shell: bash
+        run: |
+          cp lib/data/server_config.example.dart lib/data/server_config.dart
+
+      - name: Initialize native submodules
+        shell: bash
+        run: |
+          git submodule update --init --recursive
+          test -f third_party/llama.cpp/CMakeLists.txt
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      # The player needs the patched Windows engine (video under the UI).
+      - name: Install patched Windows engine
+        shell: pwsh
+        run: |
+          flutter precache --windows
+          ./windows/tool/install-patched-engine.ps1
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Verify Windows build
+        shell: bash
+        run: |
+          test -s build/windows/x64/runner/Release/vyse_tv.exe
+          ls -lh build/windows/x64/runner/Release
+
+      - name: Create Windows ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath Cinehades-Windows.zip
+          if (-not (Test-Path Cinehades-Windows.zip)) { throw 'zip was not created' }
+
+      - name: Upload Cinehades Windows ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-Windows-ZIP
+          path: Cinehades-Windows.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      # Optional installer: a failure here does not fail the build.
+      - name: Create Windows installer
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force -Path installer-out | Out-Null
+          & $iscc "/DAppVersion=$ver" "/Oinstaller-out" windows\installer\vysetv.iss
+
+      - name: Upload Cinehades Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-Windows-Installer
+          path: installer-out/*.exe
+          if-no-files-found: ignore
+          retention-days: 7
