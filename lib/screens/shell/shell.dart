@@ -65,7 +65,7 @@ import '../radio/radio_page.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
 import '../servers/servers_page.dart';
-
+part 'glass_bar.dart';
 /// What each sidebar entry shows, by its id (the sections themselves are in core/nav_sections.dart;
 /// their place in the navbar is the user's to change). Movies / TV / Anime / Top Rated are
 /// Discover with presets.
@@ -739,16 +739,16 @@ class _AppShellState extends State<AppShell> {
             left: 0,
             top: 0,
             bottom: 0,
-            child: DpadRegion(
-              node: _navRegion,
-              child: SideRail(
-                items: sections,
-                selected: _current,
-                onSelect: _select,
-                onProfile: _openProfile,
-                onOpenChanged: (v) => setState(() => _railOpen = v),
-                region: _navRegion,
-                focusNodeFor: _navNode,
+                          child: _GlassRailFrame(
+                child: SideRail(
+                  items: sections,
+                  selected: _current,
+                  onSelect: _select,
+                  onProfile: _openProfile,
+                  onOpenChanged: (v) => setState(() => _railOpen = v),
+                  region: _navRegion,
+                  focusNodeFor: _navNode,
+                ),
               ),
             ),
           ),
@@ -1622,10 +1622,20 @@ class _BottomBarState extends State<BottomBar> {
     );
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
-    final bar = _sliding ? _slidingBar(context) : _moreBar(context);
-    // Android: a solid bar instead of blurring the scrolling page behind it every frame
+    if (_sliding) {
+      return _GlassNavBar(
+        items: widget.items,
+        selected: widget.selected,
+        onSelect: widget.onSelect,
+        onProfile: widget.onProfile,
+        focusNodeFor: widget.focusNodeFor,
+        scroll: _scroll,
+        itemW: _itemW,
+      );
+    }
+    final bar = _moreBar(context);
     if (lightEffects) return bar;
     return ClipRect(child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: bar));
   }
