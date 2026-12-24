@@ -1,0 +1,183 @@
+
+name: Cinehades iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinehades-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Build Cinehades iOS IPA
+    runs-on: macos-15
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check macOS runner
+        run: |
+          set -e
+          echo "macOS version:"
+          sw_vers
+          echo "Architecture:"
+          uname -m
+          echo "Xcode version:"
+          xcodebuild -version
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Enable Swift Package Manager
+        run: flutter config --enable-swift-package-manager
+
+      - name: Check required project files
+        run: |
+          set -e
+          test -f pubspec.yaml
+          test -f lib/data/server_config.example.dart
+          test -f packages/vyse_usenet/binaries/vyse-usenet-ios-arm64.xcframework.zip
+          test -f packages/vyse_whisper/tool/build_apple.sh
+          test -f packages/vyse_whisper/tool/check_app.sh
+
+      - name: Prepare server configuration
+        run: |
+          set -e
+          cp lib/data/server_config.example.dart lib/data/server_config.dart
+
+      - name: Prepare iOS streaming engines
+        run: |
+          set -euo pipefail
+
+          rm -rf packages/vyse_usenet/ios/VyseUsenet-ios.xcframework
+
+          unzip -q \
+            packages/vyse_usenet/binaries/vyse-usenet-ios-arm64.xcframework.zip \
+            -d packages/vyse_usenet/ios/
+
+          test -f packages/vyse_usenet/ios/VyseUsenet-ios.xcframework/Info.plist
+          test -f packages/vyse_usenet/ios/VyseUsenet-ios.xcframework/ios-arm64/libvyse_usenet.a
+
+      - name: Initialize whisper.cpp
+        run: |
+          set -e
+          git submodule update --init --recursive third_party/whisper.cpp
+          test -f third_party/whisper.cpp/CMakeLists.txt
+
+      - name: Build whisper.cpp for iOS
+        run: |
+          set -euo pipefail
+
+          bash packages/vyse_whisper/tool/build_apple.sh \
+            ios \
+            packages/vyse_whisper/darwin/VyseWhisper.xcframework
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Generate iOS build configuration
+        run: flutter build ios --config-only --release --no-codesign
+
+      - name: Resolve iOS Swift packages
+        run: |
+          set -euo pipefail
+
+          xcodebuild -resolvePackageDependencies \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner
+
+      - name: Build unsigned iOS application
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios_dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build 2>&1 | tee xcodebuild.log
+
+          APP_PATH="build/ios_dd/Build/Products/Release-iphoneos/Runner.app"
+
+          test -d "$APP_PATH"
+
+          rm -rf build/ios/iphoneos/Runner.app
+          mkdir -p build/ios/iphoneos
+
+          cp -R "$APP_PATH" build/ios/iphoneos/
+
+          test -d build/ios/iphoneos/Runner.app
+
+      - name: Show iOS build errors
+        if: failure()
+        run: |
+          if [ -f xcodebuild.log ]; then
+            echo "===== XCODE BUILD ERRORS ====="
+            grep -n -B2 -A5 "error:" xcodebuild.log | head -150 || true
+          fi
+
+      - name: Upload iOS build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-iOS-build-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Verify streaming engines
+        run: |
+          set -e
+          bash packages/vyse_usenet/tool/one_go_runtime.sh \
+            build/ios/iphoneos/Runner.app
+
+      - name: Verify whisper.cpp integration
+        run: |
+          set -e
+          bash packages/vyse_whisper/tool/check_app.sh \
+            build/ios/iphoneos/Runner.app
+
+      - name: Create unsigned IPA
+        run: |
+          set -euo pipefail
+
+          rm -rf Payload Cinehades-unsigned.ipa
+          mkdir -p Payload
+
+          cp -R build/ios/iphoneos/Runner.app Payload/
+
+          zip -qry Cinehades-unsigned.ipa Payload
+
+          test -s Cinehades-unsigned.ipa
+
+      - name: Upload Cinehades IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinehades-iOS-unsigned-IPA
+          path: Cinehades-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
