@@ -34,6 +34,7 @@ import 'data/party/voice.dart' show Voice;
 import 'data/party/watch_party.dart' show WatchParty;
 import 'data/app_settings.dart';
 import 'data/net.dart' show EncryptedDns;
+import 'data/catalog/collections.dart' show Collections;
 import 'data/catalog/tmdb.dart' show MyList;
 import 'data/catalog/tmdb_key.dart' show TmdbKey;
 import 'data/downloads/downloads.dart';
@@ -242,6 +243,13 @@ Future<void> _prepare() async {
       apply: MyList.syncApply,
       changes: MyList.items,
       timeOf: (d) => (d['a'] as num?)?.toInt(),
+    ),
+     SyncSource(
+      kind: 'collections',
+      snapshot: Collections.syncSnapshot,
+      apply: Collections.syncApply,
+      changes: Collections.list,
+      timeOf: (d) => (d['updated'] as num?)?.toInt(),
     ),
     SyncSource(
       kind: 'settings',
