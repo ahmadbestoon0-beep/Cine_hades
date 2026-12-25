@@ -33,6 +33,7 @@ const navItems = [
   NavItem('top', 'Top Rated', Icons.star_border_rounded, Icons.star_rounded),
   NavItem('party', 'Party', Icons.celebration_outlined, Icons.celebration_rounded),
   NavItem('list', 'My List', Icons.bookmark_border_rounded, Icons.bookmark_rounded),
+  NavItem('collections', 'Collections', Icons.collections_bookmark_outlined, Icons.collections_bookmark_rounded),
   NavItem('downloads', 'Downloads', Icons.download_outlined, Icons.download_rounded),
   NavItem('history', 'History', Icons.history_rounded, Icons.history_rounded),
   NavItem('servers', 'Servers', Icons.dns_outlined, Icons.dns_rounded),
