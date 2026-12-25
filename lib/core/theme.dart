@@ -422,3 +422,40 @@ class VyseScrollBehavior extends MaterialScrollBehavior {
   ScrollPhysics getScrollPhysics(BuildContext context) =>
       const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }
+
+/// Full-screen ambient glass backdrop for the Glass UI theme.
+class GlassBehind extends StatelessWidget {
+  const GlassBehind({
+    super.key,
+    required this.enabled,
+    required this.child,
+  });
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(-0.8, -0.9),
+              radius: 1.5,
+              colors: [
+                Color(0xFF163C60),
+                Color(0xFF101D35),
+                Color(0xFF080B14),
+              ],
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
