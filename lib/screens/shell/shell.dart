@@ -48,6 +48,7 @@ import '../home/home_page.dart';
 import '../live_tv/live_tv_page.dart';
 import '../library/history_page.dart';
 import '../library/my_list_page.dart';
+import '../collections/collections_page.dart';
 import '../profile/lan_sync_settings.dart' show showBubbleOfferDialogIfPending;
 import 'floating.dart';
 import '../party/dm_page.dart' show openDm, MiniChat;
@@ -101,6 +102,7 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
         ),
       'party' => const PartyPage(),
       'list' => const MyListPage(),
+      'collections' => const CollectionsPage(),
       'downloads' => const DownloadsPage(),
       'history' => const HistoryPage(),
       'servers' => const ServersPage(),
