@@ -245,6 +245,7 @@ String browsingLine(String section, {bool settings = false}) {
     'list' => 'Browsing My List',
     'downloads' => 'Browsing Downloads',
     'history' => 'Browsing History',
+    'feb' => 'Browsing FebBox',
     'servers' => 'Browsing media servers',
     'manga' => 'Browsing Manga',
     'music' => 'Browsing Music',

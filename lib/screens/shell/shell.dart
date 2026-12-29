@@ -58,6 +58,7 @@ import '../../data/party/rooms.dart';
 import '../../data/party/voice.dart';
 import '../party/rooms_view.dart' show openRoom;
 import '../party/lounges_view.dart' show openLounge;
+import '../feb/feb_page.dart';
 import '../manga/manga_page.dart';
 import '../novel/novels_page.dart';
 import '../audiobooks/audiobooks_page.dart';
@@ -106,6 +107,7 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
       'downloads' => const DownloadsPage(),
       'history' => const HistoryPage(),
       'servers' => const ServersPage(),
+      'feb' => const FebPage(),
       'manga' => const MangaPage(),
       'novels' => const NovelsPage(),
       'music' => const MusicShell(),
