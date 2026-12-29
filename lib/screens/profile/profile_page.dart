@@ -22,6 +22,7 @@ import '../../data/catalog/unreleased.dart';
 import '../../data/sources/film_sources/febbox.dart' show FebBoxUser;
 import '../../data/sources/film_sources/febbox_account.dart';
 import '../../data/sources/film_sources/film_sources.dart';
+import '../../data/sources/film_sources/virgil_account.dart';
 import '../../data/sources/film_sources/source_settings.dart';
 import '../../data/sources/torrents.dart';
 import '../../data/playback/intro_db.dart' show SegmentKind;
@@ -5176,7 +5177,7 @@ class _SourcesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([AppSettings.sourceOrder, AppSettings.sourcesOff, AppSettings.sourcesAllAtOnce, FebBox.signedIn]),
+    listenable: Listenable.merge([AppSettings.sourceOrder, AppSettings.sourcesOff, AppSettings.sourcesAllAtOnce, FebBox.signedIn, Virgil.signedIn]),
     builder: (context, _) {
       final list = orderedFilmSources();
       final firstOn = list.indexWhere(filmSourceOn);
@@ -5190,6 +5191,7 @@ class _SourcesTab extends StatelessWidget {
 
       return Column(children: [
         const _FebBoxSection(),
+        const _VirgilSection(),
         _Section(
         title: 'Film and TV sources',
         subtitle: together
@@ -5416,6 +5418,188 @@ class _FebBoxTokenDialogState extends State<_FebBoxTokenDialog> {
       TextButton(
         onPressed: _busy || _token.text.trim().isEmpty ? null : _check,
         child: Text(_busy ? 'Checking…' : 'Check and save', style: const TextStyle(fontWeight: FontWeight.w700)),
+      ),
+    ],
+  );
+}
+
+/// Settings → Sources → Virgil, above the list: your Virgil Search account. Signing in
+/// keeps only the session it comes back with, in the keychain; the Virgil source is then
+/// switched on and put first in the list below, and streams its direct links in the app.
+class _VirgilSection extends StatefulWidget {
+  const _VirgilSection();
+
+  @override
+  State<_VirgilSection> createState() => _VirgilSectionState();
+}
+
+class _VirgilSectionState extends State<_VirgilSection> {
+  bool _stale = false; // Virgil no longer takes the saved session
+
+  @override
+  void initState() {
+    super.initState();
+    if (Virgil.signedIn.value) _look();
+  }
+
+  /// Whether the saved session still signs its owner in, for the row. (Virgil not
+  /// reached: the row says a session is saved, and no more.)
+  Future<void> _look() async {
+    try {
+      final ok = await Virgil.check();
+      if (mounted) setState(() => _stale = !ok);
+    } catch (_) {}
+  }
+
+  Future<void> _ask() async {
+    final ok = await showDialog<bool>(context: context, builder: (_) => const _VirgilSignInDialog());
+    if (ok != true || !mounted) return;
+    setState(() => _stale = false);
+    showToast(context, const Text('Virgil is on and asked first', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Virgil.signedIn,
+    builder: (context, _) {
+      final on = Virgil.signedIn.value;
+      return _Section(
+        title: 'Virgil',
+        subtitle: "Films and shows from your own Virgil Search account, streamed straight from its direct links. Its session stays in this device's keychain and never goes to your VyseTV account; your password is not saved.",
+        children: [
+          _Row(
+            title: !on ? 'Virgil sign-in' : (_stale ? 'Session not accepted' : 'Signed in'),
+            subtitle: !on
+                ? 'Add your account, and Virgil is switched on and asked first'
+                : _stale
+                ? 'Virgil no longer takes the saved session. Sign in again'
+                : 'Virgil is asked with it',
+            trailing: on ? null : _SmallButton(label: 'Sign in', icon: Icons.key_rounded, primary: true, onTap: _ask),
+            below: !on
+                ? null
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _SmallButton(label: 'Sign in again', icon: Icons.key_rounded, onTap: _ask),
+                      _SmallButton(
+                        label: 'Remove',
+                        icon: Icons.logout_rounded,
+                        danger: true,
+                        onTap: () {
+                          setState(() => _stale = false);
+                          Virgil.signOut();
+                        },
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// The box Virgil is signed in from. "Sign in and save" asks Virgil with the name and
+/// password: a sign-in it doesn't take stays in the box with the reason under it, and
+/// nothing is saved.
+class _VirgilSignInDialog extends StatefulWidget {
+  const _VirgilSignInDialog();
+
+  @override
+  State<_VirgilSignInDialog> createState() => _VirgilSignInDialogState();
+}
+
+class _VirgilSignInDialogState extends State<_VirgilSignInDialog> {
+  final _name = TextEditingController();
+  final _pass = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    if (_busy || _name.text.trim().isEmpty || _pass.text.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    var ok = false;
+    var problem = "Virgil didn't accept that sign-in. Check your name and password";
+    try {
+      ok = await Virgil.signIn(_name.text, _pass.text);
+    } catch (_) {
+      problem = "Couldn't reach Virgil. Try again in a moment";
+    }
+    if (!mounted) return;
+    if (ok) return Navigator.pop(context, true);
+    setState(() {
+      _busy = false;
+      _error = problem;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: VyseColors.surface,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    title: const Text('Virgil sign-in', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+    content: SizedBox(
+      width: 420,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Sign in with your Virgil Search (get.zqpvr.net) account. Your password is used once to sign in and is not saved; only the session stays on this device.',
+            style: TextStyle(color: VyseColors.textDim, height: 1.35),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _name,
+            autofocus: true,
+            enabled: !_busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: (_) => setState(() {}),
+            cursorColor: VyseColors.accent,
+            style: const TextStyle(fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'Your Virgil name',
+              hintStyle: TextStyle(color: VyseColors.textFaint, fontSize: 14),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _pass,
+            enabled: !_busy,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _check(),
+            cursorColor: VyseColors.accent,
+            style: const TextStyle(fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'Your Virgil password',
+              hintStyle: TextStyle(color: VyseColors.textFaint, fontSize: 14),
+              errorText: _error,
+              errorMaxLines: 3,
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+      TextButton(
+        onPressed: _busy || _name.text.trim().isEmpty || _pass.text.isEmpty ? null : _check,
+        child: Text(_busy ? 'Signing in…' : 'Sign in and save', style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
     ],
   );

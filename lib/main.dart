@@ -44,6 +44,7 @@ import 'data/sources/torrents.dart' show Torrents;
 import 'data/music/music_library.dart' show MusicLibrary;
 import 'data/sources/debrid/debrid.dart' show Debrid;
 import 'data/sources/film_sources/febbox_account.dart' show FebBox;
+import 'data/sources/film_sources/virgil_account.dart' show Virgil;
 import 'data/playback/watch_progress.dart';
 import 'data/trackers/tracker_hub.dart';
 import 'package:flutter/foundation.dart';
@@ -204,6 +205,7 @@ Future<void> _prepare() async {
     LocalModelManager.instance.refresh(),
     Debrid.initialize(),
     FebBox.initialize(), // (its token, from the keychain: the FebBox source is asked with one)
+    Virgil.initialize(), // (its session, from the keychain: the Virgil source is asked with one)
     TmdbKey.initialize(), // (your own TMDB key, from the keychain: TMDB is asked with it)
     // Usenet: your providers and indexers (keychain), what releases did; no engine unless kept warm
     Usenet.initialize(),
