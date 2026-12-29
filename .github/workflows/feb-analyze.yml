@@ -1,0 +1,46 @@
+# Temporary: compiles and analyses the Feb tab on a Linux runner, because the macOS runners were
+# unavailable when it was written. Not part of the app; removed before the change is merged.
+name: Feb analyze
+
+on:
+  push:
+    branches:
+      - arena/b11cd3e2-cine-hades
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: flutter analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Prepare server configuration
+        run: |
+          test -f lib/data/server_config.example.dart && cp lib/data/server_config.example.dart lib/data/server_config.dart || echo "no example"
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Compile the Feb tab
+        run: |
+          flutter analyze \
+            lib/screens/feb \
+            lib/data/febbox \
+            lib/core/nav_sections.dart \
+            lib/screens/shell/shell.dart \
+            lib/data/discord/discord_activity.dart 2>&1 | tee analyze.txt
+          echo "--- summary ---"
+          tail -40 analyze.txt
