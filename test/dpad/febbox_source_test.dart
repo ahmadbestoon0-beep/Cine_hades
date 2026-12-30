@@ -54,6 +54,8 @@ void main() {
         ('GET', 'api.themoviedb.org', '/3/movie/693134') => FakeReply.json({'title': 'Dune: Part Two', 'release_date': '2024-02-27'}),
         ('GET', 'api.themoviedb.org', '/3/tv/1396') => FakeReply.json({'name': 'Breaking Bad', 'first_air_date': '2008-01-20'}),
         ('GET', 'api.themoviedb.org', '/3/movie/5') => FakeReply.json({'title': 'A Film Showbox Has Never Heard Of', 'release_date': '1999-01-01'}),
+        ('GET', 'api.themoviedb.org', '/3/movie/157336') => FakeReply.json({'title': 'Interstellar', 'release_date': '2014-11-05'}),
+        ('GET', 'api.themoviedb.org', '/3/tv/999001') => FakeReply.json({'name': 'Nested Show', 'first_air_date': '2020-01-01'}),
         // (the route sees no request body: it answers every search with all it has, and the
         // title, the kind and the year pick among them, as they do for real)
         ('POST', 'mbpapi.shegu.net', '/api/api_client/index/') => FakeReply.json({
@@ -63,11 +65,15 @@ void main() {
             {'id': 49959, 'box_type': 1, 'title': 'Dune: Part Two', 'year': 2024},
             {'id': 78, 'box_type': 1, 'title': 'El Camino: A Breaking Bad Movie', 'year': 2019},
             {'id': 77, 'box_type': 2, 'title': 'Breaking Bad', 'year': 2008},
+            {'id': 555, 'box_type': 1, 'title': 'Interstellar', 'year': 2014},
+            {'id': 777, 'box_type': 2, 'title': 'Nested Show', 'year': 2020},
           ],
         }),
         ('GET', 'www.showbox.media', '/index/share_link') => switch ((q['id'], q['type'])) {
           ('49959', '1') => FakeReply.json({'code': 1, 'msg': 'success', 'data': {'link': 'https://www.febbox.com/share/qnn024wq'}}),
           ('77', '2') => FakeReply.json({'code': 1, 'msg': 'success', 'data': {'link': 'https://www.febbox.com/share/bbad0001'}}),
+          ('555', '1') => FakeReply.json({'code': 1, 'msg': 'success', 'data': {'link': 'https://www.febbox.com/share/nested01'}}),
+          ('777', '2') => FakeReply.json({'code': 1, 'msg': 'success', 'data': {'link': 'https://www.febbox.com/share/nestedtv1'}}),
           _ => null,
         },
         ('GET', 'www.febbox.com', '/file/file_share_list') => switch ((q['share_key'], q['parent_id'])) {
@@ -100,6 +106,80 @@ void main() {
                 {'fid': 7307, 'file_name': 'Breaking.Bad.S03E07.1080p.mkv', 'is_dir': 0},
               ],
             },
+          }),
+          // a share whose top holds only folders: the film folder, and a show's folders
+          ('nested01', '0') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 900, 'file_name': 'Interstellar (2014)', 'is_dir': 1},
+                {'fid': 901, 'file_name': 'Extras', 'is_dir': 1},
+              ],
+            },
+          }),
+          ('nested01', '900') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 950, 'file_name': 'Interstellar.2014.2160p.mkv', 'is_dir': 0},
+                {'fid': 951, 'file_name': 'Interstellar.2014.1080p.mp4', 'is_dir': 0},
+                {'fid': 952, 'file_name': 'notes.txt', 'is_dir': 0},
+              ],
+            },
+          }),
+          ('nested01', '901') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 960, 'file_name': 'poster.jpg', 'is_dir': 0},
+              ],
+            },
+          }),
+          ('nestedtv1', '0') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 910, 'file_name': 'Nested Show', 'is_dir': 1},
+              ],
+            },
+          }),
+          ('nestedtv1', '910') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 920, 'file_name': 'Season 1', 'is_dir': 1},
+                {'fid': 921, 'file_name': 'Season 2', 'is_dir': 1},
+              ],
+            },
+          }),
+          ('nestedtv1', '920') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 930, 'file_name': 'Episode 1', 'is_dir': 1},
+                {'fid': 931, 'file_name': 'Episode 2', 'is_dir': 1},
+              ],
+            },
+          }),
+          ('nestedtv1', '930') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 940, 'file_name': 'Nested.Show.S01E01.1080p.mkv', 'is_dir': 0},
+              ],
+            },
+          }),
+          ('nestedtv1', '931') => FakeReply.json({
+            'code': 1,
+            'data': {
+              'file_list': [
+                {'fid': 941, 'file_name': 'Nested.Show.S01E02.1080p.mkv', 'is_dir': 0},
+              ],
+            },
+          }),
+          ('nestedtv1', '921') => FakeReply.json({
+            'code': 1,
+            'data': {'file_list': <Object>[]},
           }),
           _ => null,
         },
@@ -175,10 +255,61 @@ void main() {
     expect(febboxEpisode([f(1, 'a.mkv')], 1, 5), isNull);
   });
 
+  test('a film in a named folder: the folder is opened, its video files taken (not its notes), and their links carry FebBox headers', () async {
+    febboxToken = _good;
+    final found = await febbox(const FilmQuery(tmdbId: 157336, isTv: false));
+    expect(
+      asked('www.febbox.com').where((s) => s.contains('file_share_list')),
+      contains(contains('share_key=nested01&pwd=&parent_id=900')),
+      reason: 'the Interstellar (2014) folder was opened',
+    );
+    expect(found.length, 2, reason: 'the two films in the folder; notes.txt is not one: $found');
+    expect(found.first.url, 'https://cdn.febbox.test/950/1080.mp4');
+    expect(found.first.headers['Referer'], 'https://www.febbox.com/share/nested01');
+    expect(
+      found.first.headers.containsKey('Cookie'),
+      isFalse,
+      reason: 'the ui cookie goes only to FebBox/FebCloud hosts, and this made-up CDN is neither',
+    );
+  });
+
+  test('a show in named folders: show folder, then Season 1, then the episode folder, then its file', () async {
+    febboxToken = _good;
+    final found = await febbox(const FilmQuery(tmdbId: 999001, isTv: true, season: 1, episode: 1));
+    expect(found.single.url, 'https://cdn.febbox.test/940/1080.mp4');
+  });
+
+  test('playback headers, video files and listing shapes', () {
+    expect(
+      febboxPlaybackHeaders('https://www.febbox.com/x/1080.mp4', token: 't', referer: 'https://www.febbox.com/share/k'),
+      {'Referer': 'https://www.febbox.com/share/k', 'Cookie': 'ui=t'},
+    );
+    expect(febboxPlaybackHeaders('https://cdn.febcloud.com/x.mkv', token: 't')['Cookie'], 'ui=t');
+    expect(
+      febboxPlaybackHeaders('https://files.example.com/x.mkv', token: 't', referer: 'https://www.febbox.com/'),
+      {'Referer': 'https://www.febbox.com/'},
+      reason: 'an unrelated file host gets the referer, never the cookie',
+    );
+    expect(febboxIsVideoFile({'file_name': 'Film.2024.mkv', 'is_dir': 0}), isTrue);
+    expect(febboxIsVideoFile({'file_name': 'notes.txt', 'is_dir': 0}), isFalse);
+    expect(febboxIsVideoFile({'file_name': 'Season 1', 'is_dir': 1}), isFalse);
+    expect(febboxFileListOf({'data': {'file_list': [1, 2]}}), [1, 2]);
+    expect(febboxFileListOf({'data': [3]}), [3]);
+    expect(febboxFileListOf({'code': -1, 'msg': 'Please login'}), isNull);
+
+    Map<String, Object> f(int fid, String name, {bool dir = false}) => {'fid': fid, 'file_name': name, 'is_dir': dir ? 1 : 0};
+    expect(febboxNamedSeason([f(1, 'Whatever', dir: true)], 4), isNull, reason: 'named for a season or not at all: no first-folder guess while descending');
+    expect(febboxNamedSeason([f(1, 'Season 10', dir: true), f(2, 'Season 1', dir: true)], 1)['fid'], 2);
+  });
+
   test('nothing found, or a token FebBox does not take: no links, and no error', () async {
     febboxToken = _good;
     expect(await febbox(const FilmQuery(tmdbId: 5, isTv: false)), isEmpty, reason: 'no title on Showbox is close enough');
-    expect(asked('www.febbox.com'), isEmpty);
+    expect(
+      asked('www.febbox.com').where((s) => !s.contains('/file/file_list')),
+      isEmpty,
+      reason: 'no share was listed (Showbox had no close title); only its own FebBox drive was asked, for a file added there',
+    );
     febboxToken = 'stale';
     expect(await febbox(const FilmQuery(tmdbId: 693134, isTv: false)), isEmpty, reason: 'FebBox says "Please login" for the sizes');
   });
