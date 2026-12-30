@@ -10,7 +10,11 @@ import 'common.dart';
 
 /// FebBox (febbox.js): films and shows from your own FebBox account. The title is found through
 /// Showbox's app API, whose share link names a FebBox folder; the account's "ui" cookie then
-/// lists the folder's files and the sizes FebBox has of each.
+/// lists the folder's files and the sizes FebBox has of each. A share whose files sit in a
+/// named folder (or a show's season and episode folders) is descended into, and when the
+/// share has nothing, your own FebBox drive is searched for a folder or file you added
+/// there. The links stream straight in mpv (files) or through the relay (HLS), carrying
+/// the referer FebBox's hosts expect and the "ui" cookie only to FebBox/FebCloud hosts.
 ///
 /// Pure Dart, like the other sources: the token is handed in by febbox_account.dart, which
 /// keeps it in the keychain.
@@ -170,16 +174,30 @@ Future<FebBoxUser?> febboxUser(String token) async {
   );
 }
 
-bool _isDir(dynamic f) => f is Map && (f['is_dir'] == 1 || f['is_dir'] == '1' || f['is_dir'] == true);
-String _name(dynamic f) => '${dig(f, ['file_name']) ?? ''}'.toLowerCase();
+bool _isDir(dynamic f) {
+  if (f is! Map) return false;
+  final v = f['is_dir'];
+  if (v != null) return v == 1 || v == '1' || v == true;
+  // No is_dir (a listing that calls it something else): a folder carries no extension.
+  return '${dig(f, ['ext']) ?? ''}'.isEmpty && !_name(f).contains('.');
+}
+
+String _name(dynamic f) => '${dig(f, ['file_name']) ?? dig(f, ['name']) ?? ''}'.toLowerCase();
 
 /// The folder of season [s] among [files]: named for it exactly, then with it in its name (as a
 /// whole number: "Season 1" is not "Season 10"), then, as febbox.js does, the first folder.
-dynamic febboxSeason(List<dynamic> files, int s) {
+dynamic febboxSeason(List<dynamic> files, int s) =>
+    febboxNamedSeason(files, s) ?? files.where(_isDir).firstOrNull;
+
+/// The folder of season [s] among [files] when a folder is actually named for it (exactly
+/// "season s"/"sNN", then with it in its name as a whole number); null when none is — the
+/// first-folder fallback is febboxSeason's alone, never a guess while descending folders.
+dynamic febboxNamedSeason(List<dynamic> files, int s) {
   final dirs = files.where(_isDir).toList();
   final pad = '$s'.padLeft(2, '0');
   final named = RegExp('season\\s*0*$s(?!\\d)');
-  return dirs.where((f) => _name(f) == 'season $s' || _name(f) == 's$pad').firstOrNull ?? dirs.where((f) => named.hasMatch(_name(f))).firstOrNull ?? dirs.firstOrNull;
+  return dirs.where((f) => _name(f) == 'season $s' || _name(f) == 's$pad').firstOrNull ??
+      dirs.where((f) => named.hasMatch(_name(f))).firstOrNull;
 }
 
 /// Episode [e] of season [s] among a season folder's [files]: by its name (s01e05, 1x05,
@@ -199,6 +217,293 @@ dynamic febboxEpisode(List<dynamic> files, int s, int e) {
 /// and the small ones. The others are in the player's Quality menu.
 const _startOrder = ['1080p', '4K', '720p', 'Original', '480p', '360p', 'Auto'];
 
+/// Lists one folder's entries: a share folder's, or your own drive's. [parent] is a
+/// folder's `fid` (0 for the top).
+typedef FebboxLister = Future<List<dynamic>> Function(Object parent);
+
+const _febboxVideoExts = {'mp4', 'mkv', 'avi', 'webm', 'mov', 'm4v', 'ts', 'm3u8', 'mpd', 'flv', 'wmv'};
+
+/// Whether [f] is a video file (not a folder, not a poster or a sidecar): by its `ext`
+/// when FebBox gives one, else by its name's ending.
+bool febboxIsVideoFile(dynamic f) {
+  if (_isDir(f) || f is! Map) return false;
+  final ext = '${dig(f, ['ext']) ?? ''}'.toLowerCase().replaceAll('.', '');
+  if (ext.isNotEmpty) return _febboxVideoExts.contains(ext);
+  final n = _name(f);
+  return _febboxVideoExts.any((e) => n.endsWith('.$e'));
+}
+
+/// The file list in a FebBox listing answer, whichever of its shapes the endpoint used
+/// (the web's `data.file_list`, the OAuth API's `data` list…). Null when there is none.
+List<dynamic>? febboxFileListOf(dynamic r) {
+  for (final path in const [
+    ['data', 'file_list'],
+    ['data', 'list'],
+    ['file_list'],
+    ['list'],
+  ]) {
+    final v = dig(r, path);
+    if (v is List) return v;
+  }
+  final data = dig(r, ['data']);
+  return data is List ? data : null;
+}
+
+/// The headers a FebBox stream link plays with: the referer its host expects, and the
+/// account's "ui" cookie only when the link itself lives on a FebBox/FebCloud host (the
+/// cookie is never handed to an unrelated file host). The player sends these to mpv
+/// (files) or through the relay (HLS), and the probe that checks a link answers uses
+/// them too — without them FebBox's hosts refuse the link outright.
+Map<String, String> febboxPlaybackHeaders(String url, {required String token, String? referer}) {
+  final headers = <String, String>{};
+  if (referer != null && referer.isNotEmpty) headers['Referer'] = referer;
+  var host = '';
+  try {
+    host = Uri.parse(url).host.toLowerCase();
+  } catch (_) {}
+  if (host == 'febbox.com' ||
+      host.endsWith('.febbox.com') ||
+      host == 'febcloud.com' ||
+      host.endsWith('.febcloud.com')) {
+    headers['Cookie'] = 'ui=$token';
+  }
+  return headers;
+}
+
+double _febboxMatchScore(String title, int? year, String name, String path) {
+  var s = febboxTitleMatch(title, name);
+  if (path.isNotEmpty) s += febboxTitleMatch(title, path) * .5;
+  if (year != null && '$name $path'.contains('$year')) s += .5;
+  return s;
+}
+
+/// A film's video files under [list], descending into folders when the top holds none:
+/// a share (or a folder you added) whose files sit in a folder named for the film, level
+/// by level — the first level that has files is the last one listed, so a flat folder is
+/// asked exactly once, as before. Best matches first (discovery order breaks ties, as
+/// before), at most three, as the old top-level take had it.
+Future<List<dynamic>> febboxMovieFiles(
+  FebboxLister list, {
+  required String title,
+  int? year,
+}) async {
+  final found = <dynamic>[];
+  var frontier = <({Object parent, String path})>[(parent: 0, path: '')];
+  final seen = <String>{};
+  var visited = 0;
+  for (var depth = 0; depth < 4 && visited < 8 && frontier.isNotEmpty; depth++) {
+    final next = <({Object parent, String path})>[];
+    for (final item in frontier) {
+      if (visited >= 8) break;
+      if (!seen.add('${item.parent}')) continue;
+      visited++;
+      List<dynamic> entries;
+      try {
+        entries = await list(item.parent);
+      } catch (_) {
+        continue;
+      }
+      final dirs = <dynamic>[];
+      for (final e in entries) {
+        if (febboxIsVideoFile(e) && e is Map) {
+          final copy = Map<String, dynamic>.from(e);
+          copy['_febbox_path'] = item.path;
+          found.add(copy);
+        } else if (_isDir(e)) {
+          dirs.add(e);
+        }
+      }
+      dirs.sort((a, b) {
+        final byScore = _febboxMatchScore(title, year, _name(b), '').compareTo(_febboxMatchScore(title, year, _name(a), ''));
+        return byScore != 0 ? byScore : _name(a).compareTo(_name(b));
+      });
+      for (final d in dirs) {
+        final fid = dig(d, ['fid']);
+        if (fid == null || '$fid'.isEmpty) continue;
+        final name = '${dig(d, ['file_name']) ?? dig(d, ['name']) ?? ''}';
+        next.add((parent: fid, path: item.path.isEmpty ? name : '${item.path} $name'));
+      }
+    }
+    if (found.isNotEmpty) break;
+    frontier = next;
+  }
+  if (found.isEmpty) return const [];
+  final indexed = found.indexed.toList();
+  indexed.sort((a, b) {
+    final byScore = _febboxMatchScore(
+      title,
+      year,
+      _name(b.$2),
+      '${dig(b.$2, ['_febbox_path']) ?? ''}',
+    ).compareTo(_febboxMatchScore(title, year, _name(a.$2), '${dig(a.$2, ['_febbox_path']) ?? ''}'));
+    return byScore != 0 ? byScore : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in indexed.take(3)) e.$2];
+}
+
+/// The folder of season [s] under [list], at the top or inside a folder named for the
+/// show (the shape an added show folder has). Only a folder actually named for the
+/// season counts while descending; the caller falls back to febboxSeason's first folder.
+Future<dynamic> febboxSeasonFolder(FebboxLister list, int s) async {
+  var frontier = <Object>[0];
+  final seen = <String>{};
+  var visited = 0;
+  for (var depth = 0; depth < 4 && visited < 8 && frontier.isNotEmpty; depth++) {
+    final next = <Object>[];
+    for (final parent in frontier) {
+      if (visited >= 8) break;
+      if (!seen.add('$parent')) continue;
+      visited++;
+      List<dynamic> entries;
+      try {
+        entries = await list(parent);
+      } catch (_) {
+        continue;
+      }
+      final named = febboxNamedSeason(entries, s);
+      if (named != null) return named;
+      final dirs = entries.where(_isDir).toList()
+        ..sort((a, b) {
+          final byKind = (_name(a).contains('season') ? 0 : 1).compareTo(_name(b).contains('season') ? 0 : 1);
+          return byKind != 0 ? byKind : _name(a).compareTo(_name(b));
+        });
+      for (final d in dirs) {
+        final fid = dig(d, ['fid']);
+        if (fid != null && '$fid'.isNotEmpty) next.add(fid);
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
+/// Episode [e] of season [s] under the folder whose id is [seasonParent]: its files, and
+/// when they sit in episode folders of their own, the files in those — each file judged
+/// by its folder's name with its own (febboxEpisode), so a folder named for the episode
+/// counts as much as a file named for it.
+Future<dynamic> febboxEpisodeFile(FebboxLister list, Object seasonParent, int s, int e) async {
+  final collected = <dynamic>[];
+  var frontier = <({Object parent, String prefix})>[(parent: seasonParent, prefix: '')];
+  final seen = <String>{};
+  var visited = 0;
+  for (var depth = 0; depth < 3 && visited < 8 && frontier.isNotEmpty; depth++) {
+    final next = <({Object parent, String prefix})>[];
+    for (final item in frontier) {
+      if (visited >= 8) break;
+      if (!seen.add('${item.parent}')) continue;
+      visited++;
+      List<dynamic> entries;
+      try {
+        entries = await list(item.parent);
+      } catch (_) {
+        continue;
+      }
+      final dirs = <dynamic>[];
+      for (final entry in entries) {
+        if (febboxIsVideoFile(entry) && entry is Map) {
+          final copy = Map<String, dynamic>.from(entry);
+          final own = '${dig(entry, ['file_name']) ?? dig(entry, ['name']) ?? ''}';
+          copy['file_name'] = item.prefix.isEmpty ? own : '${item.prefix} $own';
+          collected.add(copy);
+        } else if (_isDir(entry)) {
+          dirs.add(entry);
+        }
+      }
+      dirs.sort((a, b) => _name(a).compareTo(_name(b)));
+      for (final d in dirs) {
+        final fid = dig(d, ['fid']);
+        if (fid == null || '$fid'.isEmpty) continue;
+        final name = '${dig(d, ['file_name']) ?? dig(d, ['name']) ?? ''}';
+        next.add((parent: fid, prefix: item.prefix.isEmpty ? name : '${item.prefix} $name'));
+      }
+    }
+    if (collected.isNotEmpty) break;
+    frontier = next;
+  }
+  if (collected.isEmpty) return null;
+  return febboxEpisode(collected, s, e);
+}
+
+/// This title's file(s) under [list]: a film's best files (febboxMovieFiles), or the one
+/// episode file (its season folder found at any depth, then febboxEpisodeFile). Falls
+/// back to febboxSeason's first-folder reading for a layout no folder is named for.
+Future<List<dynamic>> febboxTargets(
+  FebboxLister list, {
+  required bool isTv,
+  required String title,
+  int? year,
+  int? season,
+  int? episode,
+}) async {
+  if (!isTv) return febboxMovieFiles(list, title: title, year: year);
+  final s = season ?? 1, e = episode ?? 1;
+  final folder = await febboxSeasonFolder(list, s);
+  if (folder != null) {
+    final fid = dig(folder, ['fid']);
+    if (fid == null || '$fid'.isEmpty) return const [];
+    final ep = await febboxEpisodeFile(list, fid, s, e);
+    return ep == null ? const [] : [ep];
+  }
+  List<dynamic> top;
+  try {
+    top = await list(0);
+  } catch (_) {
+    return const [];
+  }
+  final legacy = febboxSeason(top, s);
+  final fid = legacy == null ? null : dig(legacy, ['fid']);
+  if (fid == null || '$fid'.isEmpty) return const [];
+  final ep = await febboxEpisodeFile(list, fid, s, e);
+  return ep == null ? const [] : [ep];
+}
+
+/// Your own FebBox drive's listing of [parent], the web way: the console's file list with
+/// the "ui" cookie. Throws when FebBox doesn't answer with a file list.
+Future<List<dynamic>> _febboxWebPersonalList(String token, Object parent) async {
+  final r = await fetchJson(
+    '$_febboxBase/file/file_list?parent_id=$parent&is_html=0',
+    headers: {..._febboxHeaders, 'cookie': 'ui=$token', 'referer': '$_febboxBase/'},
+    timeout: const Duration(seconds: 5),
+  );
+  final list = febboxFileListOf(r);
+  if (list == null) throw const FormatException('FebBox drive list shape');
+  return list;
+}
+
+/// Your own FebBox drive's listing of [parent], the open-platform way: module=file_list
+/// on api.febbox.com/oauth with the account token as the Bearer credential.
+Future<List<dynamic>> _febboxOauthPersonalList(String token, Object parent) async {
+  const boundary = '----CinehadesFebboxBoundary7f3a';
+  String field(String k, String v) => '--$boundary\r\nContent-Disposition: form-data; name="$k"\r\n\r\n$v\r\n';
+  final body =
+      field('module', 'file_list') +
+      field('parent_id', '$parent') +
+      field('page', '1') +
+      field('pagelimit', '100') +
+      field('order', 'update_desc') +
+      '--$boundary--\r\n';
+  final r = await fetchJson(
+    'https://api.febbox.com/oauth',
+    method: 'POST',
+    headers: {'Authorization': 'Bearer $token', 'Content-Type': 'multipart/form-data; boundary=$boundary'},
+    body: utf8.encode(body),
+    timeout: const Duration(seconds: 5),
+  );
+  final list = febboxFileListOf(r);
+  if (list == null) throw const FormatException('FebBox oauth list shape');
+  return list;
+}
+
+/// Your own FebBox drive's listing of [parent]: the web console first, the OAuth API
+/// when the web answer has no file list in it.
+Future<List<dynamic>> _febboxPersonalList(String token, Object parent) async {
+  try {
+    return await _febboxWebPersonalList(token, parent);
+  } catch (_) {
+    return _febboxOauthPersonalList(token, parent);
+  }
+}
+
 Future<List<FoundStream>> febbox(FilmQuery q) async {
   final token = febboxTidy(febboxToken ?? '');
   if (token.isEmpty) return const [];
@@ -209,71 +514,110 @@ Future<List<FoundStream>> febbox(FilmQuery q) async {
 
     final search = await _showbox('Search5', {'keyword': title, 'type': q.isTv ? 'tv' : 'movie', 'page': 1, 'pagelimit': 10});
     final results = dig(search, ['data']);
-    if (results is! List || results.isEmpty) return const [];
-    final wanted = q.isTv ? 2 : 1;
-    dynamic best;
-    var bestScore = 0.0;
-    for (final r in results) {
-      var score = febboxTitleMatch(title, str(dig(r, ['title'])));
-      score += dig(r, ['box_type']) == wanted ? .2 : -.15;
-      if (meta.year != null && truthy(dig(r, ['year'])) && '${dig(r, ['year'])}' == '${meta.year}') score += .15;
-      if (score > bestScore) {
-        bestScore = score;
-        best = r;
+    var targets = <dynamic>[];
+    String? referer;
+
+    if (results is List && results.isNotEmpty) {
+      final wanted = q.isTv ? 2 : 1;
+      dynamic best;
+      var bestScore = 0.0;
+      for (final r in results) {
+        var score = febboxTitleMatch(title, str(dig(r, ['title'])));
+        score += dig(r, ['box_type']) == wanted ? .2 : -.15;
+        if (meta.year != null && truthy(dig(r, ['year'])) && '${dig(r, ['year'])}' == '${meta.year}') score += .15;
+        if (score > bestScore) {
+          bestScore = score;
+          best = r;
+        }
+      }
+
+      if (best != null && bestScore >= .5) {
+        final share = await fetchJson(
+          '$_shareBase/index/share_link?id=${dig(best, ['id'])}&type=${firstTruthy([dig(best, ['box_type'])]) ?? wanted}',
+          headers: {'User-Agent': _appAgent},
+          timeout: const Duration(seconds: 6),
+        );
+        final shareKey = '${dig(share, ['data', 'link']) ?? ''}'.split('/').last;
+        if (shareKey.isNotEmpty) {
+          final headers = {..._febboxHeaders, 'cookie': 'ui=$token', 'referer': '$_febboxBase/share/$shareKey'};
+          Future<List<dynamic>> shareList(Object parent) async {
+            final r = await fetchJson(
+              '$_febboxBase/file/file_share_list?share_key=$shareKey&pwd=&parent_id=$parent&is_html=0',
+              headers: headers,
+              timeout: const Duration(seconds: 8),
+            );
+            final list = febboxFileListOf(r);
+            if (list == null) throw const FormatException('FebBox share list shape');
+            return list;
+          }
+
+          targets = await febboxTargets(
+            shareList,
+            isTv: q.isTv,
+            title: title,
+            year: meta.year,
+            season: q.season,
+            episode: q.episode,
+          );
+          if (targets.isNotEmpty) referer = '$_febboxBase/share/$shareKey';
+        }
       }
     }
-    if (best == null || bestScore < .5) return const [];
 
-    final share = await fetchJson(
-      '$_shareBase/index/share_link?id=${dig(best, ['id'])}&type=${firstTruthy([dig(best, ['box_type'])]) ?? wanted}',
-      headers: {'User-Agent': _appAgent},
-      timeout: const Duration(seconds: 6),
-    );
-    final shareKey = '${dig(share, ['data', 'link']) ?? ''}'.split('/').last;
-    if (shareKey.isEmpty) return const [];
-
-    final headers = {..._febboxHeaders, 'cookie': 'ui=$token', 'referer': '$_febboxBase/share/$shareKey'};
-    Future<List<dynamic>> filesIn(Object parent) async {
-      final r = await fetchJson('$_febboxBase/file/file_share_list?share_key=$shareKey&pwd=&parent_id=$parent&is_html=0', headers: headers, timeout: const Duration(seconds: 8));
-      return (dig(r, ['data', 'file_list']) as List?) ?? const [];
+    if (targets.isEmpty) {
+      // Nothing the share gave (or Showbox has no close title): look in your own FebBox
+      // drive for a folder or file you added there under this title.
+      targets = await febboxTargets(
+        (parent) => _febboxPersonalList(token, parent),
+        isTv: q.isTv,
+        title: title,
+        year: meta.year,
+        season: q.season,
+        episode: q.episode,
+      );
+      if (targets.isNotEmpty) referer = '$_febboxBase/';
     }
+    if (targets.isEmpty) return const [];
 
-    final top = await filesIn(0);
-    if (top.isEmpty) return const [];
-    var targets = <dynamic>[];
-    if (q.isTv) {
-      final folder = febboxSeason(top, q.season ?? 1);
-      if (folder == null) return const [];
-      final episode = febboxEpisode(await filesIn('${dig(folder, ['fid'])}'), q.season ?? 1, q.episode ?? 1);
-      if (episode == null) return const [];
-      targets = [episode];
-    } else {
-      targets = top.where((f) => !_isDir(f)).take(3).toList();
-    }
-
+    final qualityHeaders = <String, String>{
+      ..._febboxHeaders,
+      'cookie': 'ui=$token',
+      if (referer != null) 'referer': referer,
+    };
     final hls = <FoundStream>[], files = <FoundStream>[];
     for (final file in targets) {
       try {
-        final r = await fetchJson('$_febboxBase/console/video_quality_list?fid=${dig(file, ['fid'])}', headers: headers, timeout: const Duration(seconds: 8));
+        final r = await fetchJson('$_febboxBase/console/video_quality_list?fid=${dig(file, ['fid'])}', headers: qualityHeaders, timeout: const Duration(seconds: 8));
         final sizes = <({String label, String url})>[];
         for (final s in febboxQualities('${dig(r, ['html']) ?? ''}')) {
           if (!s.url.startsWith('http')) continue;
           final label = febboxQuality(s.quality);
           if (s.url.contains('.m3u8')) {
-            hls.add(FoundStream(url: s.url, server: 'FebBox', quality: label, type: 'hls'));
+            hls.add(
+              FoundStream(
+                url: s.url,
+                server: 'FebBox',
+                quality: label,
+                type: 'hls',
+                headers: febboxPlaybackHeaders(s.url, token: token, referer: referer),
+              ),
+            );
           } else if (!sizes.any((x) => x.label == label)) {
             sizes.add((label: label, url: s.url));
           }
         }
         if (sizes.isEmpty) continue;
         final start = ([...sizes]..sort((a, b) => _startOrder.indexOf(a.label).compareTo(_startOrder.indexOf(b.label)))).first;
-        files.add(FoundStream(
-          url: start.url,
-          server: 'FebBox',
-          quality: start.label,
-          type: start.url.toLowerCase().contains('.mkv') ? 'mkv' : 'mp4',
-          qualities: sizes.length > 1 ? sizes : const [],
-        ));
+        files.add(
+          FoundStream(
+            url: start.url,
+            server: 'FebBox',
+            quality: start.label,
+            type: start.url.toLowerCase().contains('.mkv') ? 'mkv' : 'mp4',
+            qualities: sizes.length > 1 ? sizes : const [],
+            headers: febboxPlaybackHeaders(start.url, token: token, referer: referer),
+          ),
+        );
       } catch (_) {}
     }
     return [...hls, ...files];

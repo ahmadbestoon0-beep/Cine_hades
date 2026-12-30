@@ -17,6 +17,7 @@ import 'common.dart';
 import 'extra_scrapers.dart';
 import 'febbox.dart';
 import 'film_sources.dart' show FilmSource;
+import 'virgil.dart';
 /// The film and TV scrapers ported from the Vyla SDK (`src/sources/*.js`) that passed VyseTV's
 /// checks: each found a stream for a real title, played it through the relay (or straight, for
 /// files) and kept playing after a seek far into it. Each keeps its JS logic: requests, headers,
@@ -99,8 +100,9 @@ const portedSources = [
   FilmSource(id: 'vegamovies', name: 'Vegamovies', note: 'Films and shows, as video files up to 4K', scraper: vegamovies),
   FilmSource(id: 'subsl', name: 'SubSL', note: 'Films and shows, as video files', scraper: subSL),
   FilmSource(id: 'tattooin', name: 'Tattooin', note: 'Films and shows, Russian audio, as video files', scraper: tattooin),
-  // (not from the SDK: it plays from your own FebBox account, and is only asked once its token
-  // is on this device; Settings then switches it on and puts it first)
+  // (not from the SDK: these play from your own account, and are only asked once it is on
+  // this device; Settings then switches the source on and puts it first. FebBox stays last.)
+  FilmSource(id: 'virgil', name: 'Virgil', note: 'Films and shows, as direct links from your own Virgil account', scraper: virgil, ready: virgilReady),
   FilmSource(id: 'febbox', name: 'FebBox', note: 'Films and shows from your own FebBox account, up to 4K', scraper: febbox, ready: febboxReady), // febbox.js
 ];
 
