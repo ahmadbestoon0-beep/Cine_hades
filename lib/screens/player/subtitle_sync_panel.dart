@@ -14,12 +14,53 @@ class SyncCue {
   final String text;
 }
 
-/// Cues from an SRT or WebVTT file, tags stripped.
+/// Cues from an SRT, WebVTT or ASS/SSA file, tags stripped. (ASS mattered: anime
+/// subtitles are usually .ass, and the sync panel saw none of their lines at all.)
 List<SyncCue> parseCues(String text) {
   final time = RegExp(r'((?:\d{1,2}:)?\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*((?:\d{1,2}:)?\d{1,2}:\d{2}[,.]\d{1,3})');
   double secs(String t) {
     final p = t.replaceAll(',', '.').split(':').map(double.parse).toList();
     return p.length == 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
+  }
+
+  if (RegExp(r'^Dialogue:', multiLine: true).hasMatch(text)) {
+    var sIdx = 1, eIdx = 2, tIdx = 9; // ASS's own column order, unless its Format: says otherwise
+    final assLines = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+    var inEvents = false;
+    for (final line in assLines) {
+      final t = line.trim();
+      if (t == '[Events]') inEvents = true;
+      if (!inEvents || !t.startsWith('Format:')) continue;
+      final cols = t.substring(t.indexOf(':') + 1).split(',').map((c) => c.trim().toLowerCase()).toList();
+      for (var i = 0; i < cols.length; i++) {
+        if (cols[i] == 'start') sIdx = i;
+        if (cols[i] == 'end') eIdx = i;
+        if (cols[i] == 'text') tIdx = i;
+      }
+      break;
+    }
+    final need = [sIdx, eIdx, tIdx].reduce((a, b) => a > b ? a : b);
+    final ass = <SyncCue>[];
+    for (final line in assLines) {
+      if (!line.trimLeft().startsWith('Dialogue:')) continue;
+      final parts = line.substring(line.indexOf('Dialogue:') + 'Dialogue:'.length).split(',');
+      if (parts.length <= need) continue;
+      final start = secs(parts[sIdx].trim());
+      final end = secs(parts[eIdx].trim());
+      // the text column is last and may itself contain commas
+      final body = parts.sublist(tIdx).join(',');
+      final clean = body
+          .replaceAll(RegExp(r'\{[^}]*\}'), ' ')
+          .replaceAll(r'\N', ' ')
+          .replaceAll(r'\n', ' ')
+          .replaceAll(RegExp(r'<[^>]*>'), '')
+          .trim();
+      if (clean.isNotEmpty && end > start) ass.add(SyncCue(start, end, clean));
+    }
+    if (ass.isNotEmpty) {
+      ass.sort((a, b) => a.start.compareTo(b.start));
+      return ass;
+    }
   }
 
   final out = <SyncCue>[];
@@ -48,7 +89,11 @@ String _stamp(double s) {
   return '${m.toString().padLeft(2, '0')}:${sec.toStringAsFixed(1).padLeft(4, '0')}';
 }
 
-String _signed(double s) => '${s >= 0 ? '+' : '−'}${s.abs().toStringAsFixed(1)}s';
+String _signed(double s) {
+  final a = s.abs();
+  final shown = (a * 100).round() % 10 == 0 ? a.toStringAsFixed(1) : a.toStringAsFixed(2);
+  return '${s >= 0 ? '+' : '−'}$showns';
+}
 
 /// Right-hand panel for lining subtitles up with the dialogue: play, listen, then tap the line
 /// you just heard and the offset is set so that line starts now. Styled after the side rail: a
@@ -149,7 +194,9 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
   }
 
   void _setOffset(double v) {
-    widget.onOffset(double.parse(v.toStringAsFixed(1)));
+    // Hundredths, not tenths: tapping the line just heard lands where it was spoken,
+    // and a tenth is a visible step late or early.
+    widget.onOffset(double.parse(v.toStringAsFixed(2)));
   }
 
   void _syncTo(SyncCue c) {

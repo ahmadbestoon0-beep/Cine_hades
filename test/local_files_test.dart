@@ -35,6 +35,15 @@ void main() {
     });
   });
 
+  group('localStoredName', () {
+    test('keeps a free name, suffixes a taken one', () {
+      expect(localStoredName('a.mkv', {'b.mkv'}), 'a.mkv');
+      expect(localStoredName('a.mkv', {'a.mkv'}), 'a (1).mkv');
+      expect(localStoredName('a.mkv', {'a.mkv', 'a (1).mkv'}), 'a (2).mkv');
+      expect(localStoredName('noext', {'noext'}), 'noext (1)');
+    });
+  });
+
   group('saved list', () {
     test('round-trips through JSON, resume included', () {
       const files = [

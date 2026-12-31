@@ -1518,6 +1518,7 @@ class SubtitlesPane extends StatefulWidget {
     this.onLoadLocal,
     this.secondaryActive,
     this.onSecondaryTrack,
+    this.onSyncWithTrack,
   });
   final PanelFit fit;
   final double offset;
@@ -1545,12 +1546,18 @@ class SubtitlesPane extends StatefulWidget {
   final sub.SubtitleTrack? secondaryActive;
   final ValueChanged<sub.SubtitleTrack?>? onSecondaryTrack;
 
+  /// "Sync with a subtitle…": time the subtitle in use against this one (a subtitle that
+  /// already fits this video). Given only when a subtitle is in use and the file in use
+  /// is one that can be re-timed.
+  final ValueChanged<sub.SubtitleTrack>? onSyncWithTrack;
+
   @override
   State<SubtitlesPane> createState() => _SubtitlesPaneState();
 }
 
 class _SubtitlesPaneState extends State<SubtitlesPane> {
   static const _dualKey = '__dual__';
+  static const _refKey = '__ref__';
   bool _style = false;
   String? _open; // the language being browsed (or [_dualKey] for dual subtitles)
   bool _onOff = false; // a TV: the ring is on Off, so no language's subtitles show beside it
@@ -1559,8 +1566,8 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
   Widget build(BuildContext context) {
     if (widget.fit.tv) return _tvRails();
     final list = MenuSlide(
-      index: _open == null ? 0 : (_open == _dualKey ? 2 : 1),
-      child: _open == null ? _languages() : (_open == _dualKey ? _dualFiles() : _files(_open!)),
+      index: _open == null ? 0 : (_open == _dualKey || _open == _refKey ? 2 : 1),
+      child: _open == null ? _languages() : (_open == _dualKey ? _dualFiles() : (_open == _refKey ? _refFiles() : _files(_open!))),
     );
     if (!widget.fit.narrow) {
       return SizedBox(
@@ -1634,6 +1641,15 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
           Rise(
             index: i++,
             child: MenuRow(title: 'Sync now', detail: 'Times this file again, from the start', onTap: now),
+          ),
+        if (widget.onSyncWithTrack != null && widget.active != null && _refTracks.isNotEmpty)
+          Rise(
+            index: i++,
+            child: _Onward(
+              title: 'Sync with a subtitle…',
+              detail: 'Time this file against one that already fits',
+              onTap: () => setState(() => _open = _refKey),
+            ),
           ),
         if (widget.onUndoSync case final undo?)
           Rise(
@@ -1756,8 +1772,8 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
     final made = groups.entries.where((e) => e.value.every((t) => t.translated)).toList();
     final active = widget.active;
     final using = active != null && groups.containsKey(active.language) ? active.language : null;
-    final open = _onOff ? null : (_open == _dualKey ? _dualKey : (_open != null && groups.containsKey(_open) ? _open : using));
-    final files = open == null || open == _dualKey ? const <sub.SubtitleTrack>[] : _ordered(open);
+    final open = _onOff ? null : (_open == _dualKey || _open == _refKey ? _open : (_open != null && groups.containsKey(_open) ? _open : using));
+    final files = open == null || open == _dualKey || open == _refKey ? const <sub.SubtitleTrack>[] : _ordered(open);
     final first = files.any((t) => t.id == active?.id) ? null : files.firstOrNull;
 
     Widget language(String lang, List<sub.SubtitleTrack> list) {
@@ -1790,6 +1806,19 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
           ),
           if (widget.onLoadLocal case final onLoadLocal?)
             MenuRow(title: 'Load local file…', detail: '.srt / .vtt / .ass', onTap: onLoadLocal),
+          if (widget.onSyncWithTrack != null && widget.active != null && _refTracks.isNotEmpty)
+            _onRing(
+              () => _browse(_refKey),
+              MenuRow(
+                title: 'Sync with a subtitle',
+                detail: 'Time against one that fits',
+                entry: open == _refKey,
+                onTap: () {
+                  _browse(_refKey);
+                  stepRightSoon(this);
+                },
+              ),
+            ),
           if (widget.onSecondaryTrack != null && widget.tracks.isNotEmpty)
             _onRing(
               () => _browse(_dualKey),
@@ -1813,11 +1842,19 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
         ],
       ),
       TvRail(
-        title: open == _dualKey ? 'Dual subtitles' : (open ?? 'Subtitles'),
+        title: open == _dualKey ? 'Dual subtitles' : (open == _refKey ? 'Sync with a subtitle' : (open ?? 'Subtitles')),
         width: 330,
-        count: open == _dualKey ? widget.tracks.length : (files.isEmpty ? null : files.length),
+        count: open == _dualKey ? widget.tracks.length : (open == _refKey ? _refTracks.length : (files.isEmpty ? null : files.length)),
         children: [
-          if (open == _dualKey && widget.onSecondaryTrack != null) ...[
+          if (open == _refKey && widget.onSyncWithTrack != null) ...[
+            for (final t in _refTracks)
+              MenuRow(
+                title: '${t.language} · ${_name(t, _refTracks)}',
+                titleLines: 2,
+                tags: [MenuTag(t.format.toUpperCase())],
+                onTap: () => widget.onSyncWithTrack!(t),
+              ),
+          ] else if (open == _dualKey && widget.onSecondaryTrack != null) ...[
             MenuRow(title: 'Off', selected: widget.secondaryActive == null, entry: widget.secondaryActive == null, onTap: () => widget.onSecondaryTrack!(null)),
             for (final t in widget.tracks)
               MenuRow(
@@ -1875,6 +1912,72 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
           ),
         ),
         for (var i = 0; i < list.length; i++) Rise(index: i, child: _fileRow(list[i], list)),
+      ],
+    );
+  }
+
+  /// Subtitles the one in use can be timed against: every other offered file (never a
+  /// built-in track, whose lines the app can't read as a file), the active file's own
+  /// language first — those are the lines that will actually match.
+  List<sub.SubtitleTrack> get _refTracks {
+    final active = widget.active;
+    final others = [
+      for (final t in widget.tracks)
+        if (t.id != active?.id && t.provider != 'Built in') t,
+    ];
+    if (active == null) return others;
+    final base = active.lang.split('-').first;
+    return [
+      for (final t in others)
+        if (t.lang.split('-').first == base) t,
+      for (final t in others)
+        if (t.lang.split('-').first != base) t,
+    ];
+  }
+
+  Widget _refFiles() {
+    final list = _refTracks;
+    return MenuScroll(
+      children: [
+        Pressable(
+          onTap: () => setState(() => _open = null),
+          builder: (context, hovered, _) => Padding(
+            padding: const EdgeInsets.fromLTRB(6, 4, 12, 6),
+            child: Row(
+              children: [
+                Icon(Icons.chevron_left_rounded, size: 23, color: hovered ? Colors.white : MenuInk.dim),
+                const SizedBox(width: 3),
+                const Expanded(
+                  child: Text('Sync with a subtitle', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, letterSpacing: -.15, color: MenuInk.title)),
+                ),
+                const SizedBox(width: 8),
+                Text('${list.length}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: MenuInk.faint)),
+              ],
+            ),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(13, 0, 13, 8),
+          child: Text(
+            'The subtitle in use is timed against the one you pick, line by line. A subtitle in the same language as the one in use matches best.',
+            style: TextStyle(fontSize: 12, height: 1.35, color: MenuInk.dim),
+          ),
+        ),
+        for (var i = 0; i < list.length; i++)
+          Rise(
+            index: i,
+            child: MenuRow(
+              title: '${list[i].language} · ${_name(list[i], list)}',
+              titleLines: 2,
+              selected: false,
+              tags: [
+                if (list[i].hearingImpaired) const MenuTag('SDH'),
+                if (_cam(list[i])) const MenuTag('Cam copy timing'),
+                MenuTag(list[i].format.toUpperCase()),
+              ],
+              onTap: () => widget.onSyncWithTrack?.call(list[i]),
+            ),
+          ),
       ],
     );
   }

@@ -5556,7 +5556,7 @@ class _VirgilSignInDialogState extends State<_VirgilSignInDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Sign in with your Virgil Search (get.zqpvr.net) account. Your password is used once to sign in and is not saved; only the session stays on this device.',
+            'Sign in with your Virgil Search (seek.zqpvr.net) account. Your password is used once to sign in and is not saved; only the session stays on this device.',
             style: TextStyle(color: VyseColors.textDim, height: 1.35),
           ),
           const SizedBox(height: 16),

@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io' show HttpException;
 
+import 'package:http/http.dart' as http;
+
 import 'common.dart';
 
-/// Virgil Search (get.zqpvr.net): films and shows as direct download links (DDL), from your
+/// Virgil Search (seek.zqpvr.net, formerly get.zqpvr.net): films and shows as direct download links (DDL), from your
 /// own Virgil account. The search is a plain web address — `/?cat=tv&q=<title>&r=<token>` —
 /// so there is no API to call: the app signs in (virgil_account.dart holds the session that
 /// comes back, in the keychain, like FebBox's token), asks that address for the title it
@@ -18,7 +20,13 @@ import 'common.dart';
 /// name/password form, and links that end in a video file (or a same-site DDL address).
 /// The parsing below leans on those shapes and stays useful if the page around them moves.
 
-const virgilBase = 'https://get.zqpvr.net';
+/// Virgil's hosts: the site now lives at seek.zqpvr.net ("Seek", the same Name/Password
+/// sign-in as before); get.zqpvr.net is kept only as a fallback if the new host can't be
+/// reached. [virgilBase] is the host in use: it starts at the new one and flips to the
+/// other when a request to it fails outright (see _virgilFetch), for this run of the app.
+const virgilSeekBase = 'https://seek.zqpvr.net';
+const virgilGetBase = 'https://get.zqpvr.net';
+String virgilBase = virgilSeekBase;
 
 /// The signed-in session (`Cookie` header value), once the app has read it. Null: Virgil
 /// isn't asked.
@@ -100,8 +108,11 @@ String? virgilExtractR(String html) {
 /// rather than an answer.
 bool virgilLooksLoggedOut(String html) {
   final l = html.toLowerCase();
-  if (l.contains('sign in - virgil')) return true;
-  return l.contains('type="password"') && l.contains('virgil') && !l.contains('logout');
+  if (l.contains('sign in - virgil') || l.contains('sign in - seek')) return true;
+  // The sign-in page itself, under either name: a password field and no way to sign out.
+  // (Seek's page says "come in" and asks for Name and Password; a signed-in answer has
+  // neither a password field nor a reason for one.)
+  return l.contains('type="password"') && !l.contains('logout');
 }
 
 String _virgilFileName(Uri uri) {
@@ -118,17 +129,18 @@ String _virgilFileName(Uri uri) {
 /// addresses (which answer with the file), from links and click-handlers alike,
 /// de-duplicated, in the order the page lists them. Each carries the headers its host
 /// wants — the session cookie only goes to Virgil itself, never to a file host.
-List<FoundStream> virgilParseResults(String html, {String base = virgilBase}) {
+List<FoundStream> virgilParseResults(String html, {String? base}) {
+  final hostBase = base ?? virgilBase;
   final out = <FoundStream>[];
   final seen = <String>{};
-  final baseHost = Uri.parse(base).host;
+  final baseHost = Uri.parse(hostBase).host;
 
   void add(String raw, String label) {
     final u = raw.trim().replaceAll('&amp;', '&').replaceAll(r'\u0026', '&');
     if (u.isEmpty || u.startsWith('#')) return;
     final Uri uri;
     try {
-      uri = Uri.parse(base).resolve(u);
+      uri = Uri.parse(hostBase).resolve(u);
     } catch (_) {
       return;
     }
@@ -140,7 +152,7 @@ List<FoundStream> virgilParseResults(String html, {String base = virgilBase}) {
     if (!seen.add(url)) return;
     final name = _virgilFileName(uri);
     final text = label.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
-    final headers = <String, String>{'User-Agent': sdkUA, 'Referer': '$base/'};
+    final headers = <String, String>{'User-Agent': sdkUA, 'Referer': '$hostBase/'};
     final cookie = (virgilCookie ?? '').trim();
     if (uri.host == baseHost && cookie.isNotEmpty) headers['Cookie'] = cookie;
     out.add(
@@ -283,17 +295,18 @@ List<FoundStream> virgilForTitle(
 }
 
 /// Where the sign-in form posts: its own action when it names the sign-in, else `/login`.
-String virgilLoginAction(String html, {String base = virgilBase}) {
+String virgilLoginAction(String html, {String? base}) {
+  final hostBase = base ?? virgilBase;
   for (final m in RegExp(r'''<form[^>]+action\s*=\s*["']([^"']+)["']''', caseSensitive: false).allMatches(html)) {
     final a = m.group(1)!;
     final l = a.toLowerCase();
     if (l.contains('login') || l.contains('signin') || l.contains('sign-in')) {
       try {
-        return Uri.parse(base).resolve(a).toString();
+        return Uri.parse(hostBase).resolve(a).toString();
       } catch (_) {}
     }
   }
-  return '$base/login';
+  return '$hostBase/login';
 }
 
 /// The `name=value` pairs in a `Set-Cookie` answer, as one `Cookie` header value.
@@ -306,12 +319,58 @@ String virgilCookieFrom(String setCookie) {
   return jar.entries.map((e) => '${e.key}=${e.value}').join('; ');
 }
 
+/// [url] on Virgil's other host, and that host becomes the one in use; null when [url]
+/// is on neither (nothing to fall back to).
+String? _virgilOtherHost(String url) {
+  if (url.startsWith(virgilSeekBase)) {
+    virgilBase = virgilGetBase;
+    return '$virgilGetBase${url.substring(virgilSeekBase.length)}';
+  }
+  if (url.startsWith(virgilGetBase)) {
+    virgilBase = virgilSeekBase;
+    return '$virgilSeekBase${url.substring(virgilGetBase.length)}';
+  }
+  return null;
+}
+
+/// A request to Virgil, retried once on the other host when the host in use can't be
+/// reached at all (a connection failure, or a 5xx answer): the site moved from
+/// get.zqpvr.net to seek.zqpvr.net, so either may be the live one on any given day.
+Future<http.Response> _virgilFetch(
+  String url, {
+  String method = 'GET',
+  Map<String, String> headers = const {},
+  Object? body,
+  bool followRedirects = true,
+  Duration timeout = const Duration(seconds: 8),
+  bool retry = false,
+}) async {
+  try {
+    final r = await fetchRaw(url, method: method, headers: headers, body: body, followRedirects: followRedirects, timeout: timeout);
+    if (r.statusCode >= 500 && !retry) {
+      final other = _virgilOtherHost(url);
+      if (other != null) {
+        return _virgilFetch(other, method: method, headers: headers, body: body, followRedirects: followRedirects, timeout: timeout, retry: true);
+      }
+    }
+    return r;
+  } catch (e) {
+    if (!retry) {
+      final other = _virgilOtherHost(url);
+      if (other != null) {
+        return _virgilFetch(other, method: method, headers: headers, body: body, followRedirects: followRedirects, timeout: timeout, retry: true);
+      }
+    }
+    rethrow;
+  }
+}
+
 Future<String> _virgilGet(
   String url, {
   String? cookie,
   Duration timeout = const Duration(seconds: 8),
 }) async {
-  final r = await fetchRaw(
+  final r = await _virgilFetch(
     url,
     headers: {
       'User-Agent': sdkUA,
@@ -340,7 +399,7 @@ Future<String?> _virgilRToken(String cookie) async {
 /// when Virgil can't be reached, so a good account is never called a bad one on a bad
 /// connection.
 Future<String?> virgilSignIn(String user, String pass) async {
-  final page = await fetchRaw(
+  final page = await _virgilFetch(
     '$virgilBase/login',
     headers: const {'User-Agent': sdkUA},
     timeout: const Duration(seconds: 10),
@@ -351,10 +410,10 @@ Future<String?> virgilSignIn(String user, String pass) async {
   final body = Uri(
     queryParameters: {...fields.hidden, fields.userField: user, fields.passField: pass},
   ).query;
-  final res = await fetchRaw(
+  final res = await _virgilFetch(
     virgilLoginAction(html),
     method: 'POST',
-    headers: const {'User-Agent': sdkUA, 'Content-Type': 'application/x-www-form-urlencoded', 'Referer': '$virgilBase/login'},
+    headers: {'User-Agent': sdkUA, 'Content-Type': 'application/x-www-form-urlencoded', 'Referer': '$virgilBase/login'},
     body: body,
     followRedirects: false,
     timeout: const Duration(seconds: 10),
@@ -384,7 +443,7 @@ Future<bool> virgilCheck(String cookie) async {
   return _virgilSessionWorks(cookie);
 }
 
-/// Virgil (get.zqpvr.net): this title's direct links, from your own Virgil account.
+/// Virgil (seek.zqpvr.net): this title's direct links, from your own Virgil account.
 /// Asked only with a session on the device; answers nothing when the session is over.
 Future<List<FoundStream>> virgil(FilmQuery q) async {
   final cookie = (virgilCookie ?? '').trim();

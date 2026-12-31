@@ -1,15 +1,22 @@
 // The Local tab: video files on this device, played in Cinehades's own player.
 //
 // Files are added with the system picker (or a folder, where the platform offers one) and kept
-// as paths on this device only — nothing is copied into the app. Tapping one opens the player
-// on the file itself, resumes where it left off here, and the player's local-subtitle picker
-// works on it like on any download.
+// as paths on this device only. Tapping one opens the player on the file itself, resumes where
+// it left off here, and the player's local-subtitle picker works on it like on any download.
+//
+// On iOS and Android the picker does not hand over the file in Files/SAF: it copies the pick
+// into a temp folder the OS may purge, so a kept path there would point at nothing later (and
+// FileType.media on iOS is the photo picker, which hands back no path for Files videos at
+// all). There the pick is made with the document picker and copied into the app's own
+// documents (local_videos/), which only the app can purge. On desktop the picker returns the
+// real path, and it is kept as it is — no second copy of a 40 GB remux.
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/layout.dart';
 import '../../core/theme.dart';
@@ -38,6 +45,22 @@ String localTitleOf(String name) {
   if (dot > 0 && n.length - dot <= 5) n = n.substring(0, dot);
   n = n.replaceAll(RegExp(r'[._]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   return n.isEmpty ? name : n;
+}
+
+/// The name [name] is stored under in the app's own local_videos folder: itself, or
+/// 'name (1).mkv', 'name (2).mkv'… when a different file already has it ([taken] = the
+/// names already there).
+String localStoredName(String name, Set<String> taken) {
+  if (!taken.contains(name)) return name;
+  final dot = name.lastIndexOf('.');
+  final stem = dot > 0 ? name.substring(0, dot) : name;
+  final ext = dot > 0 ? name.substring(dot) : '';
+  var n = 1;
+  var cand = '$stem ($n)$ext';
+  while (taken.contains(cand)) {
+    cand = '$stem (${++n})$ext';
+  }
+  return cand;
 }
 
 /// '1.4 GB' for a byte count ('' for unknown).
@@ -124,6 +147,7 @@ class _LocalPageState extends State<LocalPage> {
   List<LocalVideoFile> _files = const [];
   final _missing = <String>{};
   String _q = '';
+  bool _importing = false; // copying picked videos into the app (iOS/Android)
 
   @override
   void initState() {
@@ -194,13 +218,79 @@ class _LocalPageState extends State<LocalPage> {
     );
   }
 
-  Future<void> _addVideos() async {
+  /// The app's own folder for videos picked from Files (iOS) or SAF (Android), where a
+  /// picked file is copied so it is still there next launch.
+  static Future<Directory> _localStoreDir() async {
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}${Platform.pathSeparator}local_videos');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  /// Where a picked file lives from now on: itself on desktop (the picker returns the real
+  /// path there); a copy inside the app on iOS/Android (the picker's temp copy can be purged
+  /// by the OS, and an iOS Files path is outside the sandbox — neither survives a restart).
+  /// '' when the pick has no path at all. A non-video keeps its own path here and is
+  /// filtered out by [_addMany], never copied.
+  Future<String> _keepAfterPick(PlatformFile f) async {
+    final path = f.path ?? '';
+    if (path.isEmpty) return '';
+    final name = f.name.isNotEmpty ? f.name : path.split(RegExp(r'[\\/]')).last;
+    if (!isVideoPath(name) && !isVideoPath(path)) return path;
+    if (!Platform.isIOS && !Platform.isAndroid) return path;
     try {
-      final res = await FilePicker.platform.pickFiles(type: FileType.media, allowMultiple: true);
-      if (res == null || !mounted) return;
-      _addMany([for (final f in res.files) f.path ?? '']);
+      final src = File(path);
+      var size = f.size;
+      try {
+        size = await src.length();
+      } catch (_) {}
+      // The same file (same name, same size) already kept: keep that copy, add nothing twice.
+      if (size > 0) {
+        for (final kept in _files) {
+          if (kept.name == name && kept.size == size && _exists(kept.path)) return kept.path;
+        }
+      }
+      final dir = await _localStoreDir();
+      if (path.startsWith(dir.path)) return path; // already the stored copy
+      final taken = <String>{};
+      try {
+        for (final e in await dir.list().toList()) {
+          taken.add(e.path.split(RegExp(r'[\\/]')).last);
+        }
+      } catch (_) {}
+      final dest = File('${dir.path}${Platform.pathSeparator}${localStoredName(name, taken)}');
+      await src.copy(dest.path);
+      return dest.path;
+    } catch (_) {
+      return path; // the copy failed: the picker's path may still play this session
+    }
+  }
+
+  Future<void> _addVideos() async {
+    if (_importing) return;
+    try {
+      // iOS: the document picker (FileType.media there is the photo picker, which returns
+      // no path for videos in Files, so nothing could be added). Every file shows and the
+      // videos are kept after picking. Elsewhere the picker is restricted to videos.
+      final type = Platform.isIOS ? FileType.any : FileType.custom;
+      final res = await FilePicker.platform.pickFiles(
+        type: type,
+        allowedExtensions: type == FileType.custom ? localVideoExts.toList() : null,
+        allowMultiple: true,
+      );
+      if (res == null || res.files.isEmpty || !mounted) return;
+      setState(() => _importing = true);
+      final paths = <String>[];
+      for (final f in res.files) {
+        final p = await _keepAfterPick(f);
+        if (p.isNotEmpty) paths.add(p);
+      }
+      if (!mounted) return;
+      setState(() => _importing = false);
+      _addMany(paths);
     } catch (_) {
       if (mounted) {
+        setState(() => _importing = false);
         showToast(
           context,
           Text('The file picker could not be opened here', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -302,12 +392,25 @@ class _LocalPageState extends State<LocalPage> {
             subtitle: _files.isEmpty
                 ? 'Movies and episodes on this device, played in Cinehades'
                 : '${_files.length} ${_files.length == 1 ? 'video' : 'videos'} on this device',
+            // No "Add folder" on iOS: the document picker there has no folder picking
+            // (getDirectoryPath answers nothing), so it would only ever fail.
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              PillButton(label: 'Add folder', icon: Icons.create_new_folder_rounded, onTap: _addFolder),
-              const SizedBox(width: 8),
-              PillButton(label: 'Add videos', icon: Icons.add_rounded, primary: true, onTap: _addVideos),
+              if (!Platform.isIOS) ...[
+                PillButton(label: 'Add folder', icon: Icons.create_new_folder_rounded, onTap: _importing ? () {} : _addFolder),
+                const SizedBox(width: 8),
+              ],
+              PillButton(label: 'Add videos', icon: Icons.add_rounded, primary: true, onTap: _importing ? () {} : _addVideos),
             ]),
           ),
+          if (_importing)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Row(children: [
+                SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VyseColors.accent)),
+                const SizedBox(width: 10),
+                Text('Copying videos into Cinehades…', style: TextStyle(fontSize: 13, color: VyseColors.textDim)),
+              ]),
+            ),
           if (_files.isNotEmpty) ...[
             const SizedBox(height: 18),
             VyseSearchField(controller: _query, hint: 'Search in Local…'),
@@ -320,7 +423,7 @@ class _LocalPageState extends State<LocalPage> {
                 title: 'No local videos yet',
                 body: 'Add movie or episode files from this device and they play right here, in Cinehades\'s player.',
               ),
-              PillButton(label: 'Add videos', icon: Icons.add_rounded, primary: true, onTap: _addVideos),
+              PillButton(label: 'Add videos', icon: Icons.add_rounded, primary: true, onTap: _importing ? () {} : _addVideos),
             ])
           else if (files.isEmpty)
             EmptyState(

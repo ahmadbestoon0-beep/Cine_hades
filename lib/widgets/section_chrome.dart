@@ -64,29 +64,40 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final canPop = Navigator.of(context).canPop();
+    final titleBlock = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      FadeSlideIn(
+        offset: 10,
+        // One line, always: squeezing this beside the header buttons on a phone broke
+        // words in the middle ("Collect/ions"). The buttons go under it there instead.
+        child: Text(title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+      ),
+      const SizedBox(height: 6),
+      FadeSlideIn(
+        delay: const Duration(milliseconds: 60),
+        offset: 8,
+        child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+      ),
+    ]);
     final header = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (canPop) ...[
         Transform.translate(offset: const Offset(-8, 0), child: BackLink(onTap: () => Navigator.of(context).maybePop())),
         const SizedBox(height: 10),
       ],
-      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            FadeSlideIn(
-              offset: 10,
-              child: Text(title,
-                  style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
-            ),
-            const SizedBox(height: 6),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 60),
-              offset: 8,
-              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
-            ),
-          ]),
-        ),
-        ?trailing,
-      ]),
+      // On a phone the title gets the whole width and the buttons their own row under it;
+      // sharing the row crushed the title (and subtitle) into a narrow column on narrow
+      // screens. Elsewhere the buttons stay beside the title, as before.
+      if (phone && trailing != null) ...[
+        titleBlock,
+        const SizedBox(height: 12),
+        trailing!,
+      ] else
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(child: titleBlock),
+          ?trailing,
+        ]),
     ]);
     // Back and the header's own buttons are a row for a remote: Right from Back reaches them
     // (they sit a line lower, by the title, so they were never "in line" with it: a site's Pin
