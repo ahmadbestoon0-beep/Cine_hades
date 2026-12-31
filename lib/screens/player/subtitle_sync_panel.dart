@@ -92,7 +92,7 @@ String _stamp(double s) {
 String _signed(double s) {
   final a = s.abs();
   final shown = (a * 100).round() % 10 == 0 ? a.toStringAsFixed(1) : a.toStringAsFixed(2);
-  return '${s >= 0 ? '+' : '−'}$showns';
+  return '${s >= 0 ? '+' : '−'}${shown}s';
 }
 
 /// Right-hand panel for lining subtitles up with the dialogue: play, listen, then tap the line
