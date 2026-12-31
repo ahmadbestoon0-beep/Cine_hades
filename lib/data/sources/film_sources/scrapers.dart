@@ -3833,11 +3833,11 @@ Future<List<FoundStream>> bikiniflix(FilmQuery q) async {
       final abs = Uri.parse(media).resolve(raw).toString();
       final quality = '${dig(data, ['quality']) ?? 'Auto'}';
       final captions = dig(data, ['captions']);
-      final subs = <SubTrack>[];
+      final subs = <SubtitleTrack>[];
       if (captions is List) {
         for (final c in captions) {
           if (c is! Map || c['url'] is! String || (c['url'] as String).isEmpty) continue;
-          subs.add(SubTrack(url: Uri.parse(media).resolve('${c['url']}').toString(), lang: '${c['language'] ?? c['label'] ?? 'en'}', label: '${c['label'] ?? c['language'] ?? 'English'}'));
+          subs.add(SubtitleTrack(url: Uri.parse(media).resolve('${c['url']}').toString(), lang: '${c['language'] ?? c['label'] ?? 'en'}', label: '${c['label'] ?? c['language'] ?? 'English'}'));
         }
       }
       return FoundStream(
