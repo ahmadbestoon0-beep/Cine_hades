@@ -1129,9 +1129,9 @@ Future<List<FoundStream>> chillflix(FilmQuery q) async {
       fetchJson('$base$path?${Uri(queryParameters: params).query}', headers: headers, timeout: timeout).catchError((Object _) => null);
 
   final tasks = <Future<({String kind, dynamic data})>>[
-    () async => (kind: 'cinepro', data: await get('/api/cinepro/sources', baseParams, const Duration(seconds: 25)))(),
-    () async => (kind: 'vaplayer', data: await get('/api/playback/vaplayer-resolve', baseParams, const Duration(seconds: 12)))(),
-    () async => (kind: '4k', data: await get('/api/4k/resolve', baseParams, const Duration(seconds: 12)))(),
+    () async => (kind: 'cinepro', data: await get('/api/cinepro/sources', baseParams, const Duration(seconds: 25)),
+    () async => (kind: 'vaplayer', data: await get('/api/playback/vaplayer-resolve', baseParams, const Duration(seconds: 12)),
+    () async => (kind: '4k', data: await get('/api/4k/resolve', baseParams, const Duration(seconds: 12)),
     for (final prov in fastProviders)
       () async => (kind: 'cinepro', data: await get('/api/cinepro/sources', {...baseParams, 'provider': prov}, const Duration(seconds: 25)))(),
   ];
