@@ -3837,7 +3837,15 @@ Future<List<FoundStream>> bikiniflix(FilmQuery q) async {
       if (captions is List) {
         for (final c in captions) {
           if (c is! Map || c['url'] is! String || (c['url'] as String).isEmpty) continue;
-          subs.add(SubtitleTrack(url: Uri.parse(media).resolve('${c['url']}').toString(), lang: '${c['language'] ?? c['label'] ?? 'en'}', label: '${c['label'] ?? c['language'] ?? 'English'}'));
+          final subUrl = Uri.parse(media).resolve('${c['url']}').toString();
+          subs.add(streamSubtitle(
+            subs.length + 1,
+            'BikiniFlix',
+            '${c['language'] ?? c['label'] ?? 'en'}',
+            subUrl,
+            format: subUrl.toLowerCase().split('?').first.endsWith('.srt') ? 'srt' : 'vtt',
+            headers: headers,
+          ));
         }
       }
       return FoundStream(
@@ -3846,7 +3854,7 @@ Future<List<FoundStream>> bikiniflix(FilmQuery q) async {
         quality: quality.contains(RegExp(r'\d')) ? quality : 'Auto',
         type: 'hls',
         headers: headers,
-        subtitles: subs.isEmpty ? null : subs,
+        subtitles: subs,
       );
     } catch (_) {
       return null;
