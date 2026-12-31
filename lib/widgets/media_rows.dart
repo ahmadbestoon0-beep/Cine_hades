@@ -83,7 +83,7 @@ class _ShelfState<T> extends State<Shelf<T>> {
     return f;
   }
 
-  /// TMDB can be reached again (VyseTV just turned Encrypted DNS on, or a key of your own was
+  /// TMDB can be reached again (Cinehades just turned Encrypted DNS on, or a key of your own was
   /// added: data/catalog/tmdb_reach.dart): a row that failed asks again by itself.
   void _onReach() {
     if (!mounted || !_failed) return;

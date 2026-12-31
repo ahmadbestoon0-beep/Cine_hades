@@ -1,6 +1,6 @@
-// Telegram as VyseTV sees it: chats, the videos in them, links to posts and proxy links. Plain
+// Telegram as Cinehades sees it: chats, the videos in them, links to posts and proxy links. Plain
 // data with no Telegram library types in it, so the pages and the tests use it as it is.
-// docs/telegram/RESEARCH.md says why VyseTV talks to Telegram the way it does.
+// docs/telegram/RESEARCH.md says why Cinehades talks to Telegram the way it does.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -21,7 +21,7 @@ class TgChat {
   });
 
   /// `c<id>` a channel or supergroup, `g<id>` a small group, `u<id>` a person or a bot, `me`
-  /// your Saved Messages. What the rest of VyseTV knows the chat by.
+  /// your Saved Messages. What the rest of Cinehades knows the chat by.
   final String key;
   final TgChatKind kind;
   final String title;
@@ -93,7 +93,7 @@ class TgVideo {
   /// Whether a proper thumbnail can be fetched.
   final bool hasThumb;
 
-  /// The same video anywhere in VyseTV: `<chat>/<message>`.
+  /// The same video anywhere in Cinehades: `<chat>/<message>`.
   String get id => '$chatKey/$messageId';
 
   /// What a card calls it: the caption's first real line, else the file's name, else a number.
@@ -150,7 +150,7 @@ String tgEnding(String fileName, String mime) {
   return 'mp4';
 }
 
-/// Whether a file sent to a chat is a video VyseTV can play: its type says video, or its name
+/// Whether a file sent to a chat is a video Cinehades can play: its type says video, or its name
 /// ends like one. Round video messages and GIFs (Telegram sends those as silent MP4s) are not.
 bool tgIsVideoFile({required String mime, required String fileName, bool round = false, bool animated = false}) {
   if (round || animated) return false;

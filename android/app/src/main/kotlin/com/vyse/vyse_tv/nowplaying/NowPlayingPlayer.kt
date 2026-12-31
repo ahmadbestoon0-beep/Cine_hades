@@ -15,7 +15,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
- * VyseTV: what music or an audiobook plays, as a Media3 player the media session shows
+ * Cinehades: what music or an audiobook plays, as a Media3 player the media session shows
  * (NowPlayingService). It plays nothing itself: its state is what the app's Dart said
  * (NowPlayingBridge), and what it is asked to do goes back to the app.
  *

@@ -1,5 +1,5 @@
 // Media3's hand-over to mpv as a setting (on unless turned off), the title page's Resume, and the
-// VyseTV source a title last played from asked first when you carry on.
+// Cinehades source a title last played from asked first when you carry on.
 
 import 'dart:convert';
 

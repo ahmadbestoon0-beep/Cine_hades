@@ -1,5 +1,5 @@
 // The plugin index: every public repository of scraper plugins that works today, for Settings >
-// Addons > Find plugins. Built once a day on VyseTV's own server (it searches the public code
+// Addons > Find plugins. Built once a day on Cinehades's own server (it searches the public code
 // hosts and reads each repository's manifest), so a device downloads one small file instead of
 // asking hundreds of places. Kept on the device, so the page opens at once and offline too.
 

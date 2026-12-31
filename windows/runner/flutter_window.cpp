@@ -127,14 +127,14 @@ bool FlutterWindow::OnCreate() {
 
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  // helper processes that live and die with VyseTV
+  // helper processes that live and die with Cinehades
   process_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       flutter_controller_->engine()->messenger(), "vyse/process",
       &flutter::StandardMethodCodec::GetInstance());
   process_channel_->SetMethodCallHandler(
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
-        // "startHidden": a command line run with no window at all, outliving VyseTV (the updater's
+        // "startHidden": a command line run with no window at all, outliving Cinehades (the updater's
         // script: started the usual way, each tool it ran opened a console window of its own)
         if (call.method_name() == "startHidden") {
           const auto* line = std::get_if<std::string>(call.arguments());
@@ -148,7 +148,7 @@ bool FlutterWindow::OnCreate() {
           si.wShowWindow = SW_HIDE;
           PROCESS_INFORMATION pi = {};
           // a console of its own that is never shown (its tools share it), its own process group,
-          // and out of any job VyseTV was started in, so closing VyseTV doesn't end it
+          // and out of any job Cinehades was started in, so closing Cinehades doesn't end it
           DWORD flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_UNICODE_ENVIRONMENT;
           BOOL ok = CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, flags | CREATE_BREAKAWAY_FROM_JOB, nullptr, nullptr, &si, &pi);
           if (!ok && GetLastError() == ERROR_ACCESS_DENIED) {
@@ -192,7 +192,7 @@ bool FlutterWindow::OnCreate() {
         result->Success(flutter::EncodableValue(InstalledFontFamilies()));
       });
 
-  // Settings > Downloads > Folder: Windows' own "Select Folder" dialog, over VyseTV's window.
+  // Settings > Downloads > Folder: Windows' own "Select Folder" dialog, over Cinehades's window.
   // "pick" takes {title, start} (both optional) and answers the folder's path, or null.
   folders_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       flutter_controller_->engine()->messenger(), "vyse/folders",
@@ -347,7 +347,7 @@ bool FlutterWindow::OnCreate() {
   // window is shown. It is a no-op if the first frame hasn't completed yet.
   flutter_controller_->ForceRedraw();
 
-  // A start that never draws a frame must not leave VyseTV running with no window: nothing to
+  // A start that never draws a frame must not leave Cinehades running with no window: nothing to
   // see, nothing to close, and one more copy in Task Manager with every try (two testers,
   // 2026-12-12). After a while the window is shown as it is, and its close button ends the
   // program. (A start that draws has shown the window long before, and this does nothing.)

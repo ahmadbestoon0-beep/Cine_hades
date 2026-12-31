@@ -29,7 +29,7 @@ import com.vyse.vyse_tv.MainActivity
 import com.vyse.vyse_tv.R
 
 /**
- * VyseTV: music and audiobooks outside the app on a phone or tablet (see NowPlayingBridge).
+ * Cinehades: music and audiobooks outside the app on a phone or tablet (see NowPlayingBridge).
  *
  * A Media3 session over [NowPlayingPlayer]: Media3 posts the media notification (artwork, play
  * and pause, previous and next, the seek bar; a heart for a song, half-minute skips for a book),
@@ -275,7 +275,7 @@ class NowPlayingService : MediaSessionService() {
     if (on) {
       if (wakeLock == null) {
         wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
-          .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VyseTV:now-playing")
+          .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Cinehades:now-playing")
           .apply {
             setReferenceCounted(false)
             acquire()
@@ -286,7 +286,7 @@ class NowPlayingService : MediaSessionService() {
         // (as ExoPlayer keeps Wi-Fi up for its own playback: the low-latency mode works only
         // with the screen on)
         @Suppress("DEPRECATION")
-        wifiLock = wifi?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "VyseTV:now-playing")?.apply {
+        wifiLock = wifi?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Cinehades:now-playing")?.apply {
           setReferenceCounted(false)
           acquire()
         }

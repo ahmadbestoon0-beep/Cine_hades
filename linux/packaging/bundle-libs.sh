@@ -159,7 +159,7 @@ if [[ -n "$GTK_LIBDIR" ]]; then
     bundle_module_dir "$PRINT_MODULE_DIR" "$PRINT_DEST"
 fi
 
-# ── GStreamer plugins (VyseTV: the alert tones play through GStreamer) ────
+# ── GStreamer plugins (Cinehades: the alert tones play through GStreamer) ────
 # Plugins are loaded by name at run time, invisible to ldd. Only what a short
 # WAV needs is taken; vysetv.sh points GStreamer at this folder alone, so the
 # bundled GStreamer never loads a host's plugins built for another version.

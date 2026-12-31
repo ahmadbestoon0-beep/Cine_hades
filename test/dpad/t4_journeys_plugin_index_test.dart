@@ -1,4 +1,4 @@
-// Settings > Addons > Find plugins: the community's plugin repositories, from the index VyseTV's
+// Settings > Addons > Find plugins: the community's plugin repositories, from the index Cinehades's
 // server builds every day, to search and install with one press, by mouse or remote.
 
 import 'dart:convert';

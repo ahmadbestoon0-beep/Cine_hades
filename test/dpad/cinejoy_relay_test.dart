@@ -1,4 +1,4 @@
-// The relay (VyseTV's own little proxy on 127.0.0.1, inside the app) and pieces of video dressed
+// The relay (Cinehades's own little proxy on 127.0.0.1, inside the app) and pieces of video dressed
 // up as PNG pictures (2026-11-23): Cinejoy's Polaris server keeps each MPEG-TS piece in a chunk
 // of a 1x1 PNG on TikTok's picture CDN, and mpv opens such a piece as a picture. The relay hands
 // over the video alone; every other piece passes as before. A made-up host on this machine

@@ -9,7 +9,7 @@ import 'common.dart';
 
 /// More film and TV sources, ported from a providers engine's own scrapers (the one behind the
 /// downloads on the user's Oscar server). Each keeps its site's requests, headers and decoding;
-/// what VyseTV does differently is said where it's done. Every one here found a stream for a
+/// what Cinehades does differently is said where it's done. Every one here found a stream for a
 /// real title in a live check before it was added.
 
 const _chrome137 = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
@@ -145,7 +145,7 @@ String? _languageName(String? raw) {
   return raw!.trim();
 }
 
-/// What a quality label says in VyseTV's words ('4K' → '2160p'). Null for a cam copy.
+/// What a quality label says in Cinehades's words ('4K' → '2160p'). Null for a cam copy.
 String? _fileQuality(String raw) {
   final s = raw.trim().toLowerCase().replaceAll(RegExp(r'p$'), '');
   if (s == '4k' || s == 'uhd' || s.contains('2160')) return '2160p';
@@ -782,13 +782,36 @@ Future<List<FoundStream>> filmpalast(FilmQuery q) async {
 /// InsertUnit (insertunit.ws, Russian): its player for the title's IMDb id, with the episode
 /// picked from its season list, and its subtitles.
 Future<List<FoundStream>> insertunit(FilmQuery q) async {
+  // SDK 1.46 (2026-12-29): one locked Chrome UA everywhere; the embed page is asked with
+  // zoryva.me as its Referer (imdb embed first, then tmdb), and only a page that looks like
+  // the player (hls/seasons inside) is used.
   const base = 'https://api.insertunit.ws';
-  const headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0', 'Referer': '$base/', 'Origin': base};
+  const lockedUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+  const headers = {'User-Agent': lockedUa, 'Referer': '$base/', 'Origin': base};
   final imdb = (await getTmdbMetadata(q.id, q.isTv)).imdbId;
-  if (imdb == null || imdb.isEmpty) return const [];
-  final r = await fetchRaw('$base/embed/imdb/$imdb', headers: {'User-Agent': headers['User-Agent']!, 'Referer': '$base/'}, timeout: const Duration(seconds: 10));
-  if (r.statusCode >= 400) return const [];
-  final page = utf8.decode(r.bodyBytes, allowMalformed: true);
+  final embedUrls = <String>[
+    if (imdb != null && RegExp(r'^tt\d+$', caseSensitive: false).hasMatch(imdb)) '$base/embed/imdb/$imdb',
+    '$base/embed/tmdb/${q.id}',
+  ];
+  const embedHeaders = {
+    'User-Agent': lockedUa,
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Referer': 'https://zoryva.me/',
+  };
+  var page = '';
+  for (final u in embedUrls) {
+    try {
+      final r = await fetchRaw(u, headers: embedHeaders, timeout: const Duration(seconds: 10));
+      if (r.statusCode < 200 || r.statusCode >= 300) continue;
+      final body = utf8.decode(r.bodyBytes, allowMalformed: true);
+      if (body.contains('hls:') || body.contains('"hls"') || body.contains('seasons:')) {
+        page = body;
+        break;
+      }
+    } catch (_) {}
+  }
+  if (page.isEmpty) return const [];
 
   // the JSON array or object right after [key] (balanced brackets, strings skipped)
   dynamic jsonAfter(RegExp key, int from) {

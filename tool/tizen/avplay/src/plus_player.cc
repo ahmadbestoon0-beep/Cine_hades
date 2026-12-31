@@ -1,7 +1,7 @@
 // Copyright 2023 Samsung Electronics Co., Ltd. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-// Changed for VyseTV (tool/tizen/avplay/README.md): see the lines marked "VyseTV".
+// Changed for Cinehades (tool/tizen/avplay/README.md): see the lines marked "Cinehades".
 
 #include "plus_player.h"
 
@@ -189,7 +189,7 @@ int64_t PlusPlayer::Create(const std::string &uri,
     }
   }
 
-  // VyseTV: "vyseBufferConfig" in playerOptions, a map of the player's buffer settings
+  // Cinehades: "vyseBufferConfig" in playerOptions, a map of the player's buffer settings
   // ("buffering_timeout_in_sec_for_play": 60, ...), set here, before it prepares. The player
   // takes them only before it prepares, and the plugin's own setBufferConfig can only come
   // after (the app has no player id until Create returns). A number is read whatever its size:
@@ -208,7 +208,7 @@ int64_t PlusPlayer::Create(const std::string &uri,
           }
           if (key == nullptr || value < 0 || value > INT32_MAX) continue;
           bool ok = SetBufferConfig(*key, value);
-          LOG_INFO("[PlusPlayer] VyseTV buffer %s = %lld: %s", key->c_str(),
+          LOG_INFO("[PlusPlayer] Cinehades buffer %s = %lld: %s", key->c_str(),
                    (long long)value, ok ? "set" : "refused");
         }
       }
@@ -1179,7 +1179,7 @@ void PlusPlayer::OnPrepareDone(bool ret, void *user_data) {
   PlusPlayer *self = reinterpret_cast<PlusPlayer *>(user_data);
   LOG_INFO("[PlusPlayer] Prepare callback: success=%d.", ret ? 1 : 0);
   if (!ret) {
-    // VyseTV: it used to say nothing, and the app waited for ever. The ready watch in
+    // Cinehades: it used to say nothing, and the app waited for ever. The ready watch in
     // video_player.cc tells the app (also when this comes before the app listens).
     self->prepare_failed_ = true;
     return;

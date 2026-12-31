@@ -1,4 +1,4 @@
-// VyseTV: picture effects for the mpv player — upscaling shaders and
+// Cinehades: picture effects for the mpv player — upscaling shaders and
 // ambient lighting. Shader chains and the ambient-lighting shader generator are
 // from upstream (GPL-3.0: shader_asset_loader.dart,
 // shader_service.dart, ambient_lighting_service.dart). The shader files in

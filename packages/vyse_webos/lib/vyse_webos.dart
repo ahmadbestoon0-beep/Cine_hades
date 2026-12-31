@@ -1,4 +1,4 @@
-/// VyseTV's native side on LG webOS.
+/// Cinehades's native side on LG webOS.
 ///
 /// There is no Dart in this package: it exists for its C++ (`webos/`), which LG's Flutter tool
 /// builds into the app. What it offers is reached by channel name from the app itself:

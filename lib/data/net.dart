@@ -89,10 +89,10 @@ class _Encrypted extends HttpOverrides {
 
 typedef SystemLookup = Future<List<InternetAddress>> Function(String host, {InternetAddressType type});
 
-/// Settings > Playback > Network > Encrypted DNS: the DNS-over-HTTPS server VyseTV looks names
+/// Settings > Playback > Network > Encrypted DNS: the DNS-over-HTTPS server Cinehades looks names
 /// up with, read again at every connection, so a change reaches [netClient] and the clients
 /// made from then on at once (clients made before, with it off, keep the network's DNS until
-/// VyseTV restarts).
+/// Cinehades restarts).
 ///
 /// With a server chosen, a name is asked of it first (RFC 8484 wire format, A and AAAA at once,
 /// each answer kept for its TTL). The system's DNS still answers this network's own names (a NAS,
@@ -147,7 +147,7 @@ abstract final class EncryptedDns {
   static String? _parsedFrom;
   static Uri? _parsed;
 
-  /// The setting for an isolate of VyseTV's own that goes online (a JS plugin's engine): an
+  /// The setting for an isolate of Cinehades's own that goes online (a JS plugin's engine): an
   /// isolate starts with none of the settings read, so it would look every name up with the
   /// system's DNS. [carry] it in the main isolate, [adopt] it first thing in the other one.
   static String? carry() => server?.toString();
@@ -189,7 +189,7 @@ abstract final class EncryptedDns {
     } on TlsException {
       return "That server's certificate isn't valid for its address";
     } on _NotDoh catch (e) {
-      if (e.why == 'HTTP/2 only') return "That server takes DNS over HTTPS only over HTTP/2, which VyseTV can't use, and has no DNS over TLS. Pick another server";
+      if (e.why == 'HTTP/2 only') return "That server takes DNS over HTTPS only over HTTP/2, which Cinehades can't use, and has no DNS over TLS. Pick another server";
       return "That address answered, but not as a DNS-over-HTTPS server. Check its path (often /dns-query)";
     } catch (_) {
       return "Couldn't reach that server. Check the address, or try again in a moment";
@@ -232,10 +232,10 @@ abstract final class EncryptedDns {
   /// [media3]: Media3 plays the videos here; [tvPlayer]: an LG or a Samsung TV, whose own player
   /// fetches them.
   static String coverage({required bool media3, required bool tvPlayer}) {
-    const own = "VyseTV's own requests (catalogues, addons, JS plugins, sources, subtitles, your account, Party, media servers)";
-    const later = ' Changes apply from the next video, and fully after VyseTV restarts.';
+    const own = "Cinehades's own requests (catalogues, addons, JS plugins, sources, subtitles, your account, Party, media servers)";
+    const later = ' Changes apply from the next video, and fully after Cinehades restarts.';
     if (tvPlayer) {
-      return 'Covers $own and the streams VyseTV relays to the TV. '
+      return 'Covers $own and the streams Cinehades relays to the TV. '
           "Not covered: videos the TV's own player fetches (they use the TV's DNS), torrents, Usenet downloads and voice chat audio.$later";
     }
     final device = Platform.isAndroid
@@ -250,7 +250,7 @@ abstract final class EncryptedDns {
           'Not covered: video files mpv plays straight from their host, torrents, Usenet downloads and voice chat audio. '
           'For the whole device, $device.$later';
     }
-    return 'Covers $own and the streams VyseTV relays to its player. '
+    return 'Covers $own and the streams Cinehades relays to its player. '
         'Not covered: video files the player opens straight from their host, torrents, Usenet downloads and voice chat audio. '
         'For the whole device, $device.$later';
   }

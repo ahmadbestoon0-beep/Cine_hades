@@ -1,7 +1,7 @@
 // Copyright 2022 Samsung Electronics Co., Ltd. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-// Changed for VyseTV (tool/tizen/avplay/README.md): see the lines marked "VyseTV".
+// Changed for Cinehades (tool/tizen/avplay/README.md): see the lines marked "Cinehades".
 
 #include "video_player_tizen_plugin.h"
 
@@ -145,7 +145,7 @@ ErrorOr<PlayerMessage> VideoPlayerTizenPlugin::Create(
   }
 
   std::unique_ptr<VideoPlayer> player = nullptr;
-  // VyseTV: "vyseBasicPlayer" in playerOptions plays a web address with the TV's basic media
+  // Cinehades: "vyseBasicPlayer" in playerOptions plays a web address with the TV's basic media
   // player too, for TVs whose streaming player never prepares (see video_player.h).
   bool basic = flutter_common::GetValue(msg.player_options(), "vyseBasicPlayer",
                                         false);

@@ -1,4 +1,4 @@
-// VyseTV. Two things a pointer does that a D-pad needs a focus stop for (docs/dpad/PLAN.md, 3.8).
+// Cinehades. Two things a pointer does that a D-pad needs a focus stop for (docs/dpad/PLAN.md, 3.8).
 // Neither changes what a mouse or a finger does: they only add a place for focus and keys.
 //
 // - DpadMenuStop: something whose menu opens on a right click or a long press (a chat

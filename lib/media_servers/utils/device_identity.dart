@@ -89,7 +89,7 @@ class DeviceIdentityService {
         );
       }
       if (WebOS.isTv) {
-        // VyseTV: what a media server lists this device as
+        // Cinehades: what a media server lists this device as
         return const DeviceIdentity(platform: 'webOS', deviceModel: 'LG TV', deviceName: 'LG TV', isTv: true);
       }
       if (TizenTv.isTv) {

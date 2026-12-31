@@ -1,4 +1,4 @@
-// What went wrong as VyseTV started, written down. Two testers on Windows had VyseTV running with
+// What went wrong as Cinehades started, written down. Two testers on Windows had Cinehades running with
 // no window (2026-12-12) and there was nothing to tell why: what a start prints goes nowhere on
 // a computer. So each step of the start that fails, or that the start is still waiting for after
 // ten seconds, gets a line in %TEMP%\vyse_start.log (the temporary folder on a Mac or Linux),
@@ -24,7 +24,7 @@ abstract final class StartLog {
 
   /// Writes [what] down, with the time.
   static void note(String what) {
-    debugPrint('VyseTV start: $what');
+    debugPrint('Cinehades start: $what');
     if (!_kept) return;
     try {
       final file = _file ??= File(path);
@@ -53,7 +53,7 @@ abstract final class StartLog {
   }
 
   /// Runs [step] and waits for it. Whatever goes wrong in it is written down and the start goes
-  /// on: nothing here may keep VyseTV from opening. A step still not done after ten seconds gets
+  /// on: nothing here may keep Cinehades from opening. A step still not done after ten seconds gets
   /// a line too, so a start that hangs says where.
   static Future<void> step(String name, FutureOr<void> Function() step) async {
     final slow = Timer(const Duration(seconds: 10), () => note('still waiting for $name after 10 s'));

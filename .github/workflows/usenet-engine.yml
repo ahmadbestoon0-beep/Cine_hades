@@ -1,4 +1,4 @@
-# The Usenet engine (packages/vyse_usenet/engine) for every platform VyseTV runs on, and its
+# The Usenet engine (packages/vyse_usenet/engine) for every platform Cinehades runs on, and its
 # tests. Started by a push to main whose message has [usenet-engine], or by hand;
 # [usenet-engine-apple] builds the Mac, iPhone and Apple TV files only (the iPhone and Apple TV
 # library holds the torrent engine too: packages/vyse_usenet/apple). Each job

@@ -1,4 +1,4 @@
-/// The native pieces of VyseTV's Usenet engine. Which one a device uses is the app's to say
+/// The native pieces of Cinehades's Usenet engine. Which one a device uses is the app's to say
 /// (lib/data/usenet/usenet_engine.dart):
 ///
 /// * a program the app starts and talks to over stdin/stdout (Android, Windows, Linux, macOS,

@@ -1,6 +1,6 @@
 # torrserver-mobile-shim
 
-VyseTV: `build-xcframework.sh` makes the iPhone framework, `build-tvos-xcframework.sh` the Apple
+Cinehades: `build-xcframework.sh` makes the iPhone framework, `build-tvos-xcframework.sh` the Apple
 TV one (with NetBird's gomobile fork, which has tvOS targets). Their results are kept in
 `../../binaries/` (`TorrServerKit.xcframework.zip`, `TorrServerKit-tvos.xcframework.zip`).
 

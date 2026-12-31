@@ -1,4 +1,4 @@
-// Changing profile while VyseTV runs (the user, 2026-12-04: "why do we need an app restart? can
+// Changing profile while Cinehades runs (the user, 2026-12-04: "why do we need an app restart? can
 // we make it not restart and smooth"). What plays stops, syncing pauses, the profile's data is
 // put in place (data/profiles/profiles.dart), every part of the app that keeps its data in
 // memory reads it again, and the account it is signed in with takes over. The pages are then

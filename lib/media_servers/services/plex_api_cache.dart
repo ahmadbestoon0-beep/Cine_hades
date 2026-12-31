@@ -1,4 +1,4 @@
-// VyseTV stand-in for upstream's PlexApiCache (drift tables there; memory here).
+// Cinehades stand-in for upstream's PlexApiCache (drift tables there; memory here).
 
 import '../media/ids.dart';
 import '../media/media_backend.dart';

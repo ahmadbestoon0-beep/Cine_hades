@@ -110,12 +110,12 @@ const _danger = Color(0xFFF26B6B);
 /// had fifteen). Each opens to a short list of parts (_Parts); every setting is still there.
 enum _Tab {
   account('Account', 'Signing in, your profiles and sync, and how Party sees you.', Icons.person_outline_rounded),
-  appearance('Appearance', 'How VyseTV looks: the style, Home, title pages, the player and the navbar.', Icons.palette_outlined),
+  appearance('Appearance', 'How Cinehades looks: the style, Home, title pages, the player and the navbar.', Icons.palette_outlined),
   playback('Playback', 'How videos play, and their subtitles. Saved on this device.', Icons.play_circle_outline_rounded),
   sources('Sources', 'Where films and shows come from: the built-in sources, your addons and your own services.', Icons.dns_outlined),
   reading('Reading', 'Novels and manga: the reader, and translating them with AI.', Icons.menu_book_outlined),
   devices('Devices & backup', 'Your other devices on this network, and backups of your settings and libraries.', Icons.devices_rounded),
-  about('About', 'VyseTV, its version and where to find us, and resets.', Icons.info_outline_rounded);
+  about('About', 'Cinehades, its version and where to find us, and resets.', Icons.info_outline_rounded);
 
   const _Tab(this.label, this.blurb, this.icon);
   final String label;
@@ -481,7 +481,7 @@ class _SmallButton extends StatelessWidget {
   final bool danger;
 
   // the main one filled; the rest outlined (TV) or tonal (phone and PC)
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -534,7 +534,7 @@ class _SideItem extends StatelessWidget {
 
   // with a D-pad, settings start on the tab that is showing, and Left from what it shows comes
   // back to it (autofocusFallback). TV M3's list item, or M3's navigation drawer item.
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -620,7 +620,7 @@ class _StreamingModeNote extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             on
-                ? "Videos play from VyseTV's own sources, so your addons and plugins aren't used for sources. To use them, turn Streaming mode off."
+                ? "Videos play from Cinehades's own sources, so your addons and plugins aren't used for sources. To use them, turn Streaming mode off."
                 : 'When you play something, you pick a source from your addons and plugins.',
             style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.35),
           ),
@@ -827,7 +827,7 @@ class _Switch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -879,7 +879,7 @@ class _Choice<T> extends StatelessWidget {
   final String Function(T) label;
   final ValueChanged<T> onChanged;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1294,7 +1294,7 @@ class _DiscordSection extends StatelessWidget {
           subtitleWidget: ValueListenableBuilder<bool>(
             valueListenable: DiscordPresence.connected,
             builder: (context, linked, _) => Text(
-              !on ? 'Off: nothing from VyseTV on your status' : (linked ? 'Connected to Discord' : 'Waiting for the Discord app'),
+              !on ? 'Off: nothing from Cinehades on your status' : (linked ? 'Connected to Discord' : 'Waiting for the Discord app'),
               style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.35),
             ),
           ),
@@ -1345,7 +1345,7 @@ class _ConnectedServices extends StatelessWidget {
       final anime = states[TrackerId.anilist]?.connected ?? false;
       return _Section(
         title: 'Connected services',
-        subtitle: 'What you watch in VyseTV keeps your lists there up to date. Signing in stays on this device.',
+        subtitle: 'What you watch in Cinehades keeps your lists there up to date. Signing in stays on this device.',
         children: [
           for (final id in TrackerId.values) ...[
             if (states[id] case final s?) ...[
@@ -1406,7 +1406,7 @@ class _ConnectedServices extends StatelessWidget {
                 _Row(title: 'Sync My List', subtitle: 'Adding here puts it on your Trakt watchlist', trailing: _Toggle(AppSettings.traktList)),
                 _Row(
                   title: 'History removals reach Trakt',
-                  subtitle: 'Removing a title from History here also removes the plays VyseTV sent to Trakt',
+                  subtitle: 'Removing a title from History here also removes the plays Cinehades sent to Trakt',
                   trailing: _Toggle(AppSettings.traktHistory),
                 ),
               ],
@@ -1647,18 +1647,18 @@ class _AppearanceTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
             _Section(title: 'Look', children: [
-              // VyseTV's own (navy, the theme glowing behind) or Solid (the theme colours everything)
+              // Cinehades's own (navy, the theme glowing behind) or Solid (the theme colours everything)
               ValueListenableBuilder<String>(
                 valueListenable: AppSettings.themeStyle,
                 builder: (context, style, _) => _Row(
                   title: 'Style',
                   subtitle: style == 'solid'
                       ? "Solid: the whole app in your theme's colours, no glow"
-                      : 'VyseTV: deep navy, your theme in the accents and glowing behind the pages',
+                      : 'Cinehades: deep navy, your theme in the accents and glowing behind the pages',
                   below: _Segmented<String>(
                     setting: AppSettings.themeStyle,
                     options: const ['glow', 'solid'],
-                    label: (s) => s == 'solid' ? 'Solid' : 'VyseTV',
+                    label: (s) => s == 'solid' ? 'Solid' : 'Cinehades',
                   ),
                 ),
               ),
@@ -1681,7 +1681,7 @@ class _AppearanceTab extends StatelessWidget {
               if (SmoothMotion.offered)
                 _Row(
                   title: 'Smooth motion',
-                  subtitle: "Draws VyseTV at your screen's fastest refresh rate (90 or 120 Hz) when it has one. Uses a little more battery",
+                  subtitle: "Draws Cinehades at your screen's fastest refresh rate (90 or 120 Hz) when it has one. Uses a little more battery",
                   trailing: _Toggle(AppSettings.smoothMotion),
                 ),
             ]),
@@ -2045,7 +2045,7 @@ class _AutoPipRow extends StatelessWidget {
     builder: (context, on, _) => _Row(
       title: 'Picture-in-picture when you leave',
       subtitle: defaultTargetPlatform == TargetPlatform.macOS
-          ? "A playing video carries on in a small window when VyseTV's window is covered, minimised or hidden. "
+          ? "A playing video carries on in a small window when Cinehades's window is covered, minimised or hidden. "
                 'Off: it stays where it is'
           : 'A playing video carries on in a small window when you go to the home screen. Off: it stays in the app',
       trailing: _Switch(value: on, onChanged: AppSettings.autoPip.set),
@@ -2062,7 +2062,7 @@ class _LeanRow extends StatelessWidget {
     valueListenable: Lean.changes,
     builder: (context, on, _) => _Row(
       title: 'Lighter interface',
-      subtitle: 'Fewer animations and effects, so VyseTV stays quick on this TV. Switch it off for the full look if your TV keeps up',
+      subtitle: 'Fewer animations and effects, so Cinehades stays quick on this TV. Switch it off for the full look if your TV keeps up',
       trailing: _Switch(value: on, onChanged: Lean.choose),
     ),
   );
@@ -2081,7 +2081,7 @@ class _FrameTimingRow extends StatelessWidget {
   );
 }
 
-/// Settings → Appearance, on an Android TV: what draws VyseTV, Skia or Impeller, picked here or
+/// Settings → Appearance, on an Android TV: what draws Cinehades, Skia or Impeller, picked here or
 /// by the app for this TV (RendererChoice in FlutterRendererPolicy.kt). It applies at the next
 /// start; a pick the TV can't start with is dropped by itself after two tries.
 class _RendererRow extends StatelessWidget {
@@ -2100,8 +2100,8 @@ class _RendererRow extends StatelessWidget {
       final auto = DevicePerformance.rendererAutomatic, now = DevicePerformance.renderer;
       return _Row(
         title: 'Renderer',
-        subtitle: 'What draws VyseTV. One can be quicker than the other on a given TV: compare them with the frame timing. '
-            'Automatic picks for this TV${auto == null ? '' : ' ($auto here)'}. A change applies the next time VyseTV starts'
+        subtitle: 'What draws Cinehades. One can be quicker than the other on a given TV: compare them with the frame timing. '
+            'Automatic picks for this TV${auto == null ? '' : ' ($auto here)'}. A change applies the next time Cinehades starts'
             '${now == null ? '' : '; $now draws it now'}',
         below: _Choice<String>(
           value: const ['skia', 'impeller'].contains(chosen) ? chosen : '',
@@ -2138,7 +2138,7 @@ class _Navigation extends StatelessWidget {
         title: 'Navigation',
         subtitle: 'The sections in the navbar, in order: top to bottom on the rail; on a phone, ${more ? 'the first three in the bar and the rest under More' : 'left to right in a bar that slides'}. '
             'Drag a row or use the arrows to move it; switch one off to hide it. '
-            'VyseTV opens on the first one showing, and Back returns to it. Profile and settings are always there.',
+            'Cinehades opens on the first one showing, and Back returns to it. Profile and settings are always there.',
         children: [
           // a phone's bar: every section sliding sideways, or the first few and More
           if (!PlatformDetector.isTV())
@@ -2395,7 +2395,7 @@ class _PlaybackTab extends StatelessWidget {
           if (!kIsWeb && !LinuxTv.isTv) ...[
             _Row(
               title: 'Prefer external player',
-              subtitle: 'Open streams directly in VLC, MPC-HC, PotPlayer or your device player and keep VyseTV paused',
+              subtitle: 'Open streams directly in VLC, MPC-HC, PotPlayer or your device player and keep Cinehades paused',
               trailing: _Toggle(AppSettings.preferExternalPlayer),
             ),
             ValueListenableBuilder<String>(
@@ -2421,7 +2421,7 @@ class _PlaybackTab extends StatelessWidget {
             ),
           _Row(
             title: 'Streaming mode',
-            subtitle: "On: videos play right away from VyseTV's servers. Off: pick a source from your addons first",
+            subtitle: "On: videos play right away from Cinehades's servers. Off: pick a source from your addons first",
             trailing: _Toggle(AppSettings.streamingMode),
           ),
           _Row(
@@ -2584,7 +2584,7 @@ class _DownloadsSectionState extends State<_DownloadsSection> {
     final picked = await DownloadFolder.pick(start: _inUse);
     if (picked == null || !mounted) return;
     if (!await Downloads.reachable(picked)) {
-      if (mounted) _said("VyseTV can't save to that folder. Pick another one", Icons.block_rounded);
+      if (mounted) _said("Cinehades can't save to that folder. Pick another one", Icons.block_rounded);
       return;
     }
     DownloadFolder.use(picked);
@@ -2595,7 +2595,7 @@ class _DownloadsSectionState extends State<_DownloadsSection> {
   Widget build(BuildContext context) {
     final chosen = AppSettings.downloadFolder.value;
     final note = Text(
-      'What was downloaded before stays where it went.${DownloadFolder.drives ? ' A drive keeps VyseTV\'s downloads in its own VyseTV folder, which Android removes if VyseTV is uninstalled' : ''}',
+      'What was downloaded before stays where it went.${DownloadFolder.drives ? ' A drive keeps Cinehades\'s downloads in its own Cinehades folder, which Android removes if Cinehades is uninstalled' : ''}',
       style: TextStyle(fontSize: 12.5, color: VyseColors.textFaint, height: 1.4),
     );
     return _Section(
@@ -2693,7 +2693,7 @@ class _NetworkSection extends StatelessWidget {
         children: [
           _Row(
             title: 'Encrypted DNS',
-            subtitle: "Look up the sites VyseTV uses over HTTPS with the service you pick, instead of your network's DNS. "
+            subtitle: "Look up the sites Cinehades uses over HTTPS with the service you pick, instead of your network's DNS. "
                 "It gets past DNS blocks and keeps the lookups private. Off: your network's DNS",
             below: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2870,7 +2870,7 @@ class _TorrentSection extends StatelessWidget {
         children: [
           _Row(
             title: 'Memory',
-            subtitle: 'How much of the video is kept ready. More plays smoother; too much can close VyseTV on a device with little memory',
+            subtitle: 'How much of the video is kept ready. More plays smoother; too much can close Cinehades on a device with little memory',
             below: _Choice<int>(value: Torrents.memory, options: Torrents.memoryChoices, label: _size, onChanged: AppSettings.torrentMemory.set),
           ),
           _Row(
@@ -3456,7 +3456,7 @@ class _SubtitlesTab extends StatelessWidget {
         children: [
           _Row(
             title: 'Caption style',
-            subtitle: 'Back to how VyseTV draws subtitles out of the box',
+            subtitle: 'Back to how Cinehades draws subtitles out of the box',
             trailing: _SmallButton(label: 'Reset', icon: Icons.restart_alt_rounded, onTap: SubtitleStyle.resetCaption),
           ),
         ],
@@ -3775,7 +3775,7 @@ class _AboutTab extends StatelessWidget {
           final up = Updater.instance;
           final newer = up.newer;
           return _Section(
-            title: 'VyseTV',
+            title: 'Cinehades',
             children: [
               _Row(
                 title: 'Version',
@@ -3806,14 +3806,14 @@ class _AboutTab extends StatelessWidget {
               ),
               _Row(
                 title: 'Check automatically',
-                subtitle: 'Looks for a new version when VyseTV starts, and tells you',
+                subtitle: 'Looks for a new version when Cinehades starts, and tells you',
                 trailing: _Toggle(AppSettings.updateAuto),
               ),
               // (only where there is a server to count: a build of someone else's has none)
               if (UsageCount.available)
                 _Row(
                   title: 'Count this device',
-                  subtitle: 'Lets VyseTV know how many devices use it: a random number, the kind of device and the version. No account, nothing you watch',
+                  subtitle: 'Lets Cinehades know how many devices use it: a random number, the kind of device and the version. No account, nothing you watch',
                   trailing: _Toggle(AppSettings.usageCount),
                 ),
               const _Row(title: 'Movies, Music, Manga, Audiobooks and Live TV', subtitle: 'Everything you watch, read and listen to in one place.'),
@@ -4236,7 +4236,7 @@ class _AddonsTabState extends State<_AddonsTab> {
 }
 
 /// Settings → Addons → TMDB key, above Your addons: your own key from themoviedb.org, used for
-/// everything VyseTV asks TMDB instead of VyseTV's. TMDB checks it; it is kept in the keychain.
+/// everything Cinehades asks TMDB instead of Cinehades's. TMDB checks it; it is kept in the keychain.
 class _TmdbKeySection extends StatelessWidget {
   const _TmdbKeySection();
 
@@ -4254,13 +4254,13 @@ class _TmdbKeySection extends StatelessWidget {
       final stale = TmdbKey.stale.value;
       return _Section(
         title: 'TMDB key',
-        subtitle: "Use your own key from themoviedb.org (Settings > API) instead of VyseTV's. It stays in this device's keychain and never goes to your VyseTV account.",
+        subtitle: "Use your own key from themoviedb.org (Settings > API) instead of Cinehades's. It stays in this device's keychain and never goes to your Cinehades account.",
         children: [
           _Row(
-            title: !own ? "VyseTV's key is used" : (stale ? 'Key not accepted' : 'Your key'),
+            title: !own ? "Cinehades's key is used" : (stale ? 'Key not accepted' : 'Your key'),
             subtitle: !own
                 ? 'Add yours to use it instead'
-                : (stale ? "TMDB no longer accepts your key, so VyseTV's is used. Add a new one" : 'TMDB is asked with your key'),
+                : (stale ? "TMDB no longer accepts your key, so Cinehades's is used. Add a new one" : 'TMDB is asked with your key'),
             trailing: own ? null : _SmallButton(label: 'Add your key', icon: Icons.key_rounded, primary: true, onTap: () => _ask(context)),
             below: !own
                 ? null
@@ -5300,7 +5300,7 @@ class _FebBoxSectionState extends State<_FebBoxSection> {
       final u = FebBox.user.value;
       return _Section(
         title: 'FebBox',
-        subtitle: "Films and shows from your own FebBox account. Its token stays in this device's keychain and never goes to your VyseTV account.",
+        subtitle: "Films and shows from your own FebBox account. Its token stays in this device's keychain and never goes to your Cinehades account.",
         children: [
           _Row(
             title: !on ? 'FebBox UI token' : (_stale ? 'Token not accepted' : (u == null ? 'Token saved' : 'Signed in')),
@@ -5465,7 +5465,7 @@ class _VirgilSectionState extends State<_VirgilSection> {
       final on = Virgil.signedIn.value;
       return _Section(
         title: 'Virgil',
-        subtitle: "Films and shows from your own Virgil Search account, streamed straight from its direct links. Its session stays in this device's keychain and never goes to your VyseTV account; your password is not saved.",
+        subtitle: "Films and shows from your own Virgil Search account, streamed straight from its direct links. Its session stays in this device's keychain and never goes to your Cinehades account; your password is not saved.",
         children: [
           _Row(
             title: !on ? 'Virgil sign-in' : (_stale ? 'Session not accepted' : 'Signed in'),
@@ -5839,7 +5839,7 @@ class _DebridTabState extends State<_DebridTab> {
           if (p != null)
             _Section(
               title: '${p.label} key',
-              subtitle: "Kept in this device's keychain. It never goes to your VyseTV account.",
+              subtitle: "Kept in this device's keychain. It never goes to your Cinehades account.",
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 18),
@@ -5937,7 +5937,7 @@ class _DebridTabState extends State<_DebridTab> {
               ),
               _Row(
                 title: 'Sync debrid keys across my devices',
-                subtitle: 'Opt-in: saves your debrid API keys to your VyseTV account so other signed-in devices receive them automatically',
+                subtitle: 'Opt-in: saves your debrid API keys to your Cinehades account so other signed-in devices receive them automatically',
                 trailing: ValueListenableBuilder<bool>(
                   valueListenable: AppSettings.syncDebridKeys,
                   builder: (context, v, _) => _Switch(

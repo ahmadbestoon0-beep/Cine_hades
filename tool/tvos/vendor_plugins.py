@@ -40,7 +40,7 @@ PLUGINS = {
     ),
 }
 
-STAMP = '// VyseTV Apple TV copy of {name} {version}: made by tool/tvos/vendor_plugins.py, do not edit.\n'
+STAMP = '// Cinehades Apple TV copy of {name} {version}: made by tool/tvos/vendor_plugins.py, do not edit.\n'
 
 # Plugins copied whole: name -> (folder in the package, files left out)
 TREES = {
@@ -61,7 +61,7 @@ TREE_SUFFIXES = ('.m', '.mm', '.cpp', '.h', '.swift')
 STUBS = {
     ('flutter_webrtc', 'CameraUtils.m'): """#import "CameraUtils.h"
 
-// An Apple TV: no camera controls (a TV in VyseTV never sends video).
+// An Apple TV: no camera controls (a TV in Cinehades never sends video).
 static FlutterError* VyseNoCamera(NSString* code) {
   return [FlutterError errorWithCode:code message:@"Not on Apple TV" details:nil];
 }

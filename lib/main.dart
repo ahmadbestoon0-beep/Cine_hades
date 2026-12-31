@@ -109,7 +109,7 @@ Future<void> main() async {
   if (selfTest != null) await SelfTest.run(selfTest);
   VyseBinding.ensureInitialized(); // (Flutter's own, with reduce-motion in the app's hands: core/lean.dart)
   // Everything that is read before the first page. On a computer the window only shows once a
-  // page has been drawn, so whatever goes wrong in here must never stop the start: VyseTV then
+  // page has been drawn, so whatever goes wrong in here must never stop the start: Cinehades then
   // ran with no window at all, at every start (two testers on Windows, 2026-12-12; the settings
   // file not reading does it). A step that fails is written down and the start goes on.
   try {
@@ -135,7 +135,7 @@ Future<void> main() async {
   _tellOfRepair();
 }
 
-/// What VyseTV reads and starts before its first page is drawn.
+/// What Cinehades reads and starts before its first page is drawn.
 Future<void> _prepare() async {
   // A computer: the settings file is kept so that it can't stop the start, before anything
   // reads a setting (core/platform/computer_prefs.dart)
@@ -225,7 +225,7 @@ Future<void> _prepare() async {
   _safely(PartyMusic.start);
   // music and audiobooks in the media notification and on the lock screen (phones and tablets)
   _safely(NowPlaying.start);
-  // this device, in the count of devices that use VyseTV (Settings > About turns it off)
+  // this device, in the count of devices that use Cinehades (Settings > About turns it off)
   _safely(UsageCount.start);
   _safely(MusicDownloads.ensureWired);
   _safely(PartyLive.start);
@@ -353,7 +353,7 @@ Future<void> _prepare() async {
   if (isDesktopNative) {
     await windowManager.ensureInitialized();
     final options = WindowOptions(
-      title: 'VyseTV',
+      title: 'Cinehades',
       size: const Size(1440, 900),
       minimumSize: const Size(400, 640),
       center: true,
@@ -377,9 +377,9 @@ void _tellOfRepair() {
   final repair = ComputerPrefs.repair;
   if (repair == null) return;
   final what = switch (repair.kind) {
-    PrefsRepairKind.salvaged => "VyseTV's settings file was damaged. What could be read from it was kept.",
-    PrefsRepairKind.fromCopy => "VyseTV's settings file was damaged. An earlier copy of it was put back.",
-    PrefsRepairKind.startedNew => "VyseTV's settings file was damaged and couldn't be read, so VyseTV started as new.",
+    PrefsRepairKind.salvaged => "Cinehades's settings file was damaged. What could be read from it was kept.",
+    PrefsRepairKind.fromCopy => "Cinehades's settings file was damaged. An earlier copy of it was put back.",
+    PrefsRepairKind.startedNew => "Cinehades's settings file was damaged and couldn't be read, so Cinehades started as new.",
   };
   var tries = 0;
   Timer.periodic(const Duration(seconds: 3), (t) {
@@ -414,7 +414,7 @@ class VyseApp extends StatelessWidget {
           builder: (light, dark) => ListenableBuilder(
             listenable: Listenable.merge([AppSettings.themeId, AppSettings.themeMode, AppSettings.themeStyle]),
             builder: (context, _) => MaterialApp(
-              title: 'VyseTV',
+              title: 'Cinehades',
               navigatorKey: rootNavigatorKey,
               // (which page is on top: the window bar for pages without their own, WindowBarLayer)
               navigatorObservers: [WindowBarLayer.pages],

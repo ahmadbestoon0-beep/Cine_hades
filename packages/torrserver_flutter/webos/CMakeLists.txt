@@ -1,4 +1,4 @@
-# VyseTV: the engine for an LG webOS TV.
+# Cinehades: the engine for an LG webOS TV.
 #
 # Nothing is compiled here. LG's Flutter tool includes this folder for a package that says
 # `webos: ffiPlugin: true`, and ships whatever it lists in <package>_bundled_libraries in the

@@ -1,7 +1,7 @@
 package com.vyse.player.exoplayer
 
 /**
- * VyseTV: how long Media3 keeps asking a link that has stopped sending before it gives the video
+ * Cinehades: how long Media3 keeps asking a link that has stopped sending before it gives the video
  * up (and the plugin hands it to mpv).
  *
  * Media3's own rule counts tries: an error, three more goes, then the video is given up. A read

@@ -1,5 +1,5 @@
 // Sites with their own ways (the downloader's mangapark.go, flamecomics.go, manganelo.go,
-// fanfox.go, mangahere.go, mangatown.go and the mangakatana rows of plainhtml.go), with VyseTV's
+// fanfox.go, mangahere.go, mangatown.go and the mangakatana rows of plainhtml.go), with Cinehades's
 // own lists and search.
 
 import 'dart:async';

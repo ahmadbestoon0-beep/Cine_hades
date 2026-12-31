@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Game controllers: an Xbox, PlayStation or Switch Pro controller, or a plain USB or Bluetooth
 // one, drives the app as a remote does. Its buttons become keys the D-pad kit and the players

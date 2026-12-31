@@ -62,7 +62,7 @@ class AddonCatalog {
   /// It comes a page at a time (`skip`).
   final bool skip;
 
-  /// It needs something VyseTV can't give it (the ids of what you follow): never asked.
+  /// It needs something Cinehades can't give it (the ids of what you follow): never asked.
   final bool otherRequired;
 
   /// Catalog explicitly flagged adult/NSFW by its manifest or plugin metadata.
@@ -291,11 +291,11 @@ class Addon {
     return out;
   }
 
-  /// Part of VyseTV itself, not installed from a link: it can be turned off and moved in the
+  /// Part of Cinehades itself, not installed from a link: it can be turned off and moved in the
   /// list, but not removed. Its "manifest" is just a name (`builtin:…`).
   bool get builtIn => manifestUrl.startsWith('builtin:');
 
-  /// VyseTV's own torrent source: Knaben, a search engine over the public torrent sites
+  /// Cinehades's own torrent source: Knaben, a search engine over the public torrent sites
   /// (lib/data/sources/knaben.dart). Films and shows, by title; anime isn't covered.
   static const knaben = Addon(
     manifestUrl: 'builtin:knaben',
@@ -306,7 +306,7 @@ class Addon {
     streamTypes: ['movie', 'series'],
   );
 
-  /// VyseTV's own catalog and details: Home, Discover, the details pages and search come from
+  /// Cinehades's own catalog and details: Home, Discover, the details pages and search come from
   /// TMDB while it is on. Turned off, they come only from your metadata addons.
   static const tmdb = Addon(
     manifestUrl: 'builtin:tmdb',
@@ -317,7 +317,7 @@ class Addon {
     metaTypes: ['movie', 'series'],
   );
 
-  /// VyseTV's own Usenet source: your Newznab indexers searched from this device, and what they
+  /// Cinehades's own Usenet source: your Newznab indexers searched from this device, and what they
   /// find played straight from your Usenet providers through the Usenet engine
   /// (lib/data/usenet). Set up in Settings > Usenet; off until you turn it on there.
   static const usenet = Addon(
@@ -803,9 +803,9 @@ class AddonStream {
       ? o.usenet && nzbUrl == o.nzbUrl && fileIdx == o.fileIdx && fileMustInclude == o.fileMustInclude
       : !o.torrent && !o.usenet && url == o.url;
 
-  /// Not a video VyseTV plays but a link that opens elsewhere: a web page (`externalUrl`), a
+  /// Not a video Cinehades plays but a link that opens elsewhere: a web page (`externalUrl`), a
   /// YouTube video (`ytId`, opened on YouTube), or a Stremio link (`stremio:///detail/…`, opened
-  /// in VyseTV). Listed after what plays; never picked by autoplay.
+  /// in Cinehades). Listed after what plays; never picked by autoplay.
   final String? external;
 
   /// The stream's own subtitle files (Stremio's `subtitles` on a stream), offered with it.
@@ -883,7 +883,7 @@ class AddonStream {
     );
   }
 
-  /// It plays in VyseTV's player (a link or a torrent), rather than opening elsewhere.
+  /// It plays in Cinehades's player (a link or a torrent), rather than opening elsewhere.
   bool get playable => external == null;
 
   /// Not a stream but a message the addon lists as one, whose link goes nowhere
@@ -1352,7 +1352,7 @@ class Addons {
 
   static final _reread = <String>{};
 
-  /// An addon saved before VyseTV read catalogs: its manifest once more, for what it offers to
+  /// An addon saved before Cinehades read catalogs: its manifest once more, for what it offers to
   /// browse. Kept as it was if that fails.
   static Future<void> _readAgain(Addon old) async {
     try {
@@ -1432,7 +1432,7 @@ class Addons {
   }
 
   /// Reads the addon's manifest and adds it (or updates it, for a link you already have).
-  /// Throws a readable message when it offers nothing VyseTV uses. A new addon with catalogs goes
+  /// Throws a readable message when it offers nothing Cinehades uses. A new addon with catalogs goes
   /// just above TMDB, so its rows lead on Home; any other goes at the end. A plugin repository's
   /// link (a `repo.json`, or a Vega `manifest.json`: a list) adds it as an addon of its own.
   /// Returns true when [text] marks adult/18+ metadata (e.g., '18+', 'nsfw', 'hentai', 'xxx', 'jav').

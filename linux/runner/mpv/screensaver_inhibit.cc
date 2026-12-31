@@ -20,7 +20,7 @@ dbus_uint32_t CallInhibit(const char* dest, const char* path,
   DBusConnection* bus = SessionBus();
   if (!bus) return 0;
   DBusMessage* call = dbus_message_new_method_call(dest, path, iface, "Inhibit");
-  const char* app = "VyseTV";
+  const char* app = "Cinehades";
   if (session_manager) {
     const dbus_uint32_t xid = 0;
     const dbus_uint32_t flags = 8;  // idle

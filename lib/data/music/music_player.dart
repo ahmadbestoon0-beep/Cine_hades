@@ -70,7 +70,7 @@ class MusicPlayer extends ChangeNotifier {
       _failStreak = 0;
     });
     if (MusicLog.enabled) {
-      MusicLog.line('──────── VyseTV started, music log on ────────');
+      MusicLog.line('──────── Cinehades started, music log on ────────');
       // what mpv and ffmpeg say about the address: refusals (403), unknown formats, dead links
       _player.streams.log.listen((l) {
         if (l.level.index <= PlayerLogLevel.warn.index || l.prefix == 'ffmpeg' || l.prefix == 'cplayer' || l.prefix.startsWith('stream')) {
@@ -428,11 +428,11 @@ class MusicPlayer extends ChangeNotifier {
   @visibleForTesting
   static int debugAsked = 0;
 
-  /// Tests: answers in place of VyseTV's own lookup (yt_audio.dart); null leaves it out.
+  /// Tests: answers in place of Cinehades's own lookup (yt_audio.dart); null leaves it out.
   @visibleForTesting
   static Future<MusicAddress?> Function(MusicTrack t, {required bool fresh})? debugOwnLookup;
 
-  /// One question to the lookup: [t]'s address, or null when it found none. VyseTV's own lookup
+  /// One question to the lookup: [t]'s address, or null when it found none. Cinehades's own lookup
   /// first (yt_audio.dart: a plain request, AAC on Samsung's and LG's players, a second or less),
   /// then the one before it for what that found nothing for. A bot check from the first ends it
   /// there: no other client is asked to get past one. [fresh]: never from what was kept.

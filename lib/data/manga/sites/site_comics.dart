@@ -58,7 +58,7 @@ abstract final class SiteComics {
 
   static Future<({Manga manga, List<MangaChapter> chapters})> _load(Manga m) async {
     final at = MangaSites.resolve(m.id);
-    if (at == null) throw StateError("VyseTV doesn't have this series' site any more");
+    if (at == null) throw StateError("Cinehades doesn't have this series' site any more");
     // (a series saved before its site changed address keeps its own link)
     final x = await at.site.series(m);
     MangaSites.notePicture(x.manga.coverNormal ?? '', at.site);
@@ -69,7 +69,7 @@ abstract final class SiteComics {
   /// Chapter [c]'s pages, in order.
   static Future<List<String>> pages(MangaChapter c) async {
     final at = MangaSites.resolve(c.id);
-    if (at == null || !at.own.startsWith('ch:')) throw StateError("VyseTV doesn't have this chapter's site any more");
+    if (at == null || !at.own.startsWith('ch:')) throw StateError("Cinehades doesn't have this chapter's site any more");
     final l = await at.site.pages(at.own.substring(3));
     for (final u in l) {
       MangaSites.notePicture(u, at.site);

@@ -1,5 +1,5 @@
 // Webtoons, Guya readers and FoOlSlide readers (the downloader's webtoons.go, guya.go and the
-// FoOlSlide rows of plainhtml.go), with VyseTV's own lists and search.
+// FoOlSlide rows of plainhtml.go), with Cinehades's own lists and search.
 
 import '../../../models/manga/manga.dart';
 import '../../../models/manga/manga_chapter.dart';

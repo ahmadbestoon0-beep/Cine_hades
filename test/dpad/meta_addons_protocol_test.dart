@@ -1,4 +1,4 @@
-// Stremio metadata addons, the data side: what VyseTV reads from a manifest (catalogs, details),
+// Stremio metadata addons, the data side: what Cinehades reads from a manifest (catalogs, details),
 // the addresses it asks, the titles it makes of what comes back, and the ids the stream addons
 // are asked for. The addons are made up (bed/fake_addons.dart); nothing is fetched here.
 import 'dart:convert';
@@ -37,7 +37,7 @@ void main() {
     expect((cats.first.search, cats.first.skip), (true, true));
     expect(cats.firstWhere((c) => c.id == 'year').genreRequired, isTrue, reason: 'it lists one year at a time');
     expect(cats.firstWhere((c) => c.id == 'year').browsable, isTrue);
-    expect(cats.firstWhere((c) => c.id == 'last-videos').otherRequired, isTrue, reason: 'it needs ids VyseTV has none of');
+    expect(cats.firstWhere((c) => c.id == 'last-videos').otherRequired, isTrue, reason: 'it needs ids Cinehades has none of');
     expect(kite.catalogs.firstWhere((c) => c.id == 'kite-search').searchOnly, isTrue);
 
     // the older way of writing it

@@ -1,5 +1,5 @@
 name: vyse_usenet
-description: VyseTV's Usenet engine (engine/, a Go program), shipped with the app on every platform VyseTV runs on, and the few native calls that start it.
+description: Cinehades's Usenet engine (engine/, a Go program), shipped with the app on every platform Cinehades runs on, and the few native calls that start it.
 version: 1.0.0
 publish_to: none
 

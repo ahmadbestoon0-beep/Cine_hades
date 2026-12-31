@@ -1,7 +1,7 @@
 package com.vyse.player.exoplayer
 
 /**
- * VyseTV: when a video decoder that has shown nothing yet is called hung.
+ * Cinehades: when a video decoder that has shown nothing yet is called hung.
  *
  * A hung decoder takes input and gives no picture (Dolby Vision profile 7 on a chip that accepts
  * the format and never decodes it). The check for it used to be one look, five seconds after the

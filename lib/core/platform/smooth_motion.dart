@@ -1,5 +1,5 @@
 // Settings > Appearance > Smooth motion: on an Android phone or tablet, the screen's fastest
-// refresh rate (90 or 120 Hz) while VyseTV is in front; most phones hold an app to 60 Hz
+// refresh rate (90 or 120 Hz) while Cinehades is in front; most phones hold an app to 60 Hz
 // unless it asks. MainActivity asks with the window's preferredRefreshRate on the "vyse/display"
 // channel, and again each time the app comes back to the front. (It used to be asked once, as
 // the app started, with the window's display mode, which the player puts back to the screen's

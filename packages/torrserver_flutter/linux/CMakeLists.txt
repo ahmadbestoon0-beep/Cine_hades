@@ -36,7 +36,7 @@ set(TORRSERVER_ARCHIVE_NAME "torrserver-linux-${TORRSERVER_ARCH}.tar.gz")
 set(TORRSERVER_BIN_NAME "torrserver-linux-${TORRSERVER_ARCH}")
 set(TORRSERVER_DEST_NAME "torrserver")
 set(LOCAL_BIN_DIR "$ENV{TORRSERVER_FLUTTER_LOCAL_BINARIES}")
-# VyseTV: archives kept inside the package (binaries/) are used before any download
+# Cinehades: archives kept inside the package (binaries/) are used before any download
 if(NOT LOCAL_BIN_DIR)
   set(LOCAL_BIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../binaries")
 endif()
@@ -99,7 +99,7 @@ elseif(NOT EXISTS "${TORRSERVER_CACHED_BIN}")
   endif()
 endif()
 
-# VyseTV: nothing local and nothing from the package's own release: take the
+# Cinehades: nothing local and nothing from the package's own release: take the
 # official TorrServer build, the same file the app would otherwise fetch the
 # first time a torrent is played (BinaryLocator in lib/src/binary_locator.dart).
 if(NOT EXISTS "${TORRSERVER_CACHED_BIN}")
@@ -127,7 +127,7 @@ if(EXISTS "${TORRSERVER_CACHED_BIN}")
 endif()
 
 # List of absolute paths to libraries that should be bundled with the plugin.
-# VyseTV: the engine is only listed when it is there. A missing file here fails
+# Cinehades: the engine is only listed when it is there. A missing file here fails
 # the whole app's install step; without it the app still builds and fetches the
 # engine on first use.
 set(TORRSERVER_BUNDLED "$<TARGET_FILE:${PLUGIN_NAME}>")

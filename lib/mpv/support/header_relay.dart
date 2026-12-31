@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // For the LG webOS engine (platform/player_webos.dart). There the TV's own player fetches the
 // video, and it cannot be told which HTTP headers to send: its load call only knows a referer,

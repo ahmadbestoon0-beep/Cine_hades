@@ -10,7 +10,7 @@ import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegLibrary
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * VyseTV addition (not in upstream).
+ * Cinehades addition (not in upstream).
  *
  * When Media3 may decode a video with FFmpeg, in this app's processor, instead of with the
  * device's own decoders (MediaCodec): Settings > Playback > Video decoding. The decoder is

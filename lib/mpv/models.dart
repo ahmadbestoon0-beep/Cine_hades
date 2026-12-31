@@ -50,12 +50,12 @@ sealed class PlayerError with _$PlayerError {
   /// open has produced no frame for the whole patience window (#1830).
   static const String serverHttp503 = 'server-http-503';
 
-  /// VyseTV: cause tag for a server that kept saying it is busy (HTTP 429, "too many
+  /// Cinehades: cause tag for a server that kept saying it is busy (HTTP 429, "too many
   /// requests"). Media3 waited as long as it asked (its Retry-After) before giving up, and does
   /// not hand such a video to mpv, which would ask again at once (ServerBusyPolicy on Android).
   static const String serverHttp429 = 'server-http-429';
 
-  /// VyseTV: cause tag for a picture bigger than 1080p that this device's decoder would not
+  /// Cinehades: cause tag for a picture bigger than 1080p that this device's decoder would not
   /// play, said by Media3 only when the app has a smaller quality of the same video to go to
   /// (the player opens that one instead, at the same spot).
   static const String videoTooBig = 'video-too-big';

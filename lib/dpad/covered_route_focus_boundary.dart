@@ -1,5 +1,5 @@
 // From upstream (lib/focus/covered_route_focus_boundary.dart, GPL-3.0). Kept as upstream wrote it so
-// the two can be compared; anything changed for VyseTV is marked "VyseTV".
+// the two can be compared; anything changed for Cinehades is marked "Cinehades".
 import 'package:flutter/widgets.dart';
 
 /// Keeps a subtree from taking focus while the [ModalRoute] it lives in is

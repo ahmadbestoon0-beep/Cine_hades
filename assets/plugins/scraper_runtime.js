@@ -24,7 +24,7 @@ crypto-js/mode-ctr-gladman.js:
 */
 ; return __cj; })();
 
-// Runs a scraper from a scraper list (a manifest.json with a "scrapers" list) as a VyseTV plugin.
+// Runs a scraper from a scraper list (a manifest.json with a "scrapers" list) as a Cinehades plugin.
 // Such a scraper is a CommonJS script: it sets module.exports.getStreams (or a global getStreams) to
 // getStreams(tmdbId, mediaType, season, episode) and answers [{ name, title, url, quality, size,
 // headers }]. It may require('cheerio-without-node-native') (or cheerio, react-native-cheerio),
@@ -35,7 +35,7 @@ crypto-js/mode-ctr-gladman.js:
 // Needs, defined before this file: vega_runtime.js (fetch, __axiosLib, __cheerioLib, the polyfills)
 // and __cryptoLib (the real crypto-js, bundled ahead of this file in scraper_runtime.js).
 // The plugin script calls __scrapers.load(id, function (module, exports, require) { <the scraper> }),
-// then hands VyseTV its own getStreams(query): __scrapers.getStreams.
+// then hands Cinehades its own getStreams(query): __scrapers.getStreams.
 var __scrapers = (function () {
   var modules = {
     'cheerio': __cheerioLib,
@@ -75,7 +75,7 @@ var __scrapers = (function () {
       catalogFn = own(ex, 'getCatalog', before.getCatalog);
       metaFn = own(ex, 'getMeta', before.getMeta);
     },
-    // VyseTV's question in the scraper's words, and its answer in VyseTV's. `ownId`: one of the
+    // Cinehades's question in the scraper's words, and its answer in Cinehades's. `ownId`: one of the
     // scraper's own titles (from its catalogs), asked for by its own id.
     getStreams: async function (q) {
       if (!found) throw new Error('the scraper has no getStreams');

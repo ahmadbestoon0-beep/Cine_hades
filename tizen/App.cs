@@ -3,7 +3,7 @@ using Tizen.System;
 
 namespace Runner
 {
-    // VyseTV on a Samsung TV (see tizen/README.md). Everything the app does is in Dart; this only
+    // Cinehades on a Samsung TV (see tizen/README.md). Everything the app does is in Dart; this only
     // starts Flutter and registers the plugins' Tizen sides (the file flutter-tizen writes).
     public class App : FlutterApplication
     {

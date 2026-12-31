@@ -16,7 +16,7 @@ import 'package:shared_preferences_platform_interface/types.dart';
 import '../logs/start_log.dart';
 import 'tizen_tv.dart' show LinuxTv;
 
-/// How a settings file that didn't read was dealt with as VyseTV started.
+/// How a settings file that didn't read was dealt with as Cinehades started.
 enum PrefsRepairKind {
   /// What could still be read from the file was kept (and the copy filled in the rest).
   salvaged,
@@ -24,7 +24,7 @@ enum PrefsRepairKind {
   /// Nothing in the file could be read: the copy made at an earlier start was used.
   fromCopy,
 
-  /// Nothing could be read and there was no copy: VyseTV started as new.
+  /// Nothing could be read and there was no copy: Cinehades started as new.
   startedNew,
 }
 
@@ -32,22 +32,22 @@ class PrefsRepair {
   const PrefsRepair(this.kind, this.kept);
   final PrefsRepairKind kind;
 
-  /// How many saved values VyseTV started with.
+  /// How many saved values Cinehades started with.
   final int kept;
 }
 
-/// The saved settings on a computer, kept so their file can never keep VyseTV from opening.
+/// The saved settings on a computer, kept so their file can never keep Cinehades from opening.
 ///
 /// On Windows and Linux shared_preferences keeps everything in one file, shared_preferences.json
-/// in VyseTV's data folder. Its own store there writes the whole file over itself for every
+/// in Cinehades's data folder. Its own store there writes the whole file over itself for every
 /// change, and reads it at the start with nothing to fall back on. A file caught half-written
-/// (the power going, a laptop's battery, an antivirus stepping in, two copies of VyseTV writing
+/// (the power going, a laptop's battery, an antivirus stepping in, two copies of Cinehades writing
 /// at once) no longer reads. Every setting is read before the first page is drawn, and the
-/// window only shows once a page is drawn: so VyseTV ran without ever showing its window, at
+/// window only shows once a page is drawn: so Cinehades ran without ever showing its window, at
 /// every start, until the file was deleted by hand (two testers on Windows, 2026-12-12: "it
 /// doesn't open, but it's there in Task Manager"; a file cut short did exactly that here).
 ///
-/// So on a computer VyseTV keeps that same file itself:
+/// So on a computer Cinehades keeps that same file itself:
 ///
 ///  * A change is written to a new file beside it, which then takes the file's place in one
 ///    step: the file is the old one or the new one, whole, never part of each. Changes made
@@ -55,7 +55,7 @@ class PrefsRepair {
 ///  * A copy of a file that read well is kept beside it (`.bak`), made once at each start.
 ///  * A file that doesn't read is not the end. What can still be read from it is kept (a file
 ///    cut short still has nearly everything), the copy fills in the rest, the damaged file is
-///    set aside (`.damaged`) and VyseTV opens.
+///    set aside (`.damaged`) and Cinehades opens.
 ///
 /// Both of shared_preferences' APIs go through it and share one set of values. (The package's
 /// own two stores each kept their own and each wrote the whole file from it, so a change made
@@ -74,10 +74,10 @@ class ComputerPrefs extends SharedPreferencesStorePlatform {
     SharedPreferencesAsyncPlatform.instance = ComputerPrefsAsync(store);
   }
 
-  /// The file's name in VyseTV's data folder: the one shared_preferences has always used there.
+  /// The file's name in Cinehades's data folder: the one shared_preferences has always used there.
   static const fileName = 'shared_preferences.json';
 
-  /// Set when the file didn't read as VyseTV started, and how that was dealt with.
+  /// Set when the file didn't read as Cinehades started, and how that was dealt with.
   static PrefsRepair? repair;
 
   final Future<Directory> Function() _folder;
@@ -86,7 +86,7 @@ class ComputerPrefs extends SharedPreferencesStorePlatform {
   File? _file;
 
   /// The file could not even be opened (something else holds it): its values are not known, so
-  /// nothing is written over them. What changes lasts until VyseTV closes.
+  /// nothing is written over them. What changes lasts until Cinehades closes.
   var _leaveFileAlone = false;
   var _unsaved = false;
   Completer<bool>? _writing;
@@ -125,7 +125,7 @@ class ComputerPrefs extends SharedPreferencesStorePlatform {
       }
       _take(file, bytes!);
     } catch (e, s) {
-      // nowhere to keep them: the settings last until VyseTV closes
+      // nowhere to keep them: the settings last until Cinehades closes
       _file = null;
       StartLog.failed('the settings folder', e, s);
     }
@@ -208,7 +208,7 @@ class ComputerPrefs extends SharedPreferencesStorePlatform {
 
   /// What can still be read from a file that doesn't read as a whole: each `"name": value` from
   /// the top, up to the first one that is damaged or cut short. (The file is one flat list of
-  /// them. One cut short loses its tail; one written by two copies of VyseTV at once is a whole
+  /// them. One cut short loses its tail; one written by two copies of Cinehades at once is a whole
   /// list with the end of another after it.)
   @visibleForTesting
   static Map<String, Object> salvage(List<int> bytes) {
@@ -313,7 +313,7 @@ class ComputerPrefs extends SharedPreferencesStorePlatform {
     } catch (_) {}
   }
 
-  /// Leftovers of writes that never finished (VyseTV ended between writing and moving).
+  /// Leftovers of writes that never finished (Cinehades ended between writing and moving).
   void _sweep(Directory dir) {
     try {
       final old = DateTime.now().subtract(const Duration(minutes: 2));
@@ -354,7 +354,7 @@ class ComputerPrefs extends SharedPreferencesStorePlatform {
           tmp.renameSync(file.path);
           moved = true;
         } on FileSystemException {
-          // (something has the file open this instant: another copy of VyseTV reading it, an
+          // (something has the file open this instant: another copy of Cinehades reading it, an
           // antivirus)
           if (attempt < 4) sleep(const Duration(milliseconds: 3));
         }

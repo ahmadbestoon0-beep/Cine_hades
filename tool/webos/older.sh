@@ -100,7 +100,7 @@ for f in "${RUNTIME_FILES[@]}"; do
 done
 chmod 755 "$APP/runtime/ld-linux.so.3"
 # Every webOS names its own crash handler, /lib/libSegFault.so (built for the TV's older C
-# library), in /etc/ld.so.preload, a file the loader of every program reads. In VyseTV's runtime
+# library), in /etc/ld.so.preload, a file the loader of every program reads. In Cinehades's runtime
 # it is a foreign library, and it takes the crash signals over from libvyse_start, whose record
 # is the one a tester can send (it was loaded so in a webOS 25 tester's start log, 2026-11-28).
 # The loader has no switch to skip the file, so this copy looks for a name that never exists,
@@ -117,11 +117,11 @@ open(p, 'wb').write(b.replace(old, new))
 print('   the loader: /etc/ld.so.preload is not read (the TV\'s crash handler stays out)')
 PY
 cat > "$APP/runtime/README.txt" <<'NOTICE'
-The system runtime VyseTV brings along on an older webOS: the loader (ld-linux.so.3), the GNU C
+The system runtime Cinehades brings along on an older webOS: the loader (ld-linux.so.3), the GNU C
 Library and the GNU C++ runtime, as Debian 13 ("trixie") builds them for armel, unchanged but
 for one name in the loader: it looks for /etc/ld.so.nopreld where Debian's looks for
 /etc/ld.so.preload, so the crash handler the TV preloads into every program is not loaded into
-VyseTV's (it is built for the TV's own C library).
+Cinehades's (it is built for the TV's own C library).
 
   libc6       2.41-12+deb13u5   GNU C Library, LGPL-2.1-or-later
   libstdc++6  14.2.0-19         GNU Standard C++ Library, GPL-3.0-or-later with the GCC Runtime Library Exception
@@ -134,7 +134,7 @@ You may replace these files with builds of your own: they are found by name, in 
 NOTICE
 
 echo "   the program: its own loader, its own runtime first"
-# libvyse_sdl.so is VyseTV's stand-in for SDL (its library name is libSDL2-2.0.so.0). LG's media
+# libvyse_sdl.so is Cinehades's stand-in for SDL (its library name is libSDL2-2.0.so.0). LG's media
 # library on webOS 5 to 25 is linked against SDL and is loaded at the first media call, and on
 # webOS 6 to 25 that first call (NDL_MediaSetPlayer) came before the plugin loaded the stand-in:
 # the TV's own SDL was loaded with it, gave it no window, and playing anything ended the app

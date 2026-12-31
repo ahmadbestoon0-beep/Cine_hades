@@ -10,7 +10,7 @@ import 'tracker.dart';
 import 'trakt_tracker.dart';
 
 /// What you watch on Trakt and Simkl (with another app, or marked on their sites) comes into
-/// VyseTV: films and episodes watched there are ticked here, and History and Continue watching
+/// Cinehades: films and episodes watched there are ticked here, and History and Continue watching
 /// follow. It looks at app start and when the app comes back, at most every 15 minutes for
 /// Trakt and every 2 hours for Simkl (whose daily allowance is small), and only asks for more
 /// when the service says something was watched since the last look.
@@ -27,7 +27,7 @@ class WatchedSync {
   /// How far back the first look goes. Older watches come in with Import.
   static const firstLook = Duration(days: 30);
 
-  /// Titles new to VyseTV at most per look, newest first.
+  /// Titles new to Cinehades at most per look, newest first.
   static const newTitles = 100;
 
   static bool _busy = false;

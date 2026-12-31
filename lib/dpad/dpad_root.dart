@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // What the app needs once, above every page, for a D-pad to work everywhere. It sits in
 // MaterialApp's builder (lib/main.dart), under the input-mode tracker, and does five things:

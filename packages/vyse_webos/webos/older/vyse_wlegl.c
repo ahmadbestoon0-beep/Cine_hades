@@ -1,4 +1,4 @@
-// VyseTV on an older webOS: the window LG's embedder draws into, whatever the TV's library
+// Cinehades on an older webOS: the window LG's embedder draws into, whatever the TV's library
 // for it is called.
 //
 // The embedder asks for "libwayland-egl.so.1". webOS 4.4 has the same four functions in

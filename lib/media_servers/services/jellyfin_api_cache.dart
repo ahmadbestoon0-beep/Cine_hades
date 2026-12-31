@@ -1,4 +1,4 @@
-// VyseTV stand-in for upstream's JellyfinApiCache (drift tables there; memory here).
+// Cinehades stand-in for upstream's JellyfinApiCache (drift tables there; memory here).
 // Serves Jellyfin and Emby.
 
 import '../media/ids.dart';

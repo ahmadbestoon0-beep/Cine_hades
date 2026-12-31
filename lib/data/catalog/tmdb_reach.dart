@@ -9,18 +9,18 @@ import '../net.dart';
 
 /// What the interface is told when TMDB can't be reached ([TmdbReach.handler]).
 enum TmdbTrouble {
-  /// Encrypted DNS was off, and TMDB didn't answer: VyseTV has turned it on (Cloudflare
+  /// Encrypted DNS was off, and TMDB didn't answer: Cinehades has turned it on (Cloudflare
   /// 1.1.1.1) and asks TMDB again. Say so.
   dnsOn,
 
-  /// Still no answer with Encrypted DNS on (VyseTV's or yours): offer a TMDB key of your own.
+  /// Still no answer with Encrypted DNS on (Cinehades's or yours): offer a TMDB key of your own.
   unreachable,
 
-  /// TMDB answers, but no longer takes VyseTV's own key: offer a key of your own.
+  /// TMDB answers, but no longer takes Cinehades's own key: offer a key of your own.
   keyRefused,
 }
 
-/// "Couldn't reach TMDB", and what VyseTV does about it by itself. Every TMDB request goes
+/// "Couldn't reach TMDB", and what Cinehades does about it by itself. Every TMDB request goes
 /// through TmdbKey.get, which tells this about each one that got no answer at all (no
 /// connection, a broken handshake, a timeout: how a network that blocks TMDB, often by its
 /// DNS, looks; never an answer TMDB gave, such as a 404).
@@ -55,7 +55,7 @@ abstract final class TmdbReach {
   static DateTime? _switchedAt;
   static bool _prompted = false;
 
-  /// VyseTV turned Encrypted DNS on by itself this run.
+  /// Cinehades turned Encrypted DNS on by itself this run.
   static bool get switchedDns => _dnsSwitched;
 
   /// A failure of the kind a blocked network gives: no answer at all, not an answer TMDB gave.
@@ -73,7 +73,7 @@ abstract final class TmdbReach {
     unawaited(_handle(TmdbTrouble.unreachable));
   }
 
-  /// TMDB answered a request with VyseTV's own key: it no longer takes it (401).
+  /// TMDB answered a request with Cinehades's own key: it no longer takes it (401).
   static void keyRefused() {
     if (_busy || _prompted) return;
     unawaited(_handle(TmdbTrouble.keyRefused));

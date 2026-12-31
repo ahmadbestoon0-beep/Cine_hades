@@ -451,7 +451,7 @@ class MpvPlayerCore private constructor(
 
   @Volatile private var videoZoomLog2: Float = 0f
 
-  /** VyseTV Resize > Stretch: the page sets `video-aspect-override` to the window's aspect.
+  /** Cinehades Resize > Stretch: the page sets `video-aspect-override` to the window's aspect.
    * On the plane that means filling the whole container, whatever the video's shape. */
   @Volatile private var videoStretch: Boolean = false
 
@@ -819,8 +819,8 @@ class MpvPlayerCore private constructor(
   private val mainHandler = Handler(Looper.getMainLooper())
 
   /** Same semantics as Activity.runOnUiThread, without needing an Activity. */
-  // ── VyseTV addition: video in a sub-rectangle of the window ──
-  // Upstream only plays full screen; VyseTV also shows video in watch-party tiles.
+  // ── Cinehades addition: video in a sub-rectangle of the window ──
+  // Upstream only plays full screen; Cinehades also shows video in watch-party tiles.
   // Dart's Video widget reports its bounds (physical px, Flutter view origin),
   // and the whole container (video plane + OSD plane) moves there. Full screen
   // is just the rect that covers the window.
@@ -846,7 +846,7 @@ class MpvPlayerCore private constructor(
     lp.gravity = gravity
     container.layoutParams = lp
   }
-  // ── end VyseTV addition ──
+  // ── end Cinehades addition ──
 
   private fun runOnMain(block: () -> Unit) {
     if (Looper.myLooper() == Looper.getMainLooper()) block() else mainHandler.post(block)
@@ -1092,7 +1092,7 @@ class MpvPlayerCore private constructor(
         }
 
         val contentView = PlayerSurfaceHost.attachToContent(activity, surfaceContainer!!)
-        applyVyseVideoRect() // VyseTV: a tile rect requested before the container existed
+        applyVyseVideoRect() // Cinehades: a tile rect requested before the container existed
         flutterOverlayApplied = PlayerSurfaceHost.ensureFlutterOverlayOnTop(contentView, surfaceContainer)
         ensureFlutterOverlayOnTop()
         overlayLayoutListener = ViewTreeObserver.OnGlobalLayoutListener {
@@ -1155,7 +1155,7 @@ class MpvPlayerCore private constructor(
                   setOption("audio-display", "no")
                   setOption("gapless-audio", "weak")
                 } else {
-                  // VyseTV: on a TV, mpv's own light render profile (bilinear scaling, no
+                  // Cinehades: on a TV, mpv's own light render profile (bilinear scaling, no
                   // dither, no sigmoid/linear light, no HDR peak detection), as mpv-android
                   // and the user's own TV app start with. Set first, so every option set after
                   // it still wins. The vo=mediacodec plane never
@@ -3110,7 +3110,7 @@ class MpvPlayerCore private constructor(
       "audio-params/samplerate" to readProperty("audio-params/samplerate"),
       "audio-params/hr-channels" to readProperty("audio-params/hr-channels"),
       "audio-params/format" to readProperty("audio-params/format"),
-      // VyseTV: for the report card's "Heard as": what the sound output is given once any
+      // Cinehades: for the report card's "Heard as": what the sound output is given once any
       // downmix is done, and whether the track says it carries Atmos
       "audio-out-params/hr-channels" to readProperty("audio-out-params/hr-channels"),
       "current-tracks/audio/codec-profile" to readProperty("current-tracks/audio/codec-profile"),

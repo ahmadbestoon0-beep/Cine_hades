@@ -44,12 +44,12 @@ public final class FfmpegVideoRenderer extends DecoderVideoRenderer {
 
     @Nullable private FfmpegVideoDecoder decoder;
 
-    /** VyseTV: what the app allows this renderer (com.vyse.player.exoplayer.SoftwareVideo). */
+    /** Cinehades: what the app allows this renderer (com.vyse.player.exoplayer.SoftwareVideo). */
     public interface Gate {
         boolean allows(Format format);
     }
 
-    /** VyseTV: null allows every format this renderer can decode, as upstream. */
+    /** Cinehades: null allows every format this renderer can decode, as upstream. */
     @Nullable public static volatile Gate gate;
 
     /**
@@ -122,7 +122,7 @@ public final class FfmpegVideoRenderer extends DecoderVideoRenderer {
         } else if (format.cryptoType != C.CRYPTO_TYPE_NONE) {
             return RendererCapabilities.create(C.FORMAT_UNSUPPORTED_DRM);
         } else if (gate != null && !gate.allows(format)) {
-            // VyseTV: left to the device's own decoders (or to mpv after them)
+            // Cinehades: left to the device's own decoders (or to mpv after them)
             return RendererCapabilities.create(C.FORMAT_UNSUPPORTED_SUBTYPE);
         } else {
             return RendererCapabilities.create(

@@ -1,4 +1,4 @@
-// VyseTV. Sliders a D-pad can use (docs/dpad/PLAN.md, 3.7 and 3.8). A Material slider left to
+// Cinehades. Sliders a D-pad can use (docs/dpad/PLAN.md, 3.7 and 3.8). A Material slider left to
 // itself keeps all four arrows, so focus can get onto it and never off. Here a slider is one
 // focus stop: Left and Right are its own, Up and Down move on, and the slider inside stays a
 // mouse's (it is shut to focus while a D-pad is in charge).

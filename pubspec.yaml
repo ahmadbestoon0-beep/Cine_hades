@@ -1,5 +1,5 @@
 name: cinehades
-description: "VyseTV - multi-device movies, anime, manga, novels and reels"
+description: "Cinehades - multi-device movies, anime, manga, novels and reels"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -105,7 +105,7 @@ dependencies:
   # Material You's colours on Android 12+, the accent on Windows and macOS (Settings > Appearance >
   # Vyse); never asked on a TV
   dynamic_color: ^1.8.1
-  # Inter, VyseTV's own look's font (Settings > Appearance > Style: VyseTV, on phones and computers)
+  # Inter, Cinehades's own look's font (Settings > Appearance > Style: Cinehades, on phones and computers)
   google_fonts: ^9.0.0
   mobile_scanner: ^7.5.0
 

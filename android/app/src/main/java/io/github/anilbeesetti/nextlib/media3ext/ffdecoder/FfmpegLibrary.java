@@ -26,7 +26,7 @@ public final class FfmpegLibrary {
         }
       };
 
-  private static @Nullable String version; // VyseTV: no checker framework in this build
+  private static @Nullable String version; // Cinehades: no checker framework in this build
   private static int inputBufferPaddingSize = C.LENGTH_UNSET;
 
   private FfmpegLibrary() {}
@@ -126,7 +126,7 @@ public final class FfmpegLibrary {
       case MimeTypes.VIDEO_MP4V -> "mpeg4";
       case "video/x-ms-wmv2" -> "wmv2";
       case MimeTypes.VIDEO_MPEG2 -> "mpeg2video";
-      case MimeTypes.VIDEO_VC1 -> "vc1"; // VyseTV
+      case MimeTypes.VIDEO_VC1 -> "vc1"; // Cinehades
       case MimeTypes.VIDEO_VP8 -> "vp8";
       case MimeTypes.VIDEO_VP9 -> "vp9";
       case MimeTypes.APPLICATION_PGS -> "pgssub";

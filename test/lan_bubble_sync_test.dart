@@ -504,7 +504,7 @@ void main() {
             expect(okJoinRes.statusCode, 200);
             final joinHtml = await utf8.decoder.bind(okJoinRes).join();
             expect(joinHtml, contains('vysetv://bubble?'));
-            expect(joinHtml, contains('Open in VyseTV'));
+            expect(joinHtml, contains('Open in Cinehades'));
 
             final joinedId = await nodeB.handleDeepLinkUri(joinPin.token.encode());
             expect(joinedId, tokenA.bubbleId);

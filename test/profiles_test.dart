@@ -75,7 +75,7 @@ void main() {
     expect((saved['prefs'] as Map)['look.theme'], 'rose');
     expect((saved['prefs'] as Map)['watch.progress'], '[{"id":7}]');
 
-    // VyseTV opening again asks who's watching
+    // Cinehades opening again asks who's watching
     await Profiles.prepare();
     expect(Profiles.askNow, isTrue);
   });
@@ -103,7 +103,7 @@ void main() {
     expect(prefs.getString('iptv.portals'), 'my portal', reason: '1.0.8 had taken it away with the profile');
   });
 
-  test('five at most; the one in use stays; removing all but one leaves plain VyseTV', () async {
+  test('five at most; the one in use stays; removing all but one leaves plain Cinehades', () async {
     SharedPreferences.setMockInitialValues({});
     await Profiles.prepare();
     for (var i = 0; i < 4; i++) {

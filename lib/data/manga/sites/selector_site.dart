@@ -1,6 +1,6 @@
 // Sites read by their markup: a list page and a search page whose cards link to series, a series
 // page whose rows link to chapters, a chapter page whose pictures are the pages (the downloader's
-// plainhtml.go entries, with VyseTV's own lists and search).
+// plainhtml.go entries, with Cinehades's own lists and search).
 
 import 'dart:convert';
 

@@ -92,7 +92,7 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_paths" />
         </provider>
-        <!-- VyseTV, after upstream: stops Flutter putting its own Dart heap size (half of all memory)
+        <!-- Cinehades, after upstream: stops Flutter putting its own Dart heap size (half of all memory)
              after MainActivity's, which caps it at 256 MB on boxes with little memory -->
         <meta-data
             android:name="io.flutter.embedding.android.OldGenHeapSize"
@@ -113,7 +113,7 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- VyseTV: voice search finds what listens for speech (Android 11 and later must say so) -->
+        <!-- Cinehades: voice search finds what listens for speech (Android 11 and later must say so) -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH"/>
         </intent>

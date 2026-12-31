@@ -1,4 +1,4 @@
-// VyseTV Apple TV copy of shared_preferences_foundation 2.5.7: made by tool/tvos/vendor_plugins.py, do not edit.
+// Cinehades Apple TV copy of shared_preferences_foundation 2.5.7: made by tool/tvos/vendor_plugins.py, do not edit.
 // Copyright 2013 The Flutter Authors
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.

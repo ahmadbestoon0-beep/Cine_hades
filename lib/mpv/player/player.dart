@@ -171,7 +171,7 @@ abstract class Player {
   /// [maxVolume]; above 100 the sound is made louder (a boost).
   Future<void> setVolume(double volume);
 
-  /// VyseTV: the loudest [setVolume] goes here. 130 where mpv plays (its `volume-max`, set as
+  /// Cinehades: the loudest [setVolume] goes here. 130 where mpv plays (its `volume-max`, set as
   /// the core starts): 100 is the sound as it is, and up to 130 a boost. 100 on engines that
   /// can't go above it: Media3 (until it hands the video to mpv), an LG's or a Samsung's own player.
   double get maxVolume;
@@ -362,7 +362,7 @@ abstract class Player {
   /// here and scale via `panscan`/`video-aspect-override` properties instead.
   Future<void> setBoxFitMode(int mode);
 
-  /// VyseTV: whether ExoPlayer may hand a video it can't play to mpv (Android only; the rest ignore it).
+  /// Cinehades: whether ExoPlayer may hand a video it can't play to mpv (Android only; the rest ignore it).
   Future<void> setAllowMpvFallback(bool allow);
 
   /// Apply custom zoom to the native video layer.
@@ -405,7 +405,7 @@ abstract class Player {
   /// Whether the player has been disposed.
   bool get disposed;
 
-  // VyseTV additions (implemented by VyseExtrasMixin, see vyse_extras.dart).
+  // Cinehades additions (implemented by VyseExtrasMixin, see vyse_extras.dart).
   String get currentSubText;
   Stream<String> get subText;
   SubPicture? get currentSubPicture;
@@ -414,25 +414,25 @@ abstract class Player {
   Stream<(int, int)> get videoSize;
   Stream<(double, double)> get secondaryLines;
 
-  /// VyseTV: whether an mpv core is doing the playing. Always, on the mpv backends; on the
+  /// Cinehades: whether an mpv core is doing the playing. Always, on the mpv backends; on the
   /// Android Media3 backend only once it has handed the video over to its mpv fallback.
   /// mpv's own properties and commands only mean something while this is true.
   bool get mpvCore;
 
-  /// VyseTV: on the Android Media3 backend, once it has handed the video to its mpv fallback:
+  /// Cinehades: on the Android Media3 backend, once it has handed the video to its mpv fallback:
   /// what for ('audio', 'video', 'stream', 'format', 'stuck' or 'error') and the plugin's own
   /// words for it. Null on every other backend, and before a hand-over.
   ({String kind, String reason})? get handOver;
 
-  /// VyseTV: the rest of what the plugin said with a hand-over, for the report card
+  /// Cinehades: the rest of what the plugin said with a hand-over, for the report card
   /// (data/playback/playback_report.dart): 'detail' (the error's own name and cause, or what a
   /// watchdog measured), 'afterMs' (how long after the open) and 'stats' (what Media3 knew of
   /// the video as it gave it up). Null where [handOver] is.
   Map<String, Object?>? get handOverFacts;
 
-  /// VyseTV: shows the subtitle file at [uri] now. True when this backend took it: the Android
+  /// Cinehades: shows the subtitle file at [uri] now. True when this backend took it: the Android
   /// Media3 one (and its mpv fallback), which have no `sub-add`. False on the mpv backends,
-  /// where VyseTV loads subtitle files with mpv's own commands.
+  /// where Cinehades loads subtitle files with mpv's own commands.
   Future<bool> addSubtitleFile(String uri, {String? title, String? language});
 
   /// Dispose of the player and release resources.
@@ -461,11 +461,11 @@ abstract class Player {
   /// software ones, where DV reshaping can actually happen (see
   /// MpvPlayerCore.initialVideoOutput; #2010).
   factory Player({bool? useExoPlayer, bool hardwareDecoding = true}) {
-    // VyseTV: tests run on a PC; with this on, asking for ExoPlayer gets its Dart side there too.
+    // Cinehades: tests run on a PC; with this on, asking for ExoPlayer gets its Dart side there too.
     if (useExoPlayer == true && debugExoOnAnyPlatform) return PlayerAndroid();
-    // VyseTV: an LG TV plays with the TV's own player. (It runs Linux, so this comes first.)
+    // Cinehades: an LG TV plays with the TV's own player. (It runs Linux, so this comes first.)
     if (WebOS.isTv) return PlayerWebos();
-    // VyseTV: a Samsung TV too, with Samsung's player (Tizen also says it is Linux).
+    // Cinehades: a Samsung TV too, with Samsung's player (Tizen also says it is Linux).
     if (TizenTv.isTv) return PlayerTizen();
     if (Platform.isAndroid) {
       // Default to MPV on Android, with ExoPlayer as the opt-in alternative.
@@ -474,10 +474,10 @@ abstract class Player {
       if (useExo) {
         return PlayerAndroid(); // ExoPlayer (opt-in)
       }
-      return PlayerAndroidMpv(hardwareDecoding: hardwareDecoding); // MPV (default); VyseTV: + video rect
+      return PlayerAndroidMpv(hardwareDecoding: hardwareDecoding); // MPV (default); Cinehades: + video rect
     }
     if (Platform.isMacOS || Platform.isIOS) {
-      return PlayerAppleMpv(); // VyseTV: + video rect (watch-party tiles)
+      return PlayerAppleMpv(); // Cinehades: + video rect (watch-party tiles)
     }
     if (Platform.isWindows) {
       return PlayerWindows();
@@ -488,7 +488,7 @@ abstract class Player {
     throw UnsupportedError('Player is not supported on this platform');
   }
 
-  /// VyseTV, for tests: see the factory above.
+  /// Cinehades, for tests: see the factory above.
   @visibleForTesting
   static bool debugExoOnAnyPlatform = false;
 
@@ -504,10 +504,10 @@ abstract class Player {
   /// `PlaybackCoordinator`), and the video core only exists while the video
   /// player screen is open.
   ///
-  /// VyseTV: [listener] is a third audio-only core that plays nothing out loud: it decodes
+  /// Cinehades: [listener] is a third audio-only core that plays nothing out loud: it decodes
   /// stretches of a video's sound to a file (`ao=pcm`) for subtitle sync by ear.
   factory Player.audio({bool secondary = false, bool listener = false, bool radio = false}) {
-    // VyseTV: on an LG TV music plays through the TV's player too. (It has nothing that
+    // Cinehades: on an LG TV music plays through the TV's player too. (It has nothing that
     // decodes sound to a file: whoever asks for a listener there gets a player that hears nothing.)
     if (WebOS.isTv) return PlayerWebos.audio(secondary: secondary || listener || radio);
     if (TizenTv.isTv) return PlayerTizen.audio(secondary: secondary || listener || radio);

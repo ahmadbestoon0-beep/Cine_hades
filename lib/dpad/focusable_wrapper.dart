@@ -1,5 +1,5 @@
 // From upstream (lib/focus/focusable_wrapper.dart, GPL-3.0). Kept as upstream wrote it so the two
-// can be compared; anything changed for VyseTV is marked "VyseTV". In short:
+// can be compared; anything changed for Cinehades is marked "Cinehades". In short:
 // - the look (scale, ring, glow) is drawn by focus_chrome.dart, which is always in the tree, so
 //   nothing under this widget is rebuilt from scratch when focus or the input mode changes;
 // - scrolling into view is dpad_reveal.dart (every list the control sits in, clear of the
@@ -11,7 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../core/platform/device_performance.dart';
-import '../core/tv_theme.dart'; // VyseTV: the TV look's border and no glow
+import '../core/tv_theme.dart'; // Cinehades: the TV look's border and no glow
 import 'dpad_navigator.dart';
 import 'dpad_reveal.dart';
 import 'dpad_select_long_press_controller.dart';
@@ -56,11 +56,11 @@ class FocusableWrapper extends StatefulWidget {
   /// Whether this widget should request focus when first built.
   final bool autofocus;
 
-  /// VyseTV: where a D-pad lands when nothing on the page is marked [autofocus] (the selected
+  /// Cinehades: where a D-pad lands when nothing on the page is marked [autofocus] (the selected
   /// tab of a tab strip). It never takes focus by itself.
   final bool autofocusFallback;
 
-  /// VyseTV: where focus lands when it comes into this control's rail from across it (the
+  /// Cinehades: where focus lands when it comes into this control's rail from across it (the
   /// showing tab of a strip of tabs). Unlike [autofocusFallback] it says nothing about where
   /// the page starts.
   final bool railEntry;
@@ -124,7 +124,7 @@ class FocusableWrapper extends StatefulWidget {
   /// [FocusTheme.onMediaFocusFill] instead of the theme-derived fill.
   final Color? focusColor;
 
-  /// VyseTV: the ring's width. Null: the TV look's (TV M3: 3 dp), or [FocusTheme.focusBorderWidth].
+  /// Cinehades: the ring's width. Null: the TV look's (TV M3: 3 dp), or [FocusTheme.focusBorderWidth].
   final double? focusBorderWidth;
 
   /// Whether to disable the scale animation on focus.
@@ -136,14 +136,14 @@ class FocusableWrapper extends StatefulWidget {
   /// Whether to draw a glow around the focused widget.
   final bool useFocusGlow;
 
-  // VyseTV: upstream's delegateFocusBorder (the card draws its own border) is left out; no
-  // VyseTV card needs it.
+  // Cinehades: upstream's delegateFocusBorder (the card draws its own border) is left out; no
+  // Cinehades card needs it.
 
-  /// VyseTV: take the ring's corners from what the child draws (a pill, a circle, a card)
+  /// Cinehades: take the ring's corners from what the child draws (a pill, a circle, a card)
   /// instead of [borderRadius], which is then only the fallback. See `ownShape`.
   final bool matchChildShape;
 
-  /// VyseTV: how far inside the control's edges the ring sits. Negative draws it outside, for
+  /// Cinehades: how far inside the control's edges the ring sits. Negative draws it outside, for
   /// a control with no room of its own.
   final EdgeInsets focusInset;
 
@@ -206,7 +206,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   FocusNode get _focusNode => _focusNodeBinding.node;
   bool _isFocused = false;
 
-  // VyseTV: the focus look is for the control focus is on, not for one that focus is somewhere
+  // Cinehades: the focus look is for the control focus is on, not for one that focus is somewhere
   // inside. A card with buttons of its own (a portal and its star, a row and its Play) kept its
   // ring and its growth while one of its buttons had focus: two rings, and the button's drawn
   // where the card's growth had not moved it (testers: "misborder alignments"). [_isFocused]
@@ -235,7 +235,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   // hundreds of these wrappers and must not pay for a Ticker per card.
   AnimationController? _animationController;
 
-  // VyseTV: the glow lives in an overlay entry of its own (see focus_chrome.dart), put up
+  // Cinehades: the glow lives in an overlay entry of its own (see focus_chrome.dart), put up
   // when focus shows and taken down once it has faded.
   final LayerLink _glowLink = LayerLink();
   final FocusShape _shape = FocusShape();
@@ -252,11 +252,11 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
     if (widget.autofocus) {
       _announceStart();
     } else {
-      Dpad.stopArrived(_focusNode); // (VyseTV: see Dpad.stopArrived)
+      Dpad.stopArrived(_focusNode); // (Cinehades: see Dpad.stopArrived)
     }
   }
 
-  /// VyseTV: whether this control sits inside another one that focus can rest on.
+  /// Cinehades: whether this control sits inside another one that focus can rest on.
   static bool _insideAControl(BuildContext context) {
     var at = context;
     for (var i = 0; i < 64; i++) {
@@ -269,7 +269,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
     return false;
   }
 
-  // VyseTV: a page's start that comes on screen after the page did (see Dpad.startArrived)
+  // Cinehades: a page's start that comes on screen after the page did (see Dpad.startArrived)
   void _announceStart() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (mounted && widget.autofocus && InputModeTracker.currentMode == InputMode.keyboard) Dpad.startArrived(_focusNode);
   });
@@ -277,7 +277,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   void _bindFocusNode() {
     _focusNodeBinding.bind(externalNode: widget.focusNode, debugLabel: widget.semanticLabel ?? 'FocusableWrapper');
     _focusNode.canRequestFocus = widget.canRequestFocus;
-    // VyseTV: this widget brings its node into view itself (see dpad_reveal.dart)
+    // Cinehades: this widget brings its node into view itself (see dpad_reveal.dart)
     DpadReveal.ownerReveals[_focusNode] = true;
     DpadReveal.startsPage[_focusNode] = widget.autofocus;
     DpadReveal.startsPageElse[_focusNode] = widget.autofocusFallback;
@@ -298,7 +298,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // VyseTV: the one place this widget subscribes to the input mode. A flip rebuilds it, and
+    // Cinehades: the one place this widget subscribes to the input mode. A flip rebuilds it, and
     // the look follows from here rather than from a different widget tree per mode.
     _keyboardMode = InputModeTracker.isKeyboardMode(context);
     _syncChrome();
@@ -339,11 +339,11 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
     super.dispose();
   }
 
-  // VyseTV: a wrapper that cannot take focus itself is not a control (a player's tile once the
+  // Cinehades: a wrapper that cannot take focus itself is not a control (a player's tile once the
   // player fills the window): focus on something inside it draws nothing round it.
   bool get _showFocus => _primary && _keyboardMode && widget.canRequestFocus;
 
-  /// VyseTV: runs the look in or out to match [_showFocus], and the glow with it.
+  /// Cinehades: runs the look in or out to match [_showFocus], and the glow with it.
   void _syncChrome() {
     if (_showFocus) {
       final controller = _ensureAnimationController();
@@ -413,7 +413,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
         _selectLongPress.reset();
       }
 
-      // Animate scale (VyseTV: and the ring and the glow, which share the controller)
+      // Animate scale (Cinehades: and the ring and the glow, which share the controller)
       _syncChrome();
 
       // Auto-scroll into view. Keyboard/D-pad sessions only: pointer-mode
@@ -433,7 +433,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   void _scrollIntoView() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_isFocused) return;
-      // VyseTV: every list the control sits in, and clear of the app's bars (dpad_reveal.dart).
+      // Cinehades: every list the control sits in, and clear of the app's bars (dpad_reveal.dart).
       // Upstream scrolls the nearest vertical list only.
       DpadReveal.reveal(context, alignment: widget.scrollAlignment, comfortable: widget.useComfortableZone);
     });
@@ -449,7 +449,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   // opposite on both counts.
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
-    // VyseTV: upstream logs each step through its text-input diagnostics; the steps are kept, the
+    // Cinehades: upstream logs each step through its text-input diagnostics; the steps are kept, the
     // logging is not.
     KeyEventResult finish(KeyEventResult result, String reason) => result;
 
@@ -476,7 +476,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
     }
 
     if (key.isSelectKey) {
-      // VyseTV: OK presses the control that has the ring. When that is a button inside this one
+      // Cinehades: OK presses the control that has the ring. When that is a button inside this one
       // (a card's own Material buttons: a portal's rename, copy and star), the key only passes
       // through here on its way up to Flutter's shortcuts, which press that button; this one
       // must not answer for it. (A text field inside keeps the old way: OK there is the field's.)
@@ -484,7 +484,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
         _selectLongPress.reset();
         return finish(KeyEventResult.ignored, 'select-belongs-to-a-control-inside');
       }
-      // VyseTV: with a mouse or a finger in charge the focus is not drawn, so OK must not
+      // Cinehades: with a mouse or a finger in charge the focus is not drawn, so OK must not
       // press something the user cannot see. An arrow brings the ring back first.
       if (InputModeTracker.currentMode != InputMode.keyboard) {
         _selectLongPress.reset();
@@ -549,12 +549,12 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     // Only show focus effects during keyboard/d-pad navigation.
-    // VyseTV: upstream builds a different subtree per input mode. Here the chrome is always the
+    // Cinehades: upstream builds a different subtree per input mode. Here the chrome is always the
     // child of the Focus; with no focus it paints its child and nothing more, so a mouse or a
     // finger pays for one extra render object and the child keeps its state when a remote is
     // picked up.
     final controller = _animationController;
-    // VyseTV: inside a region (a menu drawn over its page, a bar) the start is only a mark.
+    // Cinehades: inside a region (a menu drawn over its page, a bar) the start is only a mark.
     // The region is entered by the kit, which honours the mark; Flutter's own autofocus
     // would pull focus into a menu the moment it is built, mouse in charge or not, and off
     // whatever was using the keys (the picture in a player).
@@ -598,7 +598,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
       );
     }
 
-    // VyseTV: upstream wraps this in its click cursor here; VyseTV's Pressable sets the cursor.
+    // Cinehades: upstream wraps this in its click cursor here; Cinehades's Pressable sets the cursor.
 
     return result;
   }

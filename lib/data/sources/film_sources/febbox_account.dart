@@ -6,7 +6,7 @@ import 'film_sources.dart';
 import 'source_settings.dart';
 
 /// Your FebBox account on this device: its "ui" token, in the system keychain (never in plain
-/// settings, never synced to your VyseTV account), and what follows from having one: the FebBox
+/// settings, never synced to your Cinehades account), and what follows from having one: the FebBox
 /// source can be asked.
 class FebBox {
   static const _storage = FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false));

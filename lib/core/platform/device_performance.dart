@@ -68,7 +68,7 @@ class DevicePerformance {
     }
   }
 
-  /// VyseTV: an LG TV (or a Samsung one, the same). Every one of them runs a 32-bit system, so
+  /// Cinehades: an LG TV (or a Samsung one, the same). Every one of them runs a 32-bit system, so
   /// that says nothing there; what tells a small set from a large one is its memory, which the
   /// kernel gives.
   void _detectWebOS() {
@@ -97,11 +97,11 @@ class DevicePerformance {
   /// before init. Used to scale memory-watchdog thresholds to the device.
   static int? get totalMemBytes => _singleton.instance?._totalMemBytes;
 
-  /// VyseTV: what draws the app on an Android device ("Skia" or "Impeller"), as the activity
+  /// Cinehades: what draws the app on an Android device ("Skia" or "Impeller"), as the activity
   /// chose it before the engine started; null elsewhere, or with an older build.
   static String? get renderer => _singleton.instance?._renderer;
 
-  /// VyseTV: what the activity's own policy picks on this device, whatever was picked by hand
+  /// Cinehades: what the activity's own policy picks on this device, whatever was picked by hand
   /// (Settings > Appearance > Interface on an Android TV).
   static String? get rendererAutomatic => _singleton.instance?._rendererAutomatic;
 

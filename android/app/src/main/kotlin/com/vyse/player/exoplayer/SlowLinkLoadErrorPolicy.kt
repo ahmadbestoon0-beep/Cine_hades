@@ -11,7 +11,7 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * VyseTV: Media3's loader, told how long to keep asking a link that has gone quiet. The rule is
+ * Cinehades: Media3's loader, told how long to keep asking a link that has gone quiet. The rule is
  * [SlowLinkPolicy]'s; this is where Media3 asks it.
  *
  * With no patience set (the app has not said how long to wait) it is Media3's own policy, to the
@@ -54,7 +54,7 @@ internal class SlowLinkLoadErrorPolicy(
   private val busyWaits = ConcurrentHashMap<Long, Int>()
 
   override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
-    // VyseTV: a server that says it is busy is waited for as long as it asks (ServerBusyPolicy)
+    // Cinehades: a server that says it is busy is waited for as long as it asks (ServerBusyPolicy)
     val busy = ServerBusyPolicy.of(loadErrorInfo.exception)
     if (busy != null) {
       val taskId = loadErrorInfo.loadEventInfo.loadTaskId

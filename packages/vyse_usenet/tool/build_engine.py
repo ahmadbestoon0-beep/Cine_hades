@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Usenet engine (packages/vyse_usenet/engine) for one platform VyseTV runs on.
+"""Builds the Usenet engine (packages/vyse_usenet/engine) for one platform Cinehades runs on.
 
     python3 build_engine.py <target> <output folder>
 

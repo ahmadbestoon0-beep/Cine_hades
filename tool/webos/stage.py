@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lays out a copy of VyseTV that LG's Flutter tool can build for webOS.
+"""Lays out a copy of Cinehades that LG's Flutter tool can build for webOS.
 
 Why a copy. Every other platform builds this repository in place with the Flutter the project
 is pinned to. The webOS build cannot: LG's Flutter SDK is its own, older Flutter (3.38.10,
@@ -74,7 +74,7 @@ LG_PLUGINS = {
 # Left out on purpose:
 #  audioplayers_webos   it and the video player would both count the TV's player slots from 0;
 #                       party alert tones are not played on a TV (lib/data/party/alerts.dart)
-#  video_player_webos   VyseTV has its own player over the same library (packages/vyse_webos)
+#  video_player_webos   Cinehades has its own player over the same library (packages/vyse_webos)
 #  package_info_plus_webos, device_info_plus_webos
 #                       the plugins' own Linux sides are plain Dart and work on a TV; the TV's
 #                       model is asked of LG's embedder directly
@@ -270,7 +270,7 @@ def main() -> None:
         info["version"] = version
         write_if_changed(info_path, json.dumps(info, indent=4) + "\n")
 
-    print(f"staged VyseTV {version} for webOS in {out} ({n} files written)")
+    print(f"staged Cinehades {version} for webOS in {out} ({n} files written)")
 
 
 if __name__ == "__main__":

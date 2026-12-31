@@ -15,7 +15,7 @@ import '../account/account.dart' show accountServer;
 import '../app_settings.dart';
 import '../net.dart';
 
-/// How many devices use VyseTV: this one says "I'm open" to VyseTV's own server (the account
+/// How many devices use Cinehades: this one says "I'm open" to Cinehades's own server (the account
 /// server, pb_hooks/usage.pb.js) when the app starts and every quarter of an hour while it is in
 /// front. The server counts devices per day; its owner reads the totals on the admin page.
 ///

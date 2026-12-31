@@ -128,7 +128,7 @@ class SubtitleFontChoice {
 
 /// How the player (mpv + libass) draws subtitles, from Settings > Subtitles.
 abstract final class SubtitleStyle {
-  /// Back to how VyseTV draws subtitles out of the box (the language stays).
+  /// Back to how Cinehades draws subtitles out of the box (the language stays).
   static void resetCaption() {
     AppSettings.subtitleSize.set(AppSettings.subtitleSize.fallback);
     AppSettings.subtitleColor.set(AppSettings.subtitleColor.fallback);

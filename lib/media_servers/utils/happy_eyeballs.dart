@@ -21,12 +21,12 @@ Future<ConnectionTask<Socket>> happyEyeballsConnectionFactory(Uri url, String? p
   // WebSocket.connect supplies port 0 when a ws/wss URL omits its port.
   // Match HttpClient's default-port substitution for direct connections.
   final port = url.port == 0 ? (secure ? HttpClient.defaultHttpsPort : HttpClient.defaultHttpPort) : url.port;
-  // VyseTV: Settings > Playback > Network > Encrypted DNS (data/net.dart), read at each connection
+  // Cinehades: Settings > Playback > Network > Encrypted DNS (data/net.dart), read at each connection
   if (EncryptedDns.on) return Future.value(_encryptedThenSystem(url.host, port, secure));
   return Future.value(startHappyEyeballsConnect(url.host, port, secure: secure));
 }
 
-/// VyseTV: with Encrypted DNS on, the race is run on the chosen server's addresses (the system's
+/// Cinehades: with Encrypted DNS on, the race is run on the chosen server's addresses (the system's
 /// for a LAN name, a name the server has no answer for, or a server that can't be reached:
 /// [EncryptedDns.lookup]). When none of the server's addresses connects, it is run once more on
 /// the system's, for a home server whose name the network's own DNS answers differently (its

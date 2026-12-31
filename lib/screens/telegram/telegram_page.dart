@@ -1,6 +1,6 @@
 // The Telegram page: sign in (a QR code on a TV), then your chats and channels, a search across
 // all of them, and Continue watching. A chat opens on its videos (telegram_chat_page.dart);
-// a video plays in VyseTV's own player (telegram_play.dart).
+// a video plays in Cinehades's own player (telegram_play.dart).
 
 import 'dart:async';
 
@@ -279,7 +279,7 @@ class _TelegramPageState extends State<TelegramPage> {
                   title: 'Telegram',
                   subtitle: signedIn
                       ? 'Signed in as ${a.name}${a.username == null || a.username!.isEmpty ? '' : ' (@${a.username})'} · videos from your chats'
-                      : 'Videos from your chats and channels, in VyseTV\'s player',
+                      : 'Videos from your chats and channels, in Cinehades\'s player',
                   trailing: signedIn ? PillButton(label: 'Options', icon: Icons.tune_rounded, onTap: () => showTelegramOptions(context)) : null,
                 ),
               ),
@@ -465,7 +465,7 @@ class TgNoKeyCard extends StatelessWidget {
           const Text('Telegram needs an app key', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.5)),
           const SizedBox(height: 8),
           Text(
-            'Telegram lets an app sign people in only with an app key of its own, and this build of VyseTV has none. '
+            'Telegram lets an app sign people in only with an app key of its own, and this build of Cinehades has none. '
             'You can use your own: sign in at my.telegram.org, open "API development tools", create an app, '
             'then enter its api_id and api_hash here. It is free and takes a minute.',
             style: TextStyle(fontSize: 13.5, color: VyseColors.textDim, height: 1.45),

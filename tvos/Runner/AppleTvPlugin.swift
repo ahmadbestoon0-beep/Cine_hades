@@ -1,4 +1,4 @@
-// VyseTV on Apple TV: the few things the app asks of the Apple TV itself (vyse/apple_tv).
+// Cinehades on Apple TV: the few things the app asks of the Apple TV itself (vyse/apple_tv).
 //
 //   keepAwake {on: bool}   no screen saver while a video plays (the job wakelock_plus does on
 //                          the other platforms; its Apple code is not built for tvOS)

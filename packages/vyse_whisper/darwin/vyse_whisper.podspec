@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name             = 'vyse_whisper'
   s.version          = '1.0.0'
-  s.summary          = "whisper.cpp for VyseTV's automatic subtitle sync"
+  s.summary          = "whisper.cpp for Cinehades's automatic subtitle sync"
   s.description      = <<-DESC
 whisper.cpp v1.9.6 with its ggml (CPU; Accelerate on macOS) and the app's bridge
 (android/app/src/main/cpp/vysetv_whisper.cpp) as one static library, VyseWhisper.xcframework, made
@@ -10,7 +10,7 @@ it by name (lib/data/subtitles/whisper_sync.dart, DynamicLibrary.process()).
                        DESC
   s.homepage         = 'https://vysetv.cc'
   s.license          = { :type => 'MIT' }
-  s.author           = 'VyseTV'
+  s.author           = 'Cinehades'
   s.source           = { :path => '.' }
   # (a table of the bridge's functions: nothing native calls them, so without it the framework
   # would take nothing from the library)

@@ -17,7 +17,7 @@ import '../../dpad/dpad_traversal.dart' show DpadRail;
 import '../../widgets/common.dart';
 import 'telegram_widgets.dart';
 
-/// VyseTV's mark for Telegram: a chat bubble with a play button in it (not Telegram's logo,
+/// Cinehades's mark for Telegram: a chat bubble with a play button in it (not Telegram's logo,
 /// which apps may not use).
 class TgMark extends StatelessWidget {
   const TgMark({super.key, this.size = 56});
@@ -151,8 +151,8 @@ class _TgSignInCardState extends State<TgSignInCard> {
       const SizedBox(height: 18),
       _title('Sign in to Telegram'),
       const SizedBox(height: 8),
-      _line('Play the videos in your chats and channels in VyseTV\'s player, with seeking and resume. '
-          'You sign in with your own Telegram account; VyseTV only reads, it never sends anything.'),
+      _line('Play the videos in your chats and channels in Cinehades\'s player, with seeking and resume. '
+          'You sign in with your own Telegram account; Cinehades only reads, it never sends anything.'),
       const SizedBox(height: 20),
       _buttons(phoneFirst ? [phone, qr] : [qr, phone]),
     ]);
@@ -288,7 +288,7 @@ class _TgSignInCardState extends State<TgSignInCard> {
       ]);
 }
 
-/// What sits under the sign-in: a proxy for blocked networks, and what VyseTV is to Telegram.
+/// What sits under the sign-in: a proxy for blocked networks, and what Cinehades is to Telegram.
 class TgSignInFooter extends StatelessWidget {
   const TgSignInFooter({super.key});
 
@@ -314,7 +314,7 @@ class TgSignInFooter extends StatelessWidget {
             ]),
             const SizedBox(height: 14),
             Text(
-              "VyseTV isn't made by Telegram. It uses Telegram's API to play the videos in your chats; your sign-in stays on this device.",
+              "Cinehades isn't made by Telegram. It uses Telegram's API to play the videos in your chats; your sign-in stays on this device.",
               style: TextStyle(fontSize: 12, color: VyseColors.textFaint, height: 1.4),
             ),
           ]),
@@ -332,7 +332,7 @@ Future<void> changeTelegramProxy(BuildContext context) async {
   }
 }
 
-/// Asks for your own app key and puts it in place (or goes back to VyseTV's).
+/// Asks for your own app key and puts it in place (or goes back to Cinehades's).
 Future<void> changeTelegramAppKey(BuildContext context) async {
   final answer = await askTelegramAppKey(context);
   if (answer is (int, String)) {

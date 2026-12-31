@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
-# Builds the Dart side of VyseTV for Apple TV and puts the engine beside it: the two build
+# Builds the Dart side of Cinehades for Apple TV and puts the engine beside it: the two build
 # phases of tvos/Runner.xcodeproj call this ("build" before the Swift is compiled,
 # "sync_version" at the end). Flutter's tool has no Apple TV target, so this does what
 # xcode_backend.sh does on iPhone, with the tvOS engine of tvos/engine.version: the app's assets
 # with `flutter build bundle`, the Dart compiled by that engine's own front end and gen_snapshot
 # with TVOS_BUILD on (lib/core/platform/apple_tv.dart), App.framework and Flutter.framework
-# copied into the app. From upstream; only VyseTV's build settings differ.
+# copied into the app. From upstream; only Cinehades's build settings differ.
 #
 # based on scripts in /engine/src/flutter/testing/scenario_app
 # and xcode_backend.sh script for integration in xcode
@@ -509,7 +509,7 @@ BuildAppRelease() {
   # Locate gen_snapshot. Use the cross-compile variant that targets iOS/tvOS
   # arm64 (emits arm64-ios assembly). The plain host gen_snapshot targets
   # macOS and its snapshots are rejected at runtime by the iOS/tvOS VM.
-  # VyseTV: the first one this Mac can run (an Intel Mac cannot run an arm64-only one; upstream
+  # Cinehades: the first one this Mac can run (an Intel Mac cannot run an arm64-only one; upstream
   # builds on Apple silicon only).
   GEN_SNAPSHOT=""
   local host_arch
@@ -524,7 +524,7 @@ BuildAppRelease() {
       break
     fi
   done
-  # VyseTV: none of the engine's runs here (they are Apple silicon only, and GitHub's Apple
+  # Cinehades: none of the engine's runs here (they are Apple silicon only, and GitHub's Apple
   # silicon Macs rarely come): Flutter's own iPhone gen_snapshot, the same Dart at the same
   # version, compiles for the same arm64. As with the Dart runtime above, only when the Dart
   # versions are the same.

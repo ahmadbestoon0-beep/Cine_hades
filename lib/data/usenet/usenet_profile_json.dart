@@ -323,7 +323,7 @@ abstract final class UsenetProfileJson {
   /// [p] as text to keep or share: no provider passwords or indexer keys are in a profile.
   static String export(Map<String, Object?> p) => const JsonEncoder.withIndent('  ').convert({'format': format, 'version': 1, 'profile': p});
 
-  /// The profile in pasted [text] (shared from VyseTV, or a bare profile), normalized, or why it
+  /// The profile in pasted [text] (shared from Cinehades, or a bare profile), normalized, or why it
   /// can't be read.
   static ({Map<String, Object?>? profile, String? problem}) parse(String text) {
     if (text.length > 60000) return (profile: null, problem: 'That is too long for a sorting profile.');

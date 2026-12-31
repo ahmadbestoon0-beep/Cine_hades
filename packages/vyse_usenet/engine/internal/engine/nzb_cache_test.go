@@ -24,10 +24,10 @@ func TestNZBCacheKeyIgnoresUserAgent(t *testing.T) {
 	}
 	// An app update changes the version in the User-Agent; cached NZBs must stay valid.
 	key := nzbCacheKey(request(""), "1")
-	if nzbCacheKey(request("VyseTV/1.0"), "1") != key || nzbCacheKey(request("VyseTV/2.0"), "1") != key {
+	if nzbCacheKey(request("Cinehades/1.0"), "1") != key || nzbCacheKey(request("Cinehades/2.0"), "1") != key {
 		t.Fatal("the User-Agent changed the cache key")
 	}
-	if nzbCacheKey(request("VyseTV/1.0"), "2") == key {
+	if nzbCacheKey(request("Cinehades/1.0"), "2") == key {
 		t.Fatal("ignoring the User-Agent must not merge profiles")
 	}
 }

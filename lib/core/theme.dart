@@ -18,7 +18,7 @@ import 'tv_theme.dart';
 /// control beside it always agree. Read as the app builds: a change of scheme rebuilds every page
 /// once ([rebuildForTheme]).
 class VyseColors {
-  // (until the app is built: the default theme's, VyseTV's own amber on navy)
+  // (until the app is built: the default theme's, Cinehades's own amber on navy)
   static ColorScheme _s = glowScheme(const Color(0xFFFFA53A), Brightness.dark);
 
   /// Takes [scheme]'s colours. True when they changed (the caller then rebuilds the app).
@@ -43,7 +43,7 @@ class VyseColors {
   static Color get textDim => _s.onSurfaceVariant;
   static Color get textFaint => _s.outline;
 
-  /// VyseTV's own look: the main button's fill, white in a dark app ([rest] at rest, [lit]
+  /// Cinehades's own look: the main button's fill, white in a dark app ([rest] at rest, [lit]
   /// under the pointer), the page's dark ink in a light one; and its words ([onPill]).
   static Color pill(bool hovered, {Color rest = Colors.white, Color lit = const Color(0xFFE6E7EE)}) =>
       light ? (hovered ? Color.lerp(text, bg, .18)! : text) : (hovered ? lit : rest);
@@ -59,13 +59,13 @@ class VyseColors {
   /// fixed amber, whatever was picked), or Material You's.
   static Color get accent => _s.primary;
 
-  /// The accent's deeper end, for gradients (VyseTV's own amber keeps its orange).
+  /// The accent's deeper end, for gradients (Cinehades's own amber keeps its orange).
   static Color get accentHot => accent.toARGB32() == 0xFFFFA53A ? const Color(0xFFFF6A00) : deeper(accent);
 
   /// Text and icons on an accent fill.
   static Color get onAccent => _s.onPrimary;
 
-  /// A page's soft haze at the top. VyseTV's own style: amber into violet, as it always was
+  /// A page's soft haze at the top. Cinehades's own style: amber into violet, as it always was
   /// (fainter in a light app). Solid: in the accent, none for the default theme, and none in the
   /// TV look.
   static RadialGradient? haze(double alpha) {
@@ -104,7 +104,7 @@ abstract final class VyseDark {
   static const ink = Colors.white;
 }
 
-/// VyseTV's own look, on a phone or a computer (Settings > Appearance > Style: VyseTV): its glass
+/// Cinehades's own look, on a phone or a computer (Settings > Appearance > Style: Cinehades): its glass
 /// panels, its white and see-through buttons, its gradients. Solid draws Material 3's controls,
 /// and a TV always the TV look's.
 bool get classicLook => !AppSettings.solidStyle && !tvLook;
@@ -116,14 +116,14 @@ bool get classicLook => !AppSettings.solidStyle && !tvLook;
 Duration tooltipWait([Duration pointer = const Duration(milliseconds: 500)]) => PlatformDetector.isTV() ? const Duration(days: 365) : pointer;
 
 /// The Solid style's font: the system's. Roboto on Android (and a TV), Segoe UI on Windows;
-/// others keep their own. VyseTV's own look keeps Inter ([_classicTheme]).
+/// others keep their own. Cinehades's own look keeps Inter ([_classicTheme]).
 String? get appFont => defaultTargetPlatform == TargetPlatform.windows ? 'Segoe UI' : null;
 
 /// A see-through surface colour (Glass UI) laid over the dark page, so dialogs, sheets and menus
 /// stay readable; opaque colours are left as they are.
 Color solidOver(Color c) => c.a < 1 ? Color.alphaBlend(c, const Color(0xFF0C1225)) : c;
 
-/// The colour scheme for [brightness]. VyseTV's own style ([glowScheme]): deep navy, the theme
+/// The colour scheme for [brightness]. Cinehades's own style ([glowScheme]): deep navy, the theme
 /// picked in Settings > Appearance in the accents. Solid: the theme seeds every colour, and the
 /// default theme follows [system] (Material You, or Windows' accent) where there is one, the
 /// logo's monochrome where there isn't.
@@ -136,7 +136,7 @@ ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
   return system ?? monoScheme(brightness);
 }
 
-/// VyseTV's own colours with [accent]: the deep navy (light: the near-white) the app always had,
+/// Cinehades's own colours with [accent]: the deep navy (light: the near-white) the app always had,
 /// the accent on its controls, and the accent's tint where Material 3 fills a selected control.
 ColorScheme glowScheme(Color accent, Brightness brightness) {
   final tone = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
@@ -163,7 +163,7 @@ ColorScheme glowScheme(Color accent, Brightness brightness) {
   );
 }
 
-/// VyseTV's navy: the colours the app was drawn in before the themes could colour all of it
+/// Cinehades's navy: the colours the app was drawn in before the themes could colour all of it
 /// (with its amber, the Vyse theme).
 const navyScheme = ColorScheme(
   brightness: Brightness.dark,
@@ -305,7 +305,7 @@ ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? 
   );
 }
 
-/// VyseTV's own look (Settings > Appearance > Style: VyseTV): Inter, no ripples, its own
+/// Cinehades's own look (Settings > Appearance > Style: Cinehades): Inter, no ripples, its own
 /// tooltips; Material's few controls of its own in the scheme's colours.
 ThemeData _classicTheme(ColorScheme s) {
   final base = ThemeData(
@@ -375,7 +375,7 @@ ColorScheme monoScheme(Brightness brightness) => brightness == Brightness.dark
 /// font to download, one font less in a TV's memory).
 ThemeData _tvTheme() {
   final picked = AppSettings.theme;
-  // (VyseTV's own style: the navy and the theme's accent, here too)
+  // (Cinehades's own style: the navy and the theme's accent, here too)
   final scheme = AppSettings.solidStyle ? tvColorScheme(seed: picked.id == 'vyse' ? null : picked.color) : glowScheme(picked.color, Brightness.dark);
   final base = ThemeData(
     useMaterial3: true,

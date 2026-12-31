@@ -6,7 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 
 /**
- * VyseTV addition (not in upstream).
+ * Cinehades addition (not in upstream).
  *
  * Which HTTP stack Media3 fetches a video with. A video file asked of its host directly (an MP4
  * or MKV link, not a stream through the app's relay) goes over plain HTTP/1.1 ([plain]: Android's
@@ -17,7 +17,7 @@ import androidx.media3.datasource.HttpDataSource
  * and reopens requests as it reads a big MKV (its header, then its index at the end). Over
  * HTTP/1.1 a cancelled request closes its connection, which the Worker sees end; over HTTP/2 or
  * QUIC the stream is cancelled on a connection that stays open, and a Worker that counts open
- * downloads may keep counting it. Their links played in PlayTorrio TV and never in VyseTV
+ * downloads may keep counting it. Their links played in PlayTorrio TV and never in Cinehades
  * (testers, 2026-11-29). Not proven to be the cause: see the research notes.
  *
  * HLS reaches Media3 from the relay on 127.0.0.1 and DASH from its host as before: [cronet].

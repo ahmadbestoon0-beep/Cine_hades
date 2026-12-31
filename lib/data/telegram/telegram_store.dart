@@ -1,4 +1,4 @@
-// What VyseTV keeps of Telegram on this device.
+// What Cinehades keeps of Telegram on this device.
 //
 // The sign-in (the session's keys: as good as a password), a proxy (its secret or password)
 // and a person's own app key go in the system's secure store, as every other sign-in does

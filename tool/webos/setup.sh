@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets a Linux machine up to build VyseTV for LG webOS. Run once; safe to run again.
+# Sets a Linux machine up to build Cinehades for LG webOS. Run once; safe to run again.
 #
 #     tool/webos/setup.sh [--accept-lg-ndk-license]
 #
@@ -11,7 +11,7 @@
 # container recipe does it (github.com/lg-flutter-webos/devcontainer):
 #
 #   1. the packages a Flutter Linux build needs (apt, asks for your password)
-#   2. LG's Flutter tool, `flutter-webos`, at the commit VyseTV was written against. It brings
+#   2. LG's Flutter tool, `flutter-webos`, at the commit Cinehades was written against. It brings
 #      its own Flutter (3.38.10): the project's pinned one is never touched.
 #   3. Node.js 22 and LG's webOS CLI (the `ares-*` commands), which make the .ipk. It goes in
 #      a folder of its own and replaces no Node you have.

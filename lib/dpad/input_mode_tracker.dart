@@ -1,13 +1,13 @@
 // From upstream (lib/focus/input_mode_tracker.dart, GPL-3.0). Kept as upstream wrote it so the two can be
-// compared; anything changed for VyseTV is marked "VyseTV".
+// compared; anything changed for Cinehades is marked "Cinehades".
 import 'dart:io';
 
-import 'package:flutter/gestures.dart' show PointerScrollEvent; // VyseTV
+import 'package:flutter/gestures.dart' show PointerScrollEvent; // Cinehades
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/platform/platform_detector.dart';
-import '../core/platform/webos.dart'; // VyseTV
+import '../core/platform/webos.dart'; // Cinehades
 import 'dpad_navigator.dart';
 import 'focus_navigation_intent.dart';
 
@@ -128,7 +128,7 @@ class _InputModeTrackerState extends State<InputModeTracker> {
   }
 
   void _setMode(InputMode mode) {
-    if (mode == InputMode.keyboard) _pointerTravel = 0; // VyseTV: see _magicRemoteMoved
+    if (mode == InputMode.keyboard) _pointerTravel = 0; // Cinehades: see _magicRemoteMoved
     if (_mode != mode) {
       setState(() => _mode = mode);
     }
@@ -147,11 +147,11 @@ class _InputModeTrackerState extends State<InputModeTracker> {
     }
   }
 
-  // VyseTV: how far an LG TV's Magic Remote has moved its pointer since the remote's keys were
+  // Cinehades: how far an LG TV's Magic Remote has moved its pointer since the remote's keys were
   // last in charge (logical pixels).
   double _pointerTravel = 0;
 
-  /// VyseTV: past this, a Magic Remote's pointer is being pointed with, not just woken up.
+  /// Cinehades: past this, a Magic Remote's pointer is being pointed with, not just woken up.
   static const double magicRemoteTakesOver = 80;
 
   void _magicRemoteMoved(PointerEvent event) {
@@ -162,7 +162,7 @@ class _InputModeTrackerState extends State<InputModeTracker> {
 
   @override
   Widget build(BuildContext context) {
-    // VyseTV: an LG TV's Magic Remote is a pointer as well as a remote. Pointed with for real (a
+    // Cinehades: an LG TV's Magic Remote is a pointer as well as a remote. Pointed with for real (a
     // long move, a click, the wheel) it has the app as a mouse has a desktop: what is under it
     // lights up and the ring goes. An arrow key hands the app back to the remote's keys.
     // Picking the remote up, which wakes its pointer with a small move, does neither.

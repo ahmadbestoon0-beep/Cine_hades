@@ -925,7 +925,7 @@ class _Results extends StatelessWidget {
       return SliverToBoxAdapter(
         child: c.error != null
             ? ValueListenableBuilder<bool>(
-                // (with no network at all it says so: nothing VyseTV changes would help)
+                // (with no network at all it says so: nothing Cinehades changes would help)
                 valueListenable: TmdbReach.offline,
                 builder: (context, offline, _) => _Message(
                   icon: Icons.wifi_off_rounded,

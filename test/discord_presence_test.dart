@@ -365,12 +365,12 @@ void main() {
         'large_text': 'Interstellar (2014)',
         'large_url': 'https://www.themoviedb.org/movie/157336',
         'small_image': 'https://vysetv.cc/assets/icon-512.png',
-        'small_text': 'VyseTV',
+        'small_text': 'Cinehades',
         'small_url': 'https://vysetv.cc',
       });
       expect(a['buttons'], [
-        {'label': 'Get VyseTV', 'url': 'https://vysetv.cc'},
-        {'label': 'Join the VyseTV Discord', 'url': VyseDiscord.invite},
+        {'label': 'Get Cinehades', 'url': 'https://vysetv.cc'},
+        {'label': 'Join the Cinehades Discord', 'url': VyseDiscord.invite},
       ]);
       for (final b in (a['buttons'] as List).cast<Map<String, dynamic>>()) {
         expect((b['label'] as String).length, inInclusiveRange(1, 32));
@@ -402,7 +402,7 @@ void main() {
       expect(jsonEncode(a), isNot(contains('Something')));
       expect(jsonEncode(a), isNot(contains('anilist')));
       expect(a['details'], 'Watching anime');
-      expect(a['status_display_type'], 0); // "Watching VyseTV"
+      expect(a['status_display_type'], 0); // "Watching Cinehades"
     });
 
     test('Show titles off: what kind of thing, never which, and no pictures but the icon', () {
@@ -463,7 +463,7 @@ void main() {
       expect(act(snap(book: b, song: NowSong(title: 'x y', paused: true, pausedAt: t0, at: t0)))['details'], 'The Hobbit');
     });
 
-    test('manga: Playing VyseTV, "Reading <title>", chapter and page; adult ones never by name', () {
+    test('manga: Playing Cinehades, "Reading <title>", chapter and page; adult ones never by name', () {
       final r = NowReading(title: 'One Piece', chapter: 'Chapter 1084', page: 12, pages: 18, image: 'https://uploads.mangadex.org/covers/x.jpg', since: t0);
       final a = act(snap(reading: r));
       expect(a['type'], 0);
@@ -503,7 +503,7 @@ void main() {
       expect(jsonEncode(idle), isNot(contains('voice')));
     });
 
-    test('browsing: which part of the app, Playing VyseTV, time since it opened', () {
+    test('browsing: which part of the app, Playing Cinehades, time since it opened', () {
       expect(act(snap(section: 'home'))['details'], 'Browsing Home');
       expect(act(snap(section: 'tv'))['details'], 'Browsing TV Shows');
       expect(act(snap(section: 'live'))['details'], 'Browsing Live TV');
@@ -514,7 +514,7 @@ void main() {
       expect(a['status_display_type'], 0);
       expect(a.containsKey('state'), isFalse);
       expect(a['timestamps'], {'start': t0.subtract(const Duration(minutes: 30)).millisecondsSinceEpoch});
-      expect(a['assets'], {'large_image': VyseDiscord.icon, 'large_text': 'VyseTV', 'large_url': VyseDiscord.site});
+      expect(a['assets'], {'large_image': VyseDiscord.icon, 'large_text': 'Cinehades', 'large_url': VyseDiscord.site});
     });
 
     test('what comes first: a video, then Live TV, then audio, then manga, then the Party, then browsing', () {

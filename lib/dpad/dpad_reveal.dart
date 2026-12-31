@@ -1,7 +1,7 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Bringing the focused control into view. Upstream's FocusableWrapper scrolls the nearest
-// vertical list and leaves rows to its own row widgets; VyseTV's rows are plain horizontal
+// vertical list and leaves rows to its own row widgets; Cinehades's rows are plain horizontal
 // lists, and its pages run under a window bar, a navbar and sometimes a player bar. So this
 // walks every list the control sits in, innermost first, and moves each just enough:
 //
@@ -18,7 +18,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show CacheExtentStyle, RenderAbstractViewport, RenderViewportBase;
 
-import '../core/interface_scale.dart' show InterfaceScale; // VyseTV
+import '../core/interface_scale.dart' show InterfaceScale; // Cinehades
 import 'focus_theme.dart';
 
 /// What the app's own furniture covers at each edge of the window: the window bar at the top,
@@ -92,7 +92,7 @@ abstract final class DpadReveal {
     final view = View.maybeOf(context);
     if (view == null) return Rect.largest;
     final size = view.physicalSize / view.devicePixelRatio;
-    // VyseTV: the insets are the app's points, the window the screen's; at an Interface size
+    // Cinehades: the insets are the app's points, the window the screen's; at an Interface size
     // other than 100% they differ
     return (DpadInsets.of(context) * InterfaceScale.factor).deflateRect(Offset.zero & size);
   }

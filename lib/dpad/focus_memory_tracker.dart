@@ -1,5 +1,5 @@
 // From upstream (lib/focus/focus_memory_tracker.dart, GPL-3.0). Kept as upstream wrote it so the two can be
-// compared; anything changed for VyseTV is marked "VyseTV".
+// compared; anything changed for Cinehades is marked "Cinehades".
 import 'package:flutter/material.dart';
 
 /// Reusable focus memory tracker for screens with multiple focusable items.
@@ -11,7 +11,7 @@ class FocusMemoryTracker {
   final String _debugLabelPrefix;
   String? _lastFocusedKey;
 
-  // VyseTV: the names given the long way (the webOS build's Dart has no private named parameters)
+  // Cinehades: the names given the long way (the webOS build's Dart has no private named parameters)
   FocusMemoryTracker({VoidCallback? onFocusChanged, String debugLabelPrefix = 'focus'})
     : _onFocusChanged = onFocusChanged,
       _debugLabelPrefix = debugLabelPrefix;

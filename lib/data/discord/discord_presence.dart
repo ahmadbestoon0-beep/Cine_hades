@@ -1,4 +1,4 @@
-// Your Discord status from VyseTV (desktop only): what you watch, listen to and read, the part
+// Your Discord status from Cinehades (desktop only): what you watch, listen to and read, the part
 // of the app you're in, and a public Party you're in. It keeps itself up to date quietly:
 // connects when the Discord app is there (also when Discord starts or restarts later), sends
 // only real changes (a new title, episode, song or chapter, pause and play, a seek), at most one
@@ -237,7 +237,7 @@ class DiscordPresence {
   /// Whether the app's status is connected to Discord (Settings > Account > Discord).
   static final connected = ValueNotifier<bool>(false);
 
-  /// Starts VyseTV's status for this run. Desktop only: anywhere else nothing is made at all.
+  /// Starts Cinehades's status for this run. Desktop only: anywhere else nothing is made at all.
   static void startForApp() {
     if (!DiscordStatus.here || _app != null) return;
     // (never from a test run, which may say it is Windows: the real Discord on that computer

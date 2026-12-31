@@ -1,7 +1,7 @@
 // Copyright 2022 Samsung Electronics Co., Ltd. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-// Changed for VyseTV (tool/tizen/avplay/README.md): see the lines marked "VyseTV".
+// Changed for Cinehades (tool/tizen/avplay/README.md): see the lines marked "Cinehades".
 
 #include "video_player.h"
 
@@ -19,7 +19,7 @@ VideoPlayer::VideoPlayer(flutter::BinaryMessenger *messenger,
     : binary_messenger_(messenger), flutter_view_(flutter_view) {}
 
 VideoPlayer::~VideoPlayer() {
-  StopReadyWatch();  // VyseTV
+  StopReadyWatch();  // Cinehades
   std::lock_guard<std::mutex> lock(queue_mutex_);
   if (sink_event_source_) {
     g_source_remove(sink_event_source_);
@@ -27,7 +27,7 @@ VideoPlayer::~VideoPlayer() {
 }
 
 void VideoPlayer::ClearUpEventChannel() {
-  StopReadyWatch();  // VyseTV
+  StopReadyWatch();  // Cinehades
   is_initialized_ = false;
   {
     std::lock_guard<std::mutex> lock(queue_mutex_);
@@ -66,7 +66,7 @@ int64_t VideoPlayer::SetUpEventChannel() {
       });
   channel->SetStreamHandler(std::move(handler));
   event_channel_ = std::move(channel);
-  StartReadyWatch();  // VyseTV
+  StartReadyWatch();  // Cinehades
   return player_id;
 }
 
@@ -112,7 +112,7 @@ void VideoPlayer::PushEvent(flutter::EncodableValue encodable_value) {
   RequestEventDispatch();
 }
 
-// VyseTV: see video_player.h.
+// Cinehades: see video_player.h.
 void VideoPlayer::StartReadyWatch() {
   StopReadyWatch();
   ready_watch_ticks_ = 0;

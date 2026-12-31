@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs what VyseTV's Samsung TV packages are built with, on Ubuntu 22.04 (the GitHub job,
+# Installs what Cinehades's Samsung TV packages are built with, on Ubuntu 22.04 (the GitHub job,
 # .github/workflows/build.yml, or a Linux PC). Then tool/tizen/build.sh builds them.
 #
 #  * the Tizen SDK's command-line tools, with its native toolchain and the Tizen 6.0 and 6.5

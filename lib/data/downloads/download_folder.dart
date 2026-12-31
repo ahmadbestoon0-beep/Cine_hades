@@ -1,9 +1,9 @@
 // Settings > Playback > Downloads > Folder (a tester's ask, 2026-12-10: downloads on another
 // drive, on a computer and on an Android TV with a USB drive). On Windows, Windows' own folder
 // picker (the runner's "vyse/folders" channel). On Android, phones and TVs alike, a choice of
-// the device's drives: the device itself, or a USB drive or memory card, where VyseTV has a
+// the device's drives: the device itself, or a USB drive or memory card, where Cinehades has a
 // folder of its own it can write to without asking for any permission (Android keeps such a
-// folder for each app on every drive; it goes when VyseTV is uninstalled).
+// folder for each app on every drive; it goes when Cinehades is uninstalled).
 
 import 'dart:io';
 

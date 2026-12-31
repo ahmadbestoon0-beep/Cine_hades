@@ -6,7 +6,7 @@ import 'package:ffi/ffi.dart';
 
 import '../../core/platform/webos.dart';
 
-/// A party's voice call on an LG TV, listening, and the party's sounds there: VyseTV's own
+/// A party's voice call on an LG TV, listening, and the party's sounds there: Cinehades's own
 /// LiveKit client (packages/vyse_webos/voice, Go), in lib/ beside the app's program. There is no
 /// WebRTC library for an LG TV, nor a microphone LG gives an app, so the call is joined through
 /// it instead of livekit_client (lib/data/party/voice.dart asks here first on LG).

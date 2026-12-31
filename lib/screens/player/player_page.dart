@@ -136,7 +136,7 @@ Future<void> openPlayer(BuildContext context, Media media, {PlayerEpisode? episo
     if (!context.mounted) return;
     if (part != null) media = part;
   }
-  // A title from a metadata addon, with Streaming mode on: VyseTV's sources play it as its TMDB
+  // A title from a metadata addon, with Streaming mode on: Cinehades's sources play it as its TMDB
   // match. One that can't be matched plays from your addons' sources, and says so.
   if (media.isAddon && !media.tmdbKnown && AppSettings.streamingMode.value) {
     Media? twin;
@@ -298,7 +298,7 @@ class PlayerPage extends StatefulWidget {
   final VoidCallback? onClose;
 
   /// Played from your own Plex, Jellyfin or Emby server: its stream, subtitles and episodes,
-  /// with your progress going back to the server instead of VyseTV's history.
+  /// with your progress going back to the server instead of Cinehades's history.
   final OutsidePlayback? server;
 
   /// A stream picked from your addons on the sources screen: it plays as it is (no server
@@ -946,7 +946,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         unawaited(mpv.setProperty(k, v));
       }
     }
-    // mpv draws the subtitles; VyseTV's subtitle settings become its style
+    // mpv draws the subtitles; Cinehades's subtitle settings become its style
     unawaited(_applySubtitleStyle());
     for (final setting in _subtitleSettings) {
       setting.addListener(_subtitleStyleChanged);
@@ -1509,7 +1509,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (!mounted) return err == null;
     if (err == null) {
       _externalLaunched = true;
-      showToast(context, Text('Playing in ${chosen.name} · VyseTV paused', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.open_in_new_rounded);
+      showToast(context, Text('Playing in ${chosen.name} · Cinehades paused', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.open_in_new_rounded);
       return true;
     }
     showToast(context, Text(err, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.error_outline_rounded);
@@ -1785,7 +1785,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
   void _subtitleStyleChanged() => unawaited(_applySubtitleStyle());
 
-  /// VyseTV's subtitle settings as mpv's style for plain-text subtitles (SRT, VTT). Styled ASS keeps
+  /// Cinehades's subtitle settings as mpv's style for plain-text subtitles (SRT, VTT). Styled ASS keeps
   /// its own look (mpv's default sub-ass-override=scale only scales it).
   Future<void> _applySubtitleStyle() async {
     // (drawn by the app from the settings as they stand: caption_overlay.dart listens itself)
@@ -2056,7 +2056,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     }
   }
 
-  /// The address being played, as it is: for a torrent that is VyseTV's own engine on this
+  /// The address being played, as it is: for a torrent that is Cinehades's own engine on this
   /// device (127.0.0.1). Never offered in a watch party, where the link may be the host's.
   bool get _canCopyLink => !widget.party && _playUrl.isNotEmpty && !AppSettings.hideCopyAndDownload.value;
 
@@ -2111,7 +2111,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
           meta: meta,
         );
       } else if (_linkIsLocal || u == null || !u.scheme.startsWith('http')) {
-        // a manifest VyseTV wrote for this play (some of Movy's servers): nothing to fetch as it is
+        // a manifest Cinehades wrote for this play (some of Movy's servers): nothing to fetch as it is
         throw const DownloadRefused("This source can't be downloaded. Pick another one from Sources and try again.");
       } else {
         r = DownloadRequest(
@@ -2195,7 +2195,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     }
     showToast(
       context,
-      Text(err ?? 'Playing in ${p.name} · VyseTV is paused', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      Text(err ?? 'Playing in ${p.name} · Cinehades is paused', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
       icon: err == null ? Icons.open_in_new_rounded : Icons.error_outline_rounded,
     );
   }
@@ -2287,7 +2287,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (!widget.media.tmdbKnown) {
       setState(() {
         _loadingSources = false;
-        _error = "${widget.media.title} isn't on TMDB, so VyseTV's sources can't find it. Turn off Streaming mode to play it from your addons.";
+        _error = "${widget.media.title} isn't on TMDB, so Cinehades's sources can't find it. Turn off Streaming mode to play it from your addons.";
       });
       return;
     }
@@ -6199,7 +6199,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       server: _films ? _playingLink?.partyKey : null,
     );
     _savedAt = DateTime.now();
-    // an anime episode (or film) watched to VyseTV's "finished" point: AniList
+    // an anime episode (or film) watched to Cinehades's "finished" point: AniList
     // hear about it
     final anime = widget.anime;
     final n = ep?.number ?? (anime?.anime.isMovie == true ? 1 : null);
@@ -7315,14 +7315,14 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
               title: 'Copy link',
               // (a portal's address has its sign-in in it: said here, before it is pasted somewhere)
               detail: _linkIsLocal
-                  ? 'Plays on this device only, while VyseTV stays open'
+                  ? 'Plays on this device only, while Cinehades stays open'
                   : (widget.server is IptvPlayback ? "The stream address · it holds your portal's sign-in" : 'The stream address, to paste into another app'),
               onTap: _copyLink,
             ),
           // not in a watch party: another app would be handed the room's link
           if (!widget.party)
             for (final p in _externals)
-              MenuRow(title: 'Open in ${p.name}', detail: 'From where you are · VyseTV pauses', chevron: true, onTap: () => _openExternal(p)),
+              MenuRow(title: 'Open in ${p.name}', detail: 'From where you are · Cinehades pauses', chevron: true, onTap: () => _openExternal(p)),
         ]),
         ('THIS VIDEO', [
           MenuRow(

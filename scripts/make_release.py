@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gathers what this PC builds for a VyseTV release into dist/<version>/.
+"""Gathers what this PC builds for a Cinehades release into dist/<version>/.
 
 Windows and Android are built here (Windows needs the patched engine; Android must always be
 signed with this PC's key so updates install over older copies). Mac, iOS and Linux come from
@@ -14,11 +14,11 @@ then:
 
 It writes, under dist/<version from pubspec.yaml>/:
 
-    VyseTV-Setup.exe              the installer (needs Inno Setup 6.3+; skipped with a note if absent)
-    VyseTV-Windows.zip            the same program as a folder, for people who don't want an installer
-    VyseTV-Android-arm64.apk      most phones and tablets
-    VyseTV-Android-armv7.apk      older 32-bit devices
-    VyseTV-Android-x86_64.apk     emulators and a few tablets
+    Cinehades-Setup.exe              the installer (needs Inno Setup 6.3+; skipped with a note if absent)
+    Cinehades-Windows.zip            the same program as a folder, for people who don't want an installer
+    Cinehades-Android-arm64.apk      most phones and tablets
+    Cinehades-Android-armv7.apk      older 32-bit devices
+    Cinehades-Android-x86_64.apk     emulators and a few tablets
 
 and prints the scripts/make_update.py line that tells installed copies about the release, with
 the links left for you to fill in once the files are uploaded.
@@ -42,9 +42,9 @@ ISS = os.path.join(ROOT, 'windows', 'installer', 'vysetv.iss')
 # build leftovers that sit next to the program and are no use to anyone running it
 LEFTOVERS = ('.lib', '.exp', '.pdb', '.ilk')
 ANDROID = [
-    ('android-arm64-v8a', 'app-arm64-v8a-release.apk', 'VyseTV-Android-arm64.apk'),
-    ('android-armeabi-v7a', 'app-armeabi-v7a-release.apk', 'VyseTV-Android-armv7.apk'),
-    ('android-x86_64', 'app-x86_64-release.apk', 'VyseTV-Android-x86_64.apk'),
+    ('android-arm64-v8a', 'app-arm64-v8a-release.apk', 'Cinehades-Android-arm64.apk'),
+    ('android-armeabi-v7a', 'app-armeabi-v7a-release.apk', 'Cinehades-Android-armv7.apk'),
+    ('android-x86_64', 'app-x86_64-release.apk', 'Cinehades-Android-x86_64.apk'),
 ]
 
 
@@ -100,11 +100,11 @@ def zip_windows(out):
                 if name.lower().endswith(LEFTOVERS):
                     continue
                 full = os.path.join(folder, name)
-                z.write(full, os.path.join('VyseTV', os.path.relpath(full, RELEASE)))
+                z.write(full, os.path.join('Cinehades', os.path.relpath(full, RELEASE)))
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Gather this PC's builds for a VyseTV release.")
+    ap = argparse.ArgumentParser(description="Gather this PC's builds for a Cinehades release.")
     ap.add_argument('--out', help='where to put them (default: dist/<version>)')
     ap.add_argument('--skip-windows', action='store_true')
     ap.add_argument('--skip-android', action='store_true')
@@ -121,7 +121,7 @@ def main():
         if problem:
             notes.append(f'Windows left out: {problem}.')
         else:
-            z = os.path.join(out, 'VyseTV-Windows.zip')
+            z = os.path.join(out, 'Cinehades-Windows.zip')
             print('Zipping the Windows folder...')
             zip_windows(z)
             made.append(('windows-x64', z))
@@ -131,7 +131,7 @@ def main():
             else:
                 print('Making the installer...')
                 r = subprocess.run([iscc, '/Qp', f'/DAppVersion={ver}', f'/DSource={RELEASE}', f'/O{out}', ISS], capture_output=True, text=True)
-                setup = os.path.join(out, 'VyseTV-Setup.exe')
+                setup = os.path.join(out, 'Cinehades-Setup.exe')
                 if r.returncode != 0 or not os.path.isfile(setup):
                     notes.append('The installer failed to compile:\n' + (r.stdout + r.stderr).strip()[-1500:])
                 else:
@@ -147,7 +147,7 @@ def main():
             shutil.copy2(src, dst)
             made.append((platform, dst))
 
-    print(f'\nVyseTV {ver}, in {out}')
+    print(f'\nCinehades {ver}, in {out}')
     for platform, path in made:
         print(f'  {os.path.basename(path):30} {os.path.getsize(path) / 1e6:7.1f} MB  {sha256_of(path)[:16]}...  ({platform})')
     for n in notes:

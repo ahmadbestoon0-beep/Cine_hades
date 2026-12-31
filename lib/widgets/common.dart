@@ -181,7 +181,7 @@ class _PressableState extends State<Pressable> {
 }
 
 /// Every placeholder button lands here until the real screen exists.
-/// VyseTV's Discord, opened in the browser (About in Settings, and the foot of Home).
+/// Cinehades's Discord, opened in the browser (About in Settings, and the foot of Home).
 const discordInvite = 'https://discord.gg/4y9bnav8hx';
 
 Future<void> openDiscord(BuildContext context) async {
@@ -761,7 +761,7 @@ class PillButton extends StatelessWidget {
   final IconData icon;
   final bool primary;
 
-  /// VyseTV's own look: a primary pill in this colour instead of white.
+  /// Cinehades's own look: a primary pill in this colour instead of white.
   final Color? accent;
 
   /// As wide as it is given (phone and PC).
@@ -769,7 +769,7 @@ class PillButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   // filled for the main one; outlined (TV) or tonal (phone and PC) for the rest
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 

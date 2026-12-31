@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // The TV converter (native/tvconv, libvyse_tvconv.so in a Samsung package's lib/): FFmpeg inside
 // the app's process, serving a film file again from 127.0.0.1 as HLS for a TV whose own player

@@ -23,9 +23,9 @@ class AppTheme {
 }
 
 const appThemes = [
-  // VyseTV's own: amber on deep navy, a violet haze. In the Solid style: your system's colours
+  // Cinehades's own: amber on deep navy, a violet haze. In the Solid style: your system's colours
   // (Material You), or monochrome like the logo, and on a TV the logo's white on dark.
-  AppTheme('vyse', 'Vyse', 'Amber light, violet haze', Color(0xFFFFA53A), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
+  AppTheme('vyse', 'Cinehades', 'Amber light, violet haze', Color(0xFFFFA53A), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
   AppTheme('crimson', 'Crimson', 'Low red glow, like a cinema', Color(0xFFE5383B)),
   AppTheme('abyss', 'Abyss', 'Deep navy, blue haze', Color(0xFF3B82F6)),
   AppTheme('amber', 'Amber', 'Warm gold undertones', Color(0xFFF59E0B)),
@@ -70,7 +70,7 @@ class AppSettings {
   /// dark.
   static final themeMode = Setting<String>('look.mode', 'dark');
 
-  /// How a theme colours the app: 'glow' (VyseTV's own: deep navy, the theme's colour in the
+  /// How a theme colours the app: 'glow' (Cinehades's own: deep navy, the theme's colour in the
   /// accents and as a light glowing behind the pages) or 'solid' (the whole app in the theme's
   /// colours, Material You's tones, no glow).
   static final themeStyle = Setting<String>('look.style', 'glow');
@@ -141,6 +141,10 @@ class AppSettings {
   // Stremio addons you installed (JSON list; their links can hold your debrid keys, so they
   // travel only to your own account)
   static final addons = Setting<String>('addons.list', '[]');
+
+  // The Local tab's video files (JSON list of {path,name,size,added,pos}): device paths, so
+  // the key is device.* and never synced to the account.
+  static final localFiles = Setting<String>('device.localFiles', '[]');
   static final showAdultHomeCatalogs = Setting<bool>('addons.adultHome', true);
 
   /// User Sources Only (Issue #5): hides built-in film, anime, manga, and novel scrapers so only
@@ -190,12 +194,12 @@ class AppSettings {
   static final audioServers = Setting<bool>('play.audioServers', true);
 
   /// Settings > Playback > Downloads: the folder new downloads go in on this device ('' the
-  /// usual one: Downloads/VyseTV on a computer, the app's own on a phone or TV). On Android a
-  /// USB drive's or memory card's folder for VyseTV.
+  /// usual one: Downloads/Cinehades on a computer, the app's own on a phone or TV). On Android a
+  /// USB drive's or memory card's folder for Cinehades.
   static final downloadFolder = Setting<String>('device.downloadFolder', '');
 
   /// Settings > Appearance > Smooth motion (an Android phone or tablet): the screen's fastest
-  /// refresh rate, 90 or 120 Hz, while VyseTV is in front (core/platform/smooth_motion.dart).
+  /// refresh rate, 90 or 120 Hz, while Cinehades is in front (core/platform/smooth_motion.dart).
   static final smoothMotion = Setting<bool>('device.smoothMotion', true);
 
   /// The picture's brightness in the player, in percent (50 to 200; 100 is as it comes).
@@ -235,7 +239,7 @@ class AppSettings {
   static final simklScrobble = Setting<bool>('trackers.simkl', true);
   static final simklList = Setting<bool>('trackers.simkl.list', true);
   static final simklHistory = Setting<bool>('trackers.simkl.history', false);
-  // Trakt: the same three (History removals only take off plays VyseTV itself sent)
+  // Trakt: the same three (History removals only take off plays Cinehades itself sent)
   static final traktScrobble = Setting<bool>('trackers.trakt', true);
   static final traktList = Setting<bool>('trackers.trakt.list', true);
   static final traktHistory = Setting<bool>('trackers.trakt.history', false);
@@ -331,7 +335,7 @@ class AppSettings {
   static final debridProvider = Setting<String>('device.debrid.provider', '');
   static final debridOn = Setting<bool>('device.debrid.on', true);
 
-  // Updates: whether VyseTV looks for a newer version by itself, and a version you said no to.
+  // Updates: whether Cinehades looks for a newer version by itself, and a version you said no to.
   static final updateAuto = Setting<bool>('device.update.auto', true);
   static final updateSkipped = Setting<String>('device.update.skipped', '');
 
@@ -392,7 +396,7 @@ class AppSettings {
   // device's own, never synced.
   static final gamepad = Setting<bool>('device.gamepad', true);
 
-  // Whether this device is in VyseTV's count of devices in use (data/usage/usage_count.dart: a
+  // Whether this device is in Cinehades's count of devices in use (data/usage/usage_count.dart: a
   // random number, the kind of device and the app's version, once a day and while open; no
   // account and nothing you watch). This device's own, never synced.
   static final usageCount = Setting<bool>('device.usageCount', true);
@@ -400,7 +404,7 @@ class AppSettings {
   static List<Setting<Object?>> get _all => [
         displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, phoneNav, uiScale, navOrder, navOff,
         homeCards, homeCardSize, homeHero, homeCategories, homeLogos, homeNames, homeAddonRows, homePluginRows, franchise, unreleased,
-        addons, userSourcesOnly, showAdultHomeCatalogs, streamingMode, autoNext, autoplayBest, autoplayOrder, autoplayRest, hideCamStreams, autoSourceSwap, reportedBadStreams, autoSubtitles, avoidSoftwareAv1, seekSeconds, skipButtonsOff, p2pStreaming, sourceOrder, sourcesOff, sourcesAllAtOnce, trackAniList, trackAniListManga, trackRewatches, simklScrobble, simklList, simklHistory,
+        addons, localFiles, userSourcesOnly, showAdultHomeCatalogs, streamingMode, autoNext, autoplayBest, autoplayOrder, autoplayRest, hideCamStreams, autoSourceSwap, reportedBadStreams, autoSubtitles, avoidSoftwareAv1, seekSeconds, skipButtonsOff, p2pStreaming, sourceOrder, sourcesOff, sourcesAllAtOnce, trackAniList, trackAniListManga, trackRewatches, simklScrobble, simklList, simklHistory,
         traktScrobble, traktList, traktHistory,
         subtitleLanguage, autoSyncSubtitles, subtitleSyncAi, subtitleSyncMemory, subtitleSize, subtitleColor,
         subtitleBackground, subtitleFont, subtitleBold, subtitleItalic, subtitleBackColor, subtitleOutline, subtitleOutlineColor,

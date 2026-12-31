@@ -2,7 +2,7 @@
 """Looks inside a Samsung TV package (.tpk) built by tool/tizen/build.sh, and says what is not
 right: what nothing on a PC can run, at least has to be there.
 
-    python3 tool/tizen/look_inside.py build/tizen/VyseTV-1.0.2-tizen6.5.tpk --api 6.5
+    python3 tool/tizen/look_inside.py build/tizen/Cinehades-1.0.2-tizen6.5.tpk --api 6.5
 """
 
 from __future__ import annotations
@@ -51,11 +51,11 @@ def main() -> None:
     # Samsung's player plugin and the TV player libraries it carries for this Tizen version
     has(r"video_player_avplay|video_player_tizen_plugin", "Samsung's player plugin")
     has(r"libplusplayer", "Samsung's player libraries")
-    # VyseTV's build of that plugin (tool/tizen/avplay): its library knows the basic-player option
+    # Cinehades's build of that plugin (tool/tizen/avplay): its library knows the basic-player option
     # (its library is lib/libvideo_player_tizen_plugin.so; libftpw_video_player_avplay.so is a stub)
     plugin_libs = [n for n in names if n.endswith(".so") and "video_player" in n]
     if plugin_libs and not any(b"vyseBasicPlayer" in z.read(n) for n in plugin_libs):
-        wrong.append("Samsung's player plugin is the published one, not VyseTV's build of it (tool/tizen/avplay)")
+        wrong.append("Samsung's player plugin is the published one, not Cinehades's build of it (tool/tizen/avplay)")
     has(r"flutter_assets/AssetManifest", "the app's assets")
     # the TV's own libraries (tool/tizen/native.sh): scraper plugins and torrents need them
     has(r"^lib/libquickjs_c_bridge_plugin\.so$", "the JavaScript engine (libquickjs_c_bridge_plugin.so)", least=500_000)

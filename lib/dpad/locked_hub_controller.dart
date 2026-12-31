@@ -1,5 +1,5 @@
 // From upstream (lib/focus/locked_hub_controller.dart, GPL-3.0). Kept as upstream wrote it so the two can be
-// compared; anything changed for VyseTV is marked "VyseTV".
+// compared; anything changed for Cinehades is marked "Cinehades".
 /// Manages focus memory for one browse surface.
 ///
 /// Tracks two things:

@@ -65,7 +65,7 @@ void main() {
               '${hit?.audio == null ? '' : ' [${hit!.audio}]'}${hit?.stream?.qualities.isNotEmpty == true ? ' sizes ${hit!.stream!.qualities.map((q) => q.label).join('/')}' : ''}'
               '${hit?.stream?.subtitles.isNotEmpty == true ? ' ${hit!.stream!.subtitles.length} subtitles' : ''}');
           expect(hit, isNotNull, reason: '$id found nothing that plays for $what');
-          // (VYSE_MPV_CHECK=<mpv_check.py>: the link played in VyseTV's own libmpv the way the
+          // (VYSE_MPV_CHECK=<mpv_check.py>: the link played in Cinehades's own libmpv the way the
           // player hands it over (HLS through the local proxy, files straight with their headers),
           // and seeked to 75%)
           final check = Platform.environment['VYSE_MPV_CHECK'];

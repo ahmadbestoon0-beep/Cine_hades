@@ -99,7 +99,7 @@ class BackLink extends StatelessWidget {
   const BackLink({super.key, required this.onTap});
   final VoidCallback onTap;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -293,7 +293,7 @@ class FilterChipPill extends StatelessWidget {
   final bool tab;
 
   // phone and PC: M3's filter chip; a TV: the white pill when selected, bare text otherwise
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 

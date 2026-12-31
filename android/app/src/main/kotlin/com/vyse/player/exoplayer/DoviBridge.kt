@@ -227,7 +227,7 @@ object DoviBridge {
   fun getConversionMode(context: Context): DvConversionMode = getConversionDecision(context).mode
 
   /**
-   * VyseTV: what this device can do with HDR and Dolby Vision, for the app's report card
+   * Cinehades: what this device can do with HDR and Dolby Vision, for the app's report card
    * (Settings and the player's Stream info): its name, what its display says it takes, the
    * Dolby Vision decoders it has with the profiles each declares, whether the profile 7
    * conversion is there to use, and what the automatic choice for profile 7 comes to and why.

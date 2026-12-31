@@ -82,7 +82,7 @@ abstract final class SelfTest {
       await channel.invokeMethod<void>('update', {
         'kind': 'music',
         'items': [
-          {'id': 'selftest', 'title': 'VyseTV self-test song', 'artist': 'VyseTV self-test artist', 'album': 'VyseTV self-test album', 'art': '', 'durationMs': 200000},
+          {'id': 'selftest', 'title': 'Cinehades self-test song', 'artist': 'Cinehades self-test artist', 'album': 'Cinehades self-test album', 'art': '', 'durationMs': 200000},
         ],
         'index': 0,
         'playing': true,

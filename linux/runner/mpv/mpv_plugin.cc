@@ -15,7 +15,7 @@
 using PlayerPtr = std::unique_ptr<mpv::MpvPlayer>;
 using VideoSurfacePtr = std::unique_ptr<mpv::WaylandVideoSurface>;
 using ExecutorPtr = std::unique_ptr<mpv::PlaneRenderExecutor>;
-using TextureFallbackPtr = std::unique_ptr<vyse::TextureFallback>;  // VyseTV
+using TextureFallbackPtr = std::unique_ptr<vyse::TextureFallback>;  // Cinehades
 
 // One queued HDR transaction: what to apply, and who to tell when it settles.
 //
@@ -44,7 +44,7 @@ struct _MpvPlugin {
   // initialize() has brought it up; there is no second render path, so a null
   // here on a video instance means initialization refused.
   VideoSurfacePtr video_surface;
-  // VyseTV: on X11, where the plane is refused, mpv draws into a Flutter
+  // Cinehades: on X11, where the plane is refused, mpv draws into a Flutter
   // texture instead (vyse_texture_fallback.h). Null whenever the plane is up.
   TextureFallbackPtr texture_fallback;
   // Set when the plane must be redrawn even though mpv has no new frame -
@@ -230,7 +230,7 @@ static void send_named_event(MpvPlugin* self, const char* name) {
 static void release_video_resources(MpvPlugin* self) {
   // Anything still in flight is now answering for a plane that is going away.
   ++self->generation;
-  // VyseTV: the texture fallback's render context must go before the mpv core.
+  // Cinehades: the texture fallback's render context must go before the mpv core.
   if (self->texture_fallback) {
     self->texture_fallback->Stop();
     self->texture_fallback.reset();
@@ -1057,7 +1057,7 @@ static gboolean start_video_plane(MpvPlugin* self, FlView* view, std::string* er
   return TRUE;
 }
 
-// VyseTV: no plane (X11, or a Wayland compositor that refused it) - mpv draws
+// Cinehades: no plane (X11, or a Wayland compositor that refused it) - mpv draws
 // into a Flutter texture instead (see vyse_texture_fallback.h).
 static gboolean start_texture_fallback(MpvPlugin* self, std::string* error) {
   FlView* view = fl_plugin_registrar_get_view(self->registrar);
@@ -1149,21 +1149,21 @@ void mpv_audio_plugin_register_with_registrar(FlPluginRegistrar* registrar) {
   g_mpv_audio_plugin = mpv_plugin_new(registrar, "vyse/mpv_audio_player", TRUE);
 }
 
-// VyseTV: second audio-only core, so music and audiobooks each keep their track.
+// Cinehades: second audio-only core, so music and audiobooks each keep their track.
 [[maybe_unused]] static MpvPlugin* g_mpv_audio2_plugin = nullptr;
 
 void mpv_audio2_plugin_register_with_registrar(FlPluginRegistrar* registrar) {
   g_mpv_audio2_plugin = mpv_plugin_new(registrar, "vyse/mpv_audio_player_2", TRUE);
 }
 
-// VyseTV: third audio-only core dedicated to live radio playback.
+// Cinehades: third audio-only core dedicated to live radio playback.
 [[maybe_unused]] static MpvPlugin* g_mpv_audio3_plugin = nullptr;
 
 void mpv_audio3_plugin_register_with_registrar(FlPluginRegistrar* registrar) {
   g_mpv_audio3_plugin = mpv_plugin_new(registrar, "vyse/mpv_audio_player_3", TRUE);
 }
 
-// VyseTV: a third audio-only core that plays nothing out loud: it decodes stretches of a
+// Cinehades: a third audio-only core that plays nothing out loud: it decodes stretches of a
 // video's sound to a file (ao=pcm) for subtitle sync by ear.
 [[maybe_unused]] static MpvPlugin* g_mpv_audio_listener_plugin = nullptr;
 
@@ -1225,7 +1225,7 @@ static void mpv_plugin_handle_method_call(FlMethodChannel* channel, FlMethodCall
         response = bool_success_response(TRUE);
       } else if (vyse::TextureFallback::Supported(GTK_WIDGET(fl_plugin_registrar_get_view(self->registrar))) &&
                  start_texture_fallback(self, &error)) {
-        // VyseTV: the plane is refused (X11, or this compositor), but mpv can
+        // Cinehades: the plane is refused (X11, or this compositor), but mpv can
         // still draw into a Flutter texture (SDR). Dart picks it up through
         // vyseTextureId.
         g_message("MPV: no video plane (%s); using the texture fallback", error.c_str());
@@ -1414,7 +1414,7 @@ static void mpv_plugin_handle_method_call(FlMethodChannel* channel, FlMethodCall
       } else if (
           self->texture_fallback && (g_strcmp0(fl_value_get_string(name_value), "hdr-enabled") == 0 ||
                                      g_strcmp0(fl_value_get_string(name_value), "hdr-tone-mapping") == 0)) {
-        // VyseTV: the texture fallback is SDR, and neither name is an mpv
+        // Cinehades: the texture fallback is SDR, and neither name is an mpv
         // property - passed on, mpv would only answer "property not found".
         // Turning HDR on is refused the way a plane that cannot carry it
         // refuses; anything else is already true.
@@ -1563,7 +1563,7 @@ static void mpv_plugin_handle_method_call(FlMethodChannel* channel, FlMethodCall
           if (self->visible) render_video_plane(self, TRUE);
         }
       }
-      // VyseTV: same for the texture fallback.
+      // Cinehades: same for the texture fallback.
       if (self->texture_fallback && self->visible) self->texture_fallback->Redraw();
 
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
@@ -1649,7 +1649,7 @@ static void mpv_plugin_handle_method_call(FlMethodChannel* channel, FlMethodCall
       }
     }
   } else if (strcmp(method, "vyseTextureId") == 0) {
-    // VyseTV: the Flutter texture the fallback draws into, or null on the plane.
+    // Cinehades: the Flutter texture the fallback draws into, or null on the plane.
     if (self->texture_fallback && self->texture_fallback->texture_id() >= 0) {
       g_autoptr(FlValue) id = fl_value_new_int(self->texture_fallback->texture_id());
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(id));
@@ -1661,7 +1661,7 @@ static void mpv_plugin_handle_method_call(FlMethodChannel* channel, FlMethodCall
     // forcing a render: mpv may have no new frame, but the caller is asking
     // because what is on screen is stale.
     if (self->visible) render_video_plane(self, TRUE);
-    if (self->texture_fallback) self->texture_fallback->Redraw();  // VyseTV
+    if (self->texture_fallback) self->texture_fallback->Redraw();  // Cinehades
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "isInitialized") == 0) {
     gboolean initialized = self->player && self->initialized;

@@ -1,4 +1,4 @@
-// VyseTV on an older webOS: a record of how the app started, and of how it ended if it fell.
+// Cinehades on an older webOS: a record of how the app started, and of how it ended if it fell.
 //
 // On an older webOS the app runs on a system runtime it brings itself, under LG's embedder,
 // which was made for webOS 26. Nobody here has such a TV, so when it does not come up the only
@@ -250,7 +250,7 @@ __attribute__((constructor)) static void vyse_started(void) {
     setvbuf(stderr, NULL, _IONBF, 0);
   }
 
-  vyse_put("[vyse] VyseTV for older webOS, starting. This file: ");
+  vyse_put("[vyse] Cinehades for older webOS, starting. This file: ");
   vyse_put(path);
   vyse_put("\n[vyse] time: ");
   vyse_put_number((long)time(NULL));

@@ -1,4 +1,4 @@
-// Stream from Telegram: videos from your own chats and channels, played in VyseTV's player.
+// Stream from Telegram: videos from your own chats and channels, played in Cinehades's player.
 //
 // You sign in with your Telegram account (a QR code scanned with the Telegram app on your phone,
 // or your phone number and the code Telegram sends), then browse your chats, search them, or

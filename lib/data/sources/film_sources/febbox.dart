@@ -102,7 +102,7 @@ double febboxTitleMatch(String? a, String? b) {
   return wordsB.where(wordsA.contains).length / max(wordsA.length, wordsB.length);
 }
 
-/// febbox.js parseQuality: FebBox's word for a size ('4K', '1080P', 'ORG') as VyseTV names it.
+/// febbox.js parseQuality: FebBox's word for a size ('4K', '1080P', 'ORG') as Cinehades names it.
 /// 'Original' is the file as it was uploaded.
 String febboxQuality(String? label) {
   final l = (label ?? '').toLowerCase();

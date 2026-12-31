@@ -1,6 +1,6 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
-// A song's sound from YouTube Music, looked up by VyseTV itself. Translated from the Kotlin of
+// A song's sound from YouTube Music, looked up by Cinehades itself. Translated from the Kotlin of
 // an open-source music player's lookup (Metrolist's InnerTubeX library, GPL-3.0): the part of it
 // that needs nothing but a plain request.
 //
@@ -125,7 +125,7 @@ class YtClient {
   };
 }
 
-/// VyseTV's own lookup of a song's sound (see the top of the file).
+/// Cinehades's own lookup of a song's sound (see the top of the file).
 class YtAudio {
   YtAudio._();
 

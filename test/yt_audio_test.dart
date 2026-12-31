@@ -1,4 +1,4 @@
-// VyseTV's own lookup of a song's sound (lib/data/music/yt_audio.dart), with YouTube's answers
+// Cinehades's own lookup of a song's sound (lib/data/music/yt_audio.dart), with YouTube's answers
 // made up here: nothing is asked of the network.
 
 import 'dart:convert';

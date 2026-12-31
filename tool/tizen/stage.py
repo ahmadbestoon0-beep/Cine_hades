@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lays out a copy of VyseTV that flutter-tizen builds into a Samsung TV package (.tpk).
+"""Lays out a copy of Cinehades that flutter-tizen builds into a Samsung TV package (.tpk).
 
 Why a copy. The app's Dart and its packages are the same as on every other platform: the
 flutter-tizen release used (tool/tizen/setup.sh) is made from the very Flutter the project is
@@ -12,7 +12,7 @@ What the copy is: the app's lib/ and assets/ as they are, the Tizen project (tiz
 app's own path packages, and the repository's pubspec.yaml with the Tizen sides added.
 
 Samsung's player plugin (video_player_avplay) goes in as a path package of the copy: its
-release from pub.dev, checked by its SHA-256, with VyseTV's changed native files laid over it
+release from pub.dev, checked by its SHA-256, with Cinehades's changed native files laid over it
 (tool/tizen/avplay: a player that never says it is ready, or fails to prepare, no longer
 leaves a video on its spinner; and the TV's basic player can be asked for).
 Nothing in lib/ is changed for Tizen: what differs there is asked at run time
@@ -72,7 +72,7 @@ TIZEN_PLUGINS = {
 # The app's own path packages (the pubspec names them by path).
 OWN_PACKAGES = ["torrserver_flutter", "screen_brightness_windows", "vyse_usenet", "vyse_whisper", "mobile_scanner_stub"]
 
-# Samsung's player plugin as published, and VyseTV's native files over it (tool/tizen/avplay).
+# Samsung's player plugin as published, and Cinehades's native files over it (tool/tizen/avplay).
 AVPLAY_VERSION = "0.8.23"
 AVPLAY_SHA256 = "4854c8cda0af405ac96f9ba177334e58fde7e50019a87b6cbb7b3e343e49dd27"
 AVPLAY_URL = f"https://pub.dev/api/archives/video_player_avplay-{AVPLAY_VERSION}.tar.gz"
@@ -100,7 +100,7 @@ def tizen_pubspec(text: str) -> str:
     # nothing to make launcher icons for (the TV's is tizen/shared/res/ic_launcher.png)
     text = re.sub(r"(?ms)^flutter_launcher_icons:\n.*?(?=^\S)", "", text, count=1)
     text = re.sub(r"(?m)^  flutter_launcher_icons: .*\n", "", text, count=1)
-    # Samsung's player plugin: the copy's own, with VyseTV's changes (avplay_package)
+    # Samsung's player plugin: the copy's own, with Cinehades's changes (avplay_package)
     pinned = f"  video_player_avplay: {AVPLAY_VERSION}\n"
     if pinned not in text:
         raise SystemExit(f"pubspec.yaml: video_player_avplay is not pinned at {AVPLAY_VERSION} (tool/tizen/stage.py patches that release)")
@@ -122,7 +122,7 @@ def avplay_archive() -> Path:
 
 
 def avplay_package(dest: Path) -> int:
-    """Lays out Samsung's player plugin at [dest]: the release, then VyseTV's files over it."""
+    """Lays out Samsung's player plugin at [dest]: the release, then Cinehades's files over it."""
     marker = dest / ".vyse-avplay"
     patch = REPO / "tool" / "tizen" / "avplay"
     stamp = AVPLAY_SHA256 + "".join(
@@ -283,7 +283,7 @@ def main() -> None:
         for lib in libs:
             shutil.copy2(lib, dest / lib.name)
         print("  with " + ", ".join(lib.name for lib in libs))
-    print(f"staged VyseTV {version} for Tizen {args.api} in {out} ({n} files written)")
+    print(f"staged Cinehades {version} for Tizen {args.api} in {out} ({n} files written)")
 
 
 if __name__ == "__main__":

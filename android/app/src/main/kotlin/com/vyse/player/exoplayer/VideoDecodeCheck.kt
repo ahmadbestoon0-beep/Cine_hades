@@ -13,7 +13,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import java.util.Locale
 
 /**
- * VyseTV addition (not in upstream).
+ * Cinehades addition (not in upstream).
  *
  * What this device's video decoders say about a picture, in words a tester's photo of the report
  * card can carry: Media3's verdict on each video track of the stream (handled, beyond what the

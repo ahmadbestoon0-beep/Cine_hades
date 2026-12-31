@@ -45,7 +45,7 @@ const movedTabs = {
   'AI Translation': ('Reading', 'AI translation'),
   'LAN Sync': ('Devices & backup', 'LAN Sync'),
   'Backup & Restore': ('Devices & backup', 'Backup & Restore'),
-  'About': ('About', 'About VyseTV'),
+  'About': ('About', 'About Cinehades'),
   'Danger Zone': ('About', 'Danger zone'),
 };
 

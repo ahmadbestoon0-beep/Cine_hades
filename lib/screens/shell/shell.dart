@@ -58,7 +58,7 @@ import '../../data/party/rooms.dart';
 import '../../data/party/voice.dart';
 import '../party/rooms_view.dart' show openRoom;
 import '../party/lounges_view.dart' show openLounge;
-import '../feb/feb_page.dart';
+import '../local/local_page.dart';
 import '../manga/manga_page.dart';
 import '../novel/novels_page.dart';
 import '../audiobooks/audiobooks_page.dart';
@@ -107,7 +107,7 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
       'downloads' => const DownloadsPage(),
       'history' => const HistoryPage(),
       'servers' => const ServersPage(),
-      'feb' => const FebPage(),
+      'local' => const LocalPage(),
       'manga' => const MangaPage(),
       'novels' => const NovelsPage(),
       'music' => const MusicShell(),
@@ -607,7 +607,7 @@ class _AppShellState extends State<AppShell> {
 
   bool _asking = false;
 
-  /// "Leave VyseTV?", with Stay where Enter lands. Back closes it, staying.
+  /// "Leave Cinehades?", with Stay where Enter lands. Back closes it, staying.
   Future<void> _askToLeave() async {
     if (_asking) return;
     _asking = true;
@@ -617,7 +617,7 @@ class _AppShellState extends State<AppShell> {
         builder: (ctx) => AlertDialog(
           backgroundColor: VyseColors.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Leave VyseTV?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          title: const Text('Leave Cinehades?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           actions: [
             TextButton(autofocus: true, onPressed: () => Navigator.pop(ctx, false), child: const Text('Stay')),
             FilledButton(
@@ -873,7 +873,7 @@ class _AmbientGlow extends StatelessWidget {
               // (not on the weakest TV boxes, core/lean.dart: it is the whole screen blended
               // through a round gradient for every frame of every page. On other TVs from a
               // picture of itself: core/baked_gradient.dart)
-              // (VyseTV's own style only: the Solid one is the theme's colours, no light)
+              // (Cinehades's own style only: the Solid one is the theme's colours, no light)
               child: !t.glow || Lean.weak || AppSettings.solidStyle
                   ? const SizedBox.expand()
                   : GradientBox(
@@ -1028,7 +1028,7 @@ class _SideRailState extends State<SideRail> {
     super.dispose();
   }
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1196,7 +1196,7 @@ class _RailItem extends StatelessWidget {
   final FocusNode? focusNode;
 
   // the ring sits where the lit capsule of the selected entry sits
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _newLook
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _newLook
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _newLook(context);
 
@@ -1319,7 +1319,7 @@ class _RailProfile extends StatelessWidget {
   final VoidCallback onTap;
   final FocusNode? focusNode;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 

@@ -12,7 +12,7 @@
 //    headers; pages a site serves cut up are put back first), kept as a folder of pictures the
 //    reader opens instead of the site's.
 //
-// Everything lands in one folder (Downloads/VyseTV on a computer, the app's own folder on a
+// Everything lands in one folder (Downloads/Cinehades on a computer, the app's own folder on a
 // phone). The list of them is a small JSON file next to the app's other data.
 
 import 'dart:async';
@@ -359,7 +359,7 @@ class Downloads extends ChangeNotifier {
     }
 
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-      final d = await make(getDownloadsDirectory, sub: 'VyseTV');
+      final d = await make(getDownloadsDirectory, sub: 'Cinehades');
       if (d != null) return d;
     }
     if (Platform.isAndroid) {

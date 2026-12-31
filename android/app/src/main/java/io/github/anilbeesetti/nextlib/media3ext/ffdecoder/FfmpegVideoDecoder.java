@@ -112,7 +112,7 @@ final class FfmpegVideoDecoder extends
                 System.arraycopy(pps, 0, extraData, sps.length, pps.length);
                 return extraData;
             }
-            case MimeTypes.VIDEO_H265, MimeTypes.VIDEO_MP4V, "video/x-ms-wmv2", MimeTypes.VIDEO_VC1 -> { // VyseTV: VC-1
+            case MimeTypes.VIDEO_H265, MimeTypes.VIDEO_MP4V, "video/x-ms-wmv2", MimeTypes.VIDEO_VC1 -> { // Cinehades: VC-1
                 return initializationData.get(0);
             }
             default -> {

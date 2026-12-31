@@ -14,7 +14,7 @@
 // What is playing, in Windows' own media box (the one beside the volume when a media key is
 // pressed, and in the notification area's quick settings): the song, audiobook chapter or radio
 // station, its cover, play and pause, previous and next. The keyboard's media keys, a headset's
-// buttons and a Bluetooth speaker's come through the same way, whether VyseTV is in front or not.
+// buttons and a Bluetooth speaker's come through the same way, whether Cinehades is in front or not.
 //
 // lib/data/playback/now_playing.dart tells it what plays on the "vyse/now_playing" channel
 // ("update" with what a phone gets, "clear"), and hears what was pressed there ("play", "pause",

@@ -120,14 +120,14 @@ void main() {
     expect('${res['error']}', contains('memory'));
   }, skip: !here ? skip : (pluginMemoryLimited ? false : "this build's engine library can't cap memory (flutter_js's Windows one)"));
 
-  // a scraper from a scraper list, run as VyseTV runs it: the Vega runtime, the scraper-list adapter, then it
+  // a scraper from a scraper list, run as Cinehades runs it: the Vega runtime, the scraper-list adapter, then it
   Future<Map<String, Object?>> scraper(String code, Map<String, Object?> query) => executeScriptForTest(
     '${File('assets/plugins/vega_runtime.js').readAsStringSync()}\n${File('assets/plugins/scraper_runtime.js').readAsStringSync()}\n${composeScraperPlugin('site', '1', code)}',
     query,
     helpers,
   );
 
-  test("a scraper from a scraper list: CommonJS, cheerio and crypto-js by require, and its answer turned into VyseTV's", () async {
+  test("a scraper from a scraper list: CommonJS, cheerio and crypto-js by require, and its answer turned into Cinehades's", () async {
     final res = await scraper(r'''
       var cheerio = require('cheerio-without-node-native');
       var CryptoJS = require('crypto-js');

@@ -35,9 +35,9 @@ class MpvPlayerCore: MpvPlayerCoreBase {
   private var playbackActivity: NSObjectProtocol?
   private var layerHiddenForOcclusion = false
   private var layerHiddenForScreenSleep = false
-  /// VyseTV: between a full-screen switch's "will" and "did" notifications.
+  /// Cinehades: between a full-screen switch's "will" and "did" notifications.
   private var isSwitchingFullScreen = false
-  /// VyseTV: where the video sits when it is smaller than the window (a
+  /// Cinehades: where the video sits when it is smaller than the window (a
   /// watch-party tile, the mini player), in points from the content view's top
   /// left, as Flutter reports it. Nil while it fills the window. See
   /// `vyseSetVideoRect`.
@@ -220,7 +220,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
 
     let targetFrame: CGRect
     if let contentView = window?.contentView, let tile = vyseTileFrame(in: contentView.bounds) {
-      // VyseTV: a tile keeps its place when anything else asks for a refresh
+      // Cinehades: a tile keeps its place when anything else asks for a refresh
       // (full screen, occlusion, a new screen); every other caller means
       // "the whole content view".
       targetFrame = tile
@@ -358,7 +358,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
     finishFullScreenSwitch()
   }
 
-  /// VyseTV: the window counts as visible again only a moment after the "did" notification, so
+  /// Cinehades: the window counts as visible again only a moment after the "did" notification, so
   /// occlusion is looked at again a little later, in case it really did end up out of sight.
   private func finishFullScreenSwitch() {
     isSwitchingFullScreen = false
@@ -379,11 +379,11 @@ class MpvPlayerCore: MpvPlayerCoreBase {
     guard containerLayer != nil, hasActiveMpv, !isPipActive else { return }
 
     let windowVisible = window?.occlusionState.contains(.visible) ?? true
-    // VyseTV: macOS reports the window as out of sight while it animates into or out of full
+    // Cinehades: macOS reports the window as out of sight while it animates into or out of full
     // screen. That is not leaving the player, and must not start picture-in-picture.
     if !windowVisible && isSwitchingFullScreen { return }
     if !windowVisible && !layerHiddenForOcclusion {
-      // VyseTV: automatic picture-in-picture goes first; the video then plays on in its window
+      // Cinehades: automatic picture-in-picture goes first; the video then plays on in its window
       delegate?.playerWindowHidden()
       if isPipActive { return }
       MpvLog.debug("[MpvPlayerCore] Window occluded - hiding video layer")
@@ -501,7 +501,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
         superlayer.insertSublayer(containerLayer, at: 0)
       }
 
-      // VyseTV: every caller passes the content view's bounds; a tile stays a tile.
+      // Cinehades: every caller passes the content view's bounds; a tile stays a tile.
       containerLayer.frame = vyseTileFrame(in: frame) ?? frame
       updateContentsScale()
     }
@@ -533,7 +533,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
   }
 }
 
-// MARK: - VyseTV: video in a sub-rectangle of the window (watch-party tiles)
+// MARK: - Cinehades: video in a sub-rectangle of the window (watch-party tiles)
 
 extension MpvPlayerCore {
   /// [rect] is in points, top-left origin (Flutter's), relative to the window's

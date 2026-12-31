@@ -4,7 +4,7 @@
 //   carries on normally" and "It would also keep playing audio when exiting app or putting tv
 //   into sleep mode."
 // - Overgeared: "today's episode is already available on Stremio but I can't access it on
-//   VyseTV due to the listed release date (27 November)".
+//   Cinehades due to the listed release date (27 November)".
 // - IPTV: "No button or option available to rotate the screen between portrait and landscape".
 // - "custom torrent engine settings like PlayTorrio (memory size, preloading)", and the user: "the
 //   ability to add my own trackers".

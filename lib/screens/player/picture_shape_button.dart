@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // The picture's shape (PictureShape) for the players that have no menus of their own: the Live
 // TV channel player and the portal browser's player. One button: each press, or OK with a

@@ -78,7 +78,7 @@ class Voice {
   static lk.EventsListener<lk.RoomEvent>? _events;
   static String? _roomId;
 
-  /// On an LG TV the call goes through VyseTV's own listening client (voice_lg.dart): what it
+  /// On an LG TV the call goes through Cinehades's own listening client (voice_lg.dart): what it
   /// says is read a few times a second.
   static Timer? _lgTimer;
   static bool get _lg => _lgTimer != null;
@@ -220,7 +220,7 @@ class Voice {
     await room?.disconnect();
   }
 
-  /// An LG TV: joins through VyseTV's own client and waits until it is in the call (or says why
+  /// An LG TV: joins through Cinehades's own client and waits until it is in the call (or says why
   /// not). Listening only: an LG TV gives an app no microphone.
   static Future<void> _joinLg(String roomId, String url, String token) async {
     _roomId = roomId;

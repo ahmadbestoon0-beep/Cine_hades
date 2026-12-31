@@ -1,6 +1,6 @@
 // Your own TMDB key (lib/data/catalog/tmdb_key.dart, 2026-11-29): with none, TMDB is asked
-// with VyseTV's; a v3 API key goes in the address, a v4 API Read Access Token in a Bearer
-// header; a key TMDB stops taking falls back to VyseTV's and Settings says so; Settings > Addons
+// with Cinehades's; a v3 API key goes in the address, a v4 API Read Access Token in a Bearer
+// header; a key TMDB stops taking falls back to Cinehades's and Settings says so; Settings > Addons
 // has it above Your addons, reached with a remote; and Edit on your phone saves one.
 // Here a made-up TMDB answers, taking two made-up keys. Against the real TMDB: not run.
 import 'dart:convert';
@@ -52,7 +52,7 @@ void main() {
   List<String> tmdbSince(int from) => [for (final s in Bed.http.seen.skip(from)) if (s.contains('//api.themoviedb.org/')) s];
   String? bearerOf(String request) => Bed.http.sent[request]?['authorization'];
 
-  test("no key of your own: every TMDB request goes with VyseTV's, in the address", () async {
+  test("no key of your own: every TMDB request goes with Cinehades's, in the address", () async {
     expect((TmdbKey.own.value, TmdbKey.current), (false, builtInTmdbKey));
     await Tmdb.get('/movie/1001');
     final asked = tmdbSince(0).single;
@@ -100,7 +100,7 @@ void main() {
     expect(TmdbKey.own.value, isFalse);
   });
 
-  test("TMDB stops taking your key (401): that request is asked again with VyseTV's, the next go with VyseTV's, and stale is set until a new key", () async {
+  test("TMDB stops taking your key (401): that request is asked again with Cinehades's, the next go with Cinehades's, and stale is set until a new key", () async {
     expect(await TmdbKey.save(_v3), isTrue);
     revoked.add(_v3);
     var from = Bed.http.seen.length;
@@ -154,7 +154,7 @@ void main() {
     Rect at(String text) => t.getRect(find.text(text).first);
     expect(at('TMDB key').top < at('Your addons').top, isTrue, reason: 'above Your addons');
     expect(at('Find plugins').top < at('TMDB key').top, isTrue);
-    expect(find.text("VyseTV's key is used"), findsOneWidget);
+    expect(find.text("Cinehades's key is used"), findsOneWidget);
 
     await Bed.right(t);
     for (var i = 0; i < 20 && !Bed.focused().contains('Add your key'); i++) {
@@ -182,14 +182,14 @@ void main() {
     expect(TmdbKey.current, _v3);
     await t.pump(const Duration(seconds: 10)); // (the note goes)
 
-    // TMDB stops taking it: the row says so, and VyseTV's is used
+    // TMDB stops taking it: the row says so, and Cinehades's is used
     revoked.add(_v3);
     await t.runAsync(() => Tmdb.get('/movie/popular'));
     await Bed.settle(t, rounds: 2);
     expect(find.text('Key not accepted'), findsOneWidget);
-    expect(find.text("TMDB no longer accepts your key, so VyseTV's is used. Add a new one"), findsOneWidget);
+    expect(find.text("TMDB no longer accepts your key, so Cinehades's is used. Add a new one"), findsOneWidget);
 
-    // Remove: VyseTV's key again, and the row asks for one
+    // Remove: Cinehades's key again, and the row asks for one
     await t.ensureVisible(find.text('Remove'));
     await t.tap(find.text('Remove'));
     await Bed.settle(t, rounds: 4);

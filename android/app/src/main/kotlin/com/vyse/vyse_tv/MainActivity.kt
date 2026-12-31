@@ -150,7 +150,7 @@ class MainActivity : FlutterActivity() {
   // Skia's: upstream runs Skia below Android 12, on Fire TVs, on 32-bit TV chips (the low-memory,
   // low-throughput class, which many TCL and Hisense TVs are), on NVIDIA and Huawei, and on
   // anything without Vulkan 1.1 (FlutterRendererPolicy.kt, copied with the player and never used
-  // until now). Testers found VyseTV slow on TVs where their other apps ran smoothly. And Dart's
+  // until now). Testers found Cinehades slow on TVs where their other apps ran smoothly. And Dart's
   // heap otherwise grows to half of all memory, which gets apps killed on 2 GB boxes: there it
   // is capped (the manifest's OldGenHeapSize keeps Flutter from putting its default back).
   @Suppress("DEPRECATION") // (as in upstream: the per-device choice has no other way in yet)
@@ -165,7 +165,7 @@ class MainActivity : FlutterActivity() {
       supportsVulkan11 = packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, 0x401000),
       is64Bit = Process.is64Bit()
     )
-    // VyseTV: a TV's owner can pick one in Settings > Appearance > Interface (RendererChoice)
+    // Cinehades: a TV's owner can pick one in Settings > Appearance > Interface (RendererChoice)
     val renderer = if (TvDetection.isTv(this)) RendererChoice.resolve(this, automatic) else automatic
     rendererInUse = renderer
     rendererAutomatic = automatic
@@ -285,7 +285,7 @@ class MainActivity : FlutterActivity() {
   // keyboard is up: its keys are moved between with the D-pad, so the motion stays Android's.
   private var gamepadChannel: MethodChannel? = null
 
-  // ── VyseTV: the screen's highest refresh rate, on a phone or tablet ──
+  // ── Cinehades: the screen's highest refresh rate, on a phone or tablet ──
   // Most phones hold an app to 60 Hz unless it asks for more. With Settings > Appearance >
   // Smooth motion on (the default), the window asks for the fastest rate the screen has at its
   // current resolution (90 or 120 Hz), through preferredRefreshRate: preferredDisplayModeId
@@ -496,17 +496,17 @@ class MainActivity : FlutterActivity() {
     flutterEngine.plugins.add(MpvPlayerPlugin())
     flutterEngine.plugins.add(ExoPlayerPlugin())
     flutterEngine.plugins.add(MpvAudioPlayerPlugin())
-    // VyseTV: second audio-only core so audiobooks keep their own track next to music
+    // Cinehades: second audio-only core so audiobooks keep their own track next to music
     flutterEngine.plugins.add(MpvAudio2PlayerPlugin())
-    // VyseTV: third audio-only core dedicated to live radio playback
+    // Cinehades: third audio-only core dedicated to live radio playback
     flutterEngine.plugins.add(MpvAudio3PlayerPlugin())
-    // VyseTV: a third that plays nothing out loud: it decodes a video's sound for subtitle sync
+    // Cinehades: a third that plays nothing out loud: it decodes a video's sound for subtitle sync
     flutterEngine.plugins.add(MpvAudioListenerPlugin())
     externalPlayerChannel.attach(flutterEngine.dartExecutor.binaryMessenger)
-    // VyseTV: music and audiobooks in the media notification and on the lock screen (phones)
+    // Cinehades: music and audiobooks in the media notification and on the lock screen (phones)
     NowPlayingBridge.attach(flutterEngine.dartExecutor.binaryMessenger, this)
 
-    // VyseTV: game controllers (see dispatchGenericMotionEvent). The app says whether its
+    // Cinehades: game controllers (see dispatchGenericMotionEvent). The app says whether its
     // setting has them on, at its start and whenever that changes.
     gamepadChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/gamepad").also { channel ->
       channel.setMethodCallHandler { call, result ->
@@ -522,7 +522,7 @@ class MainActivity : FlutterActivity() {
       }
     }
 
-    // VyseTV: Settings > Appearance > Smooth motion (lib/core/platform/smooth_motion.dart)
+    // Cinehades: Settings > Appearance > Smooth motion (lib/core/platform/smooth_motion.dart)
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/display").setMethodCallHandler { call, result ->
       if (call.method != "highRefresh") {
         result.notImplemented()
@@ -536,13 +536,13 @@ class MainActivity : FlutterActivity() {
     // Upstream's device signals: lib/core/platform/device_performance.dart picks the lighter
     // visual tier from them on a weak box (no focus glow, instant focus animations, smaller caches)
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/device").setMethodCallHandler { call, result ->
-      // VyseTV: what this TV can do with HDR and Dolby Vision, for the report card
+      // Cinehades: what this TV can do with HDR and Dolby Vision, for the report card
       // (lib/data/playback/playback_report.dart)
       if (call.method == "getPlaybackCapabilities") {
         result.success(runCatching { DoviBridge.capabilities(this) }.getOrDefault(emptyMap<String, Any?>()))
         return@setMethodCallHandler
       }
-      // VyseTV: whether this device's decoders take each quality of a stream, as its playlist
+      // Cinehades: whether this device's decoders take each quality of a stream, as its playlist
       // describes them (lib/data/playback/decode_check.dart): "yes", "level", "no" or "unknown"
       if (call.method == "videoDecodable") {
         val asked = (call.argument<List<Map<String, Any?>>>("variants") ?: emptyList())
@@ -571,7 +571,7 @@ class MainActivity : FlutterActivity() {
         }.start()
         return@setMethodCallHandler
       }
-      // VyseTV: start again (another profile was picked: its data is put in place as the app
+      // Cinehades: start again (another profile was picked: its data is put in place as the app
       // starts, lib/data/profiles/profiles.dart)
       if (call.method == "restartApp") {
         val pm = packageManager
@@ -588,7 +588,7 @@ class MainActivity : FlutterActivity() {
         }, 250)
         return@setMethodCallHandler
       }
-      // VyseTV: the app drew its first frames, so a renderer picked by hand stays (RendererChoice)
+      // Cinehades: the app drew its first frames, so a renderer picked by hand stays (RendererChoice)
       if (call.method == "rendererStarted") {
         RendererChoice.confirm(this)
         result.success(null)
@@ -605,14 +605,14 @@ class MainActivity : FlutterActivity() {
           "is64Bit" to Process.is64Bit(),
           "isLowRamDevice" to activityManager.isLowRamDevice,
           "totalMemBytes" to info.totalMem,
-          // VyseTV: the renderer this start uses, and what the automatic choice is here
+          // Cinehades: the renderer this start uses, and what the automatic choice is here
           "renderer" to rendererInUse?.diagnosticName,
           "rendererAutomatic" to rendererAutomatic?.diagnosticName
         )
       )
     }
 
-    // VyseTV: voice search. One press of a search box's microphone listens at once, with
+    // Cinehades: voice search. One press of a search box's microphone listens at once, with
     // whatever this device has for it (on Android TV and Google TV, Google's own voice screen).
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/voice").setMethodCallHandler { call, result ->
       if (call.method != "listen") {
@@ -636,7 +636,7 @@ class MainActivity : FlutterActivity() {
       }
     }
 
-    // VyseTV: a subtitle file of your own, for the player. Android's document picker (phones and
+    // Cinehades: a subtitle file of your own, for the player. Android's document picker (phones and
     // tablets; many TVs have none, and then the app asks for a path instead); what is picked is
     // copied into the app's cache under its own name and that path is answered, so no storage
     // permission is needed and the name's language ("Film.en.srt") still counts.
@@ -665,7 +665,7 @@ class MainActivity : FlutterActivity() {
       }
     }
 
-    // VyseTV: deep links (`vysetv://bubble?...` scanned with phone camera or tapped in browser)
+    // Cinehades: deep links (`vysetv://bubble?...` scanned with phone camera or tapped in browser)
     deepLinkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/deep_link").also { ch ->
       ch.setMethodCallHandler { call, result ->
         if (call.method == "getInitialLink") {
@@ -678,7 +678,7 @@ class MainActivity : FlutterActivity() {
       }
     }
 
-    // VyseTV: whether a text box has focus, for the TV keyboard's stand-in view above
+    // Cinehades: whether a text box has focus, for the TV keyboard's stand-in view above
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/text_input").setMethodCallHandler { call, result ->
       if (call.method != "setNativeTextInputFocused") {
         result.notImplemented()
@@ -690,7 +690,7 @@ class MainActivity : FlutterActivity() {
       result.success(null)
     }
 
-    // VyseTV: the updater hands a downloaded, checked APK to Android's own installer
+    // Cinehades: the updater hands a downloaded, checked APK to Android's own installer
     // (lib/data/updates/updater.dart). Android asks the person before anything is installed.
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/update").setMethodCallHandler { call, result ->
       if (call.method != "install") {
@@ -900,7 +900,7 @@ class MainActivity : FlutterActivity() {
     return builder.build()
   }
 
-  /** Audiobooks' own mpv audio core (upstream ships one; VyseTV needs two). */
+  /** Audiobooks' own mpv audio core (upstream ships one; Cinehades needs two). */
   class MpvAudio2PlayerPlugin : MpvPlayerPlugin(channelBase = "vyse/mpv_audio_player_2", audioOnly = true)
 
   /** Radios' own mpv audio core (`vyse/mpv_audio_player_3`), independent of music and audiobooks. */

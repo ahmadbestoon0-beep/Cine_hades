@@ -152,7 +152,7 @@ class _HomePageState extends State<HomePage> {
     setState(() => _hero = _loadHero());
   }
 
-  /// The hero failed, and TMDB can be reached again (VyseTV turned Encrypted DNS on, or a key of
+  /// The hero failed, and TMDB can be reached again (Cinehades turned Encrypted DNS on, or a key of
   /// your own was added: data/catalog/tmdb_reach.dart): it asks again by itself, as the rows do.
   bool _heroFailed = false;
   void _onReach() {
@@ -656,7 +656,7 @@ class _HeroError extends StatelessWidget {
             color: VyseColors.textFaint,
           ),
           const SizedBox(height: 12),
-          // (with no network at all it says so: nothing VyseTV changes would help)
+          // (with no network at all it says so: nothing Cinehades changes would help)
           ValueListenableBuilder<bool>(
             valueListenable: TmdbReach.offline,
             builder: (context, offline, _) => Text(

@@ -46,7 +46,7 @@ class AniListTracker {
       _apply(t, mediaId: mediaId, n: chapter, manga: true, countRewatches: false);
 
   /// The AniList manga that [title] is, or null when nothing there is plainly it
-  /// ([pickManga]). Light novels are left out: VyseTV's Manga is comics.
+  /// ([pickManga]). Light novels are left out: Cinehades's Manga is comics.
   static Future<int?> findManga(TrackerToken t, String title) async {
     final q = mangaSearchName(title);
     if (q.isEmpty) return null;

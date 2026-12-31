@@ -1,4 +1,4 @@
-// VyseTV on an older webOS: between LG's Flutter embedder and the TV's Wayland library.
+// Cinehades on an older webOS: between LG's Flutter embedder and the TV's Wayland library.
 //
 // The embedder talks to the TV's compositor through libwayland-client. It was built for
 // webOS 26, and two things it does there an older TV cannot take:

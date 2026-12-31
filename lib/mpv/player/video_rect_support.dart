@@ -9,7 +9,7 @@ import 'player_base.dart';
 /// this type: mixing it in is what says the player has a surface worth
 /// positioning.
 ///
-/// VyseTV: on [PlayerBase], not only the mpv players. The LG webOS player has such a
+/// Cinehades: on [PlayerBase], not only the mpv players. The LG webOS player has such a
 /// surface too (the TV's video plane) and places it its own way, by overriding
 /// [setVideoRect].
 mixin VideoRectSupport on PlayerBase {

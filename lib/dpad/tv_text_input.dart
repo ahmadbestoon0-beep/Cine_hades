@@ -1,4 +1,4 @@
-// VyseTV addition, after upstream (lib/focus/focusable_text_field.dart, its native focus bridge,
+// Cinehades addition, after upstream (lib/focus/focusable_text_field.dart, its native focus bridge,
 // GPL-3.0). On an Android TV, tells the app's activity (MainActivity.kt) whether a text box has
 // focus. Some TVs bind their on-screen keyboard only to a view that says it is a text editor;
 // the activity's stand-in view says so while this says a text box has focus. Without it the

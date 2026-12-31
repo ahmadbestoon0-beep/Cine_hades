@@ -38,7 +38,7 @@ class FlutterWindow : public Win32Window {
   // "vyse/taskbar": flash the taskbar button, and the unread badge on it (Party messages).
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> taskbar_channel_;
 
-  // "vyse/process": helper processes (the torrent engine) that must die with VyseTV, however it
+  // "vyse/process": helper processes (the torrent engine) that must die with Cinehades, however it
   // ends. They go in a job object that kills everything in it when its last handle closes, which
   // Windows does itself when this process exits, crashes or is ended from Task Manager.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> process_channel_;

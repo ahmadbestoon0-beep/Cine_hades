@@ -559,7 +559,7 @@ class PlexClient
     required this.profileScopeId,
     this.serverName,
     List<String>? prioritizedEndpoints,
-    // VyseTV: named the long way (the webOS build's Dart has no private named parameters)
+    // Cinehades: named the long way (the webOS build's Dart has no private named parameters)
     Future<void> Function(String newBaseUrl)? onEndpointChanged,
     VoidCallback? onAllEndpointsExhausted,
     http.Client? httpClient,
@@ -820,8 +820,8 @@ class PlexClient
       final headers = <String, String>{'X-Plex-Token': token};
       if (clientIdentifier != null) {
         headers['X-Plex-Client-Identifier'] = clientIdentifier;
-        headers['X-Plex-Product'] = 'VyseTV';
-        headers['X-Plex-Device-Name'] = sanitizeHeaderValue(identity.deviceName) ?? 'VyseTV';
+        headers['X-Plex-Product'] = 'Cinehades';
+        headers['X-Plex-Device-Name'] = sanitizeHeaderValue(identity.deviceName) ?? 'Cinehades';
       }
 
       final response = await client.get('/', headers: headers, timeout: timeout);

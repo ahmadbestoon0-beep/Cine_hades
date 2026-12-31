@@ -1,11 +1,11 @@
-# Samsung's player plugin, as VyseTV builds it
+# Samsung's player plugin, as Cinehades builds it
 
 The Samsung TV packages play video through `video_player_avplay` 0.8.23. That is Samsung's own
 Flutter plugin, from github.com/flutter-tizen/plugins, under its BSD licence; see its LICENSE.
 
 `tool/tizen/stage.py` takes that release from pub.dev and checks its SHA-256. It then lays the
 files in `src/` over the plugin's `tizen/src/` in the build copy. Nothing else changes, and the
-app's Dart sees the published plugin. Each change is marked "VyseTV" in the files.
+app's Dart sees the published plugin. Each change is marked "Cinehades" in the files.
 
 ## Why
 

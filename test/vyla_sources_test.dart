@@ -1,5 +1,6 @@
-// The 17 sources ported from the Vyla SDK on 11 Dec 2026
-// (lib/data/sources/film_sources/scrapers.dart, bottom section).
+// The sources ported from the Vyla SDK: the 17 of 11 Dec 2026, plus the 16 added
+// 29 Dec 2026 in the SDK 1.46 re-scrape (lib/data/sources/film_sources/vyla146.dart
+// and plyx in scrapers.dart).
 //
 // With VYSE_LIVE_SOURCES=1 each source is asked for a film and an episode:
 //   $env:VYSE_LIVE_SOURCES=1; flutter test test/vyla_sources_test.dart
@@ -18,6 +19,10 @@ void main() {
       'bikiniflix', '4movies', 'hdhub', 'cinezo', 'cyneva', 'streamlyfun',
       'reeflix', 'play4u', 'cinemaos', 'vidy', 'xpass', 'fusionmovies',
       'hicine', '4khdhub', 'vegamovies', 'subsl', 'tattooin',
+      // SDK 1.46 refresh (29 Dec 2026)
+      '02movie', 'hyper', 'flaxmovies', 'vidrift', 'vpn84', 'stardusty',
+      'radicalmovies', 'nhdapi', 'aether', 'fmovies4u', 'vidprime',
+      'movienerds', 'plyx', 'chillflix', 'cinevu', 'tungtube',
     ];
     final only = Platform.environment['VYSE_ONLY']?.split(',');
     for (final id in added.where((id) => only == null || only.contains(id))) {
