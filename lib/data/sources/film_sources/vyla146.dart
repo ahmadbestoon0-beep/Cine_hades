@@ -1,7 +1,8 @@
 // Film and TV sources added from the Vyla SDK refresh of 2026-12-29 (npm
 // @vyla-entertainment/sdk 1.46.0, src/sources/*.js): each keeps its JS requests, headers and
 // extraction. What the SDK had that is NOT here (yet): the ones whose token dance runs a
-// WebAssembly module (vidapi, autoembed, watchly, vidsrcmov), the anime-only set, pengu
+// WebAssembly module (vidapi, autoembed, watchly; vidsrcmov is ported in vidsrc.dart,
+// which recovers its ChaCha20 key from the module instead of running it), the anime-only set, pengu
 // (needs a manifest URL configured), lemovie (its segments are XOR-hidden; the relay does not
 // unhide those), and the large obfuscated ones (arc018, vidora, levidia).
 

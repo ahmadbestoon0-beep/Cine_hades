@@ -23,6 +23,9 @@ void main() {
       '02movie', 'hyper', 'flaxmovies', 'vidrift', 'vpn84', 'stardusty',
       'radicalmovies', 'nhdapi', 'aether', 'fmovies4u', 'vidprime',
       'movienerds', 'plyx', 'chillflix', 'cinevu', 'tungtube',
+      // VidSrc (vidsrcmov.js): ported in vidsrc.dart with the ChaCha20 key recovered
+      // from its WASM module rather than by running the module.
+      'vidsrcmov',
     ];
     final only = Platform.environment['VYSE_ONLY']?.split(',');
     for (final id in added.where((id) => only == null || only.contains(id))) {

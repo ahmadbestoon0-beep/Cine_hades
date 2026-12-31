@@ -53,6 +53,7 @@ import '../../data/playback/watch_progress.dart';
 import '../../data/trackers/media_ref.dart';
 import '../../data/trackers/tracker_hub.dart';
 import '../../data/subtitles/auto_sync.dart';
+import '../../data/subtitles/ref_sync.dart';
 import '../../data/subtitles/mkv_subtitle_index.dart';
 import '../../data/subtitles/sound_listener.dart';
 import '../../data/subtitles/sound_sync.dart';
@@ -4497,6 +4498,74 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _autoSyncStart();
   }
 
+  /// "Sync with a subtitle…" (the subtitle menu): the file in use timed against another
+  /// subtitle of this title, line by line, at once. Offered whenever a re-timeable file
+  /// is in use — unlike Sync now it needs no listening and no setting behind it, because
+  /// the reference subtitle, not the sound, is the evidence.
+  bool get _canSyncWithRef => _activeSubTrack != null && _cues.isNotEmpty && !_cameWithVideo(_activeSubTrack) && !_hostTimed;
+
+  Future<void> _syncWithRefTrack(sub.SubtitleTrack ref) async {
+    final active = _activeSubTrack;
+    if (active == null || ref.id == active.id || _cues.isEmpty || _cameWithVideo(active)) return;
+    setState(() {
+      _panel = false;
+      _sync = false;
+    });
+    showToast(
+      context,
+      Text('Matching lines against ${ref.language}…', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      icon: Icons.subtitles_rounded,
+    );
+    String content;
+    try {
+      content = _subCache[ref.url] ??= await sub.fetchSubtitleContent(ref);
+    } catch (_) {
+      if (!mounted) return;
+      showToast(
+        context,
+        const Text('Could not read that subtitle. Nothing changed.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        icon: Icons.error_outline_rounded,
+      );
+      return;
+    }
+    if (!mounted) return;
+    final refCues = parseCues(content);
+    if (refCues.isEmpty) {
+      showToast(
+        context,
+        const Text('That subtitle has no readable lines. Nothing changed.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        icon: Icons.error_outline_rounded,
+      );
+      return;
+    }
+    final result = syncWithReference(
+      [for (final c in _cues) (c.start, c.end, c.text)],
+      [for (final c in refCues) (c.start, c.end, c.text)],
+    );
+    if (result == null) {
+      SubLog.line('REF-SYNC: no clear match against ${ref.language} (${ref.release})');
+      showToast(
+        context,
+        const Text('Those lines do not match the subtitle in use — try one in the same language. Nothing changed.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        icon: Icons.error_outline_rounded,
+      );
+      return;
+    }
+    final by = 'another subtitle (${ref.language})';
+    final was = _subOffset;
+    _beforeSync = was; // Undo (the subtitle menu) goes back to this
+    _autoSyncStop(); // whatever timing was running, this answer replaces it
+    _follow(result.map, by: by, places: result.matched);
+    if (_syncKey(active) case final key?) SyncMemory.remember(key, result.map, by);
+    SubLog.line('REF-SYNC against ${ref.language}: ${result.map} · ${result.matched} lines matched');
+    if (!mounted || (_subOffset - was).abs() >= .05) return; // _follow's toast already said it
+    showToast(
+      context,
+      Text('Synced with that subtitle · ${result.matched} lines matched', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      icon: Icons.subtitles_rounded,
+    );
+  }
+
   /// Undo (the subtitle menu): the timing the automatic sync set is taken off, back to what
   /// the file had before it, and nothing times this file again until you ask.
   void _undoSync() {
@@ -7180,6 +7249,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       autoSyncNote: _autoSyncNote,
       onAutoSync: AppSettings.autoSyncSubtitles.set,
       onSyncNow: _canSyncNow ? _syncNow : null,
+      onSyncWithTrack: _canSyncWithRef ? _syncWithRefTrack : null,
       onUndoSync: _syncMap != null ? _undoSync : null,
       onFollowHost: _follower && _ownSubs ? _followHostSubs : null,
       onLoadLocal: _loadLocalSubtitle,

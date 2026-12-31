@@ -130,7 +130,7 @@ class StreamProxy {
       final variant = _onlyOf(url) ??
           const LineSplitter().convert(text).map((l) => l.trim()).firstWhere((l) => l.isNotEmpty && !l.startsWith('#'), orElse: () => '');
       if (variant.isEmpty) return null;
-      base = Uri.parse(url).resolve(variant).toString();
+      base = _inheritToken(Uri.parse(url).resolve(variant).toString(), Uri.parse(url));
       text = await _text(base);
     }
     if (!text.contains('#EXT-X-MAP')) return null;
@@ -247,7 +247,7 @@ class StreamProxy {
         final res = RegExp(r'RESOLUTION=(\d+)x(\d+)').firstMatch(inf);
         final bw = int.tryParse(RegExp(r'[^-]BANDWIDTH=(\d+)').firstMatch(inf)?.group(1) ?? '') ?? 0;
         final w = int.tryParse(res?.group(1) ?? '') ?? 0, h = int.tryParse(res?.group(2) ?? '') ?? 0;
-        final v = base.resolve(line).toString();
+        final v = _inheritToken(base.resolve(line).toString(), base);
         final key = w > 0 || h > 0 ? '${w}x$h' : (bw > 0 ? 'bw$bw' : v);
         if (seen.add(key)) {
           out.add(StreamVariant(
@@ -331,7 +331,7 @@ class StreamProxy {
         '${_root(port)}/seg/${_enc(u)}${namesPieces ? pieceEnding(u, fmp4: fmp4, init: init, key: key, subtitles: subtitles) : ''}';
     final own = _hosts[base.host];
     String abs(String u) {
-      final r = base.resolve(u).toString();
+      final r = _inheritToken(base.resolve(u).toString(), base);
       if (own != null) {
         final host = Uri.parse(r).host;
         if (!_hosts.containsKey(host)) {
@@ -415,7 +415,7 @@ class StreamProxy {
       if (line.startsWith('#EXT-X-STREAM-INF')) {
         inf = line;
       } else if (inf != null && line.isNotEmpty && !line.startsWith('#')) {
-        if (base.resolve(line).toString() == only) return (audio: _attr(inf, 'AUDIO'), subtitles: _attr(inf, 'SUBTITLES'));
+        if (_inheritToken(base.resolve(line).toString(), base) == only) return (audio: _attr(inf, 'AUDIO'), subtitles: _attr(inf, 'SUBTITLES'));
         inf = null;
       }
     }
@@ -1212,6 +1212,17 @@ class StreamProxy {
   /// quality with the sound and subtitles it names and nothing else; [variant] as it is when it
   /// already is one.
   static String narrow(String master, String variant) => _onlyOf(variant) != null ? variant : _narrowed(master.split('#').first, variant);
+
+  /// [resolved] with [base]'s ?token=… carried over when it has none of its own. Some
+  /// stream hosts (VidSrc's) want the token their master playlist was asked with on every
+  /// variant playlist and piece too, and a master's lines are relative — resolving one
+  /// drops the query, so without this the relay's own fetches of them are refused.
+  static String _inheritToken(String resolved, Uri base) {
+    final tok = base.queryParameters['token'];
+    if (tok == null || tok.isEmpty) return resolved;
+    if (resolved.contains('?token=') || resolved.contains('&token=')) return resolved;
+    return '$resolved${resolved.contains('?') ? '&' : '?'}token=${Uri.encodeQueryComponent(tok)}';
+  }
 
   /// The quality a narrowed master keeps, or null.
   static String? _onlyOf(String url) {

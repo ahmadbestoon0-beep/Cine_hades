@@ -90,16 +90,36 @@ class _CollectionsPageState extends State<CollectionsPage> {
             padding: EdgeInsets.fromLTRB(inset, Layout.topChrome(context) + 18, right, 14),
             sliver: SliverToBoxAdapter(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Expanded(
-                    child: Text('Collections', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -.8)),
-                  ),
-                  PillButton(label: 'Import', icon: Icons.ios_share_rounded, onTap: _import),
-                  const SizedBox(width: 8),
-                  PillButton(label: 'New', icon: Icons.add_rounded, primary: true, onTap: _create),
-                ]),
+                // On a phone "Collections" gets the whole line and the buttons go under it:
+                // beside them it was squeezed until it broke mid-word ("Collect/ions").
+                if (Layout.isPhone(context)) ...[
+                  const Text('Collections',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    PillButton(label: 'Import', icon: Icons.ios_share_rounded, onTap: _import),
+                    const SizedBox(width: 8),
+                    PillButton(label: 'New', icon: Icons.add_rounded, primary: true, onTap: _create),
+                  ]),
+                ] else
+                  Row(children: [
+                    const Expanded(
+                      child: Text('Collections',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                    ),
+                    PillButton(label: 'Import', icon: Icons.ios_share_rounded, onTap: _import),
+                    const SizedBox(width: 8),
+                    PillButton(label: 'New', icon: Icons.add_rounded, primary: true, onTap: _create),
+                  ]),
                 const SizedBox(height: 4),
-                Text('Every saga in one place — yours, your way.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
+                Text('Every saga in one place — yours, your way.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _query,

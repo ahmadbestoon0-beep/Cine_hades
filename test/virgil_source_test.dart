@@ -1,4 +1,4 @@
-// Virgil (get.zqpvr.net), a film source that plays the direct links (DDL) of your own
+// Virgil (seek.zqpvr.net, formerly get.zqpvr.net), a film source that plays the direct links (DDL) of your own
 // Virgil account. Made-up pages here: the search address's shape, the direct links a
 // result lists, the film/episode picking, the sign-in form's fields, and what never
 // goes to a file host. Against the real site, with a real account: not run here — the
@@ -31,7 +31,7 @@ void main() {
       'Breaking Bad S03E07',
     );
     final url = virgilSearchUrl(query: 'Interstellar 2014', category: 'tv', r: 'tok123');
-    expect(url, startsWith('https://get.zqpvr.net/?'));
+    expect(url, startsWith('https://seek.zqpvr.net/?'));
     expect(url, contains('cat=tv'));
     expect(url, contains('Interstellar'));
     expect(url, contains('2014'));
@@ -54,7 +54,7 @@ void main() {
     expect(found.first.url, 'https://files.example.com/Interstellar.2014.2160p.mkv?token=fake');
     expect(found.first.quality, '4K');
     expect(found[1].quality, '1080p');
-    expect(found[2].url, 'https://get.zqpvr.net/ddl/Interstellar.2014.720p.mkv', reason: 'a same-site DDL address, made absolute');
+    expect(found[2].url, 'https://seek.zqpvr.net/ddl/Interstellar.2014.720p.mkv', reason: 'a same-site DDL address, made absolute');
     expect(found.last.quality, '480p');
     expect(found.every((f) => f.server == 'Virgil'), isTrue);
   });
@@ -62,11 +62,11 @@ void main() {
   test('the session cookie goes to Virgil itself, never to a file host', () {
     virgilCookie = 'session=secret';
     final found = virgilParseResults(_results);
-    final sameSite = found.singleWhere((f) => f.url.contains('get.zqpvr.net'));
+    final sameSite = found.singleWhere((f) => f.url.contains('seek.zqpvr.net'));
     expect(sameSite.headers['Cookie'], 'session=secret');
     final fileHost = found.firstWhere((f) => f.url.contains('files.example.com'));
     expect(fileHost.headers.containsKey('Cookie'), isFalse);
-    expect(fileHost.headers['Referer'], 'https://get.zqpvr.net/');
+    expect(fileHost.headers['Referer'], 'https://seek.zqpvr.net/');
   });
 
   test('a film keeps its own links and starts on the best of them', () {
@@ -118,14 +118,19 @@ $_results
     expect(fields.hidden, {'r': 'tok123'});
     expect(
       virgilLoginAction('<form method="post" action="/signin">'),
-      'https://get.zqpvr.net/signin',
+      'https://seek.zqpvr.net/signin',
     );
-    expect(virgilLoginAction('<p>no form</p>'), 'https://get.zqpvr.net/login');
+    expect(virgilLoginAction('<p>no form</p>'), 'https://seek.zqpvr.net/login');
   });
 
   test('the sign-in page is told from an answer, and set-cookie is tidied', () {
     expect(
       virgilLooksLoggedOut('<title>Sign in - Virgil Search</title><input type="password" name="password">'),
+      isTrue,
+    );
+    // the site's new name and sign-in page ("Seek", Name + Password, no pan-and-logout words)
+    expect(
+      virgilLooksLoggedOut('<title>Seek</title><input type="text" name="name"><input type="password" name="password">'),
       isTrue,
     );
     expect(virgilLooksLoggedOut(_results), isFalse);
