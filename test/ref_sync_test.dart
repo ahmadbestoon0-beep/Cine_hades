@@ -1,7 +1,10 @@
 // "Sync with an existing subtitle" (lib/data/subtitles/ref_sync.dart) and the cue
-// reading behind it: a file in use timed against a reference subtitle from their
-// matching lines — a plain shift, a frame-rate slide, and the refusals (another
-// language's lines, too little evidence) that must leave the timing alone.
+// reading behind it: a file in use timed against a reference subtitle — by their
+// matching lines (a plain shift, a frame-rate slide), or by their timings alone when
+// the files share no words (another language), and the refusals (a different title,
+// too little evidence) that must leave the timing alone.
+import 'dart:math' show Random;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/data/subtitles/ref_sync.dart';
 import 'package:vyse_tv/screens/player/subtitle_sync_panel.dart' show parseCues;
@@ -23,6 +26,21 @@ List<_Cue> _film(int n) {
 List<_Cue> _moved(List<_Cue> cues, double Function(double start) map) => [
       for (final c in cues) (map(c.$1), map(c.$2), c.$3),
     ];
+
+/// A film's lines at irregular starts (a regular grid would be useless for judging the
+/// timing fit: any whole-grid shift lines up just as well). Spacings follow the
+/// auto-sync suite's filmLines, so its proven fits/unclear shapes carry over.
+List<_Cue> _irregularFilm(int seed, {String words = 'Line', double until = 7200}) {
+  final rnd = Random(seed);
+  final out = <_Cue>[];
+  var t = 4.0;
+  while (t < until) {
+    final d = 1 + rnd.nextDouble() * 2.5;
+    out.add((t, t + d, '$words ${out.length}'));
+    t += d + const [.1, .2, .4, .8, 1.5, 3, 6][rnd.nextInt(7)];
+  }
+  return out;
+}
 
 void main() {
   group('syncWithReference', () {
@@ -63,11 +81,29 @@ void main() {
       expect(result!.offset, closeTo(-12.4, 0.01));
     });
 
-    test('another language’s lines match nothing and change nothing', () {
+    test('another language’s lines still sync, by timing alone', () {
+      // the same dialogue at the same moments, timed 12.4 s later and in words the
+      // reference does not contain at all: no line can be paired by its words, so the
+      // timings carry it — and only the timings move.
+      final reference = _irregularFilm(31);
       final current = [
-        for (var i = 0; i < film.length; i++) (film[i].$1, film[i].$2, 'Completely other words $i'),
+        for (var i = 0; i < reference.length; i++) (reference[i].$1 + 12.4, reference[i].$2 + 12.4, 'Completely other words $i'),
       ];
-      expect(syncWithReference(current, film), isNull);
+      final result = syncWithReference(current, reference);
+      expect(result, isNotNull);
+      final early = reference[100];
+      expect(result!.map.filmAt(early.$1 + 12.4), closeTo(early.$1, .5), reason: 'the map moves the line onto the reference’s time');
+      final late = reference[reference.length - 20];
+      expect(result.map.filmAt(late.$1 + 12.4), closeTo(late.$1, .5));
+      expect(result.matched, greaterThan(reference.length ~/ 2));
+    });
+
+    test('a different title’s lines match nothing and change nothing', () {
+      // another film entirely: other words, other timings (the auto-sync suite’s
+      // unclear shape: two different Random films, one as each side).
+      final reference = _irregularFilm(36);
+      final current = _irregularFilm(37, words: 'Other');
+      expect(syncWithReference(current, reference), isNull);
     });
 
     test('too few lines is too little evidence', () {
