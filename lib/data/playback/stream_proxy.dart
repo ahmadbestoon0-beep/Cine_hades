@@ -42,6 +42,7 @@ class StreamProxy {
   final _vod = <String, String>{}; // finished (VOD) playlists never change; keep their text
   final _hosts = <String, Map<String, String>>{}; // hosts that want their own headers (anime sources)
   final _exact = <String>{}; // of those, the ones that get nothing else (a link you pasted)
+  static final _tokenHosts = <String>{}; // hosts whose master's ?token= belongs on every request
 
   /// The headers [url]'s host insists on (Referer, Origin, a cookie…), sent instead of the
   /// spoofed ones. The hosts its playlists point to (segment CDNs) get the same, unless they
@@ -58,6 +59,12 @@ class StreamProxy {
       _hosts[host] = headers;
     }
   }
+
+  /// [url]'s host is one whose streams only answer with their master's ?token= carried
+  /// onto variant and segment requests too (VidSrc). Registered by the sources that
+  /// declare it (FoundStream.carryToken); every other host's variants and pieces stay
+  /// exactly as their own playlist lines spell them.
+  void carryToken(String url) => _tokenHosts.add(Uri.parse(url).host);
 
   // ── for downloads ──
 
@@ -1213,11 +1220,15 @@ class StreamProxy {
   /// already is one.
   static String narrow(String master, String variant) => _onlyOf(variant) != null ? variant : _narrowed(master.split('#').first, variant);
 
-  /// [resolved] with [base]'s ?token=… carried over when it has none of its own. Some
-  /// stream hosts (VidSrc's) want the token their master playlist was asked with on every
-  /// variant playlist and piece too, and a master's lines are relative — resolving one
-  /// drops the query, so without this the relay's own fetches of them are refused.
+  /// [resolved] with [base]'s ?token=… carried over when it has none of its own — but
+  /// only on hosts registered through [carryToken]. VidSrc's mirrors want the token
+  /// their master playlist was asked with on every variant playlist and piece too, and
+  /// a master's lines are relative (resolving one drops the query, so without this the
+  /// relay's own fetches of them are refused). Everywhere else the token is not
+  /// stapled: most hosts sign the master only, or their variants carry their own, and
+  /// relaying a variant with the master's token appended is exactly what they refuse.
   static String _inheritToken(String resolved, Uri base) {
+    if (!_tokenHosts.contains(base.host)) return resolved;
     final tok = base.queryParameters['token'];
     if (tok == null || tok.isEmpty) return resolved;
     if (resolved.contains('?token=') || resolved.contains('&token=')) return resolved;

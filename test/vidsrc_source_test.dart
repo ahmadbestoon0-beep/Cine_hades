@@ -94,4 +94,11 @@ void main() {
       ['https://example.com/plain.m3u8'],
     );
   });
+
+  test('only a JWT-shaped answer counts as a minted token', () {
+    expect(vidsrcLooksJwt('eyJ.${'a' * 100}.${'b' * 60}'), isTrue);
+    expect(vidsrcLooksJwt('a plain apology from a rate limiter'), isFalse);
+    expect(vidsrcLooksJwt('<html><body>blocked</body></html>'), isFalse);
+    expect(vidsrcLooksJwt('eyJ.short'), isFalse);
+  });
 }

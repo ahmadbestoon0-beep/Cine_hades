@@ -47,9 +47,16 @@ class FoundStream {
     this.qualities = const [],
     this.subtitles = const [],
     this.thumbsVtt,
+    this.carryToken = false,
   }) : _type = type;
   final String url;
   final String? thumbsVtt;
+
+  /// The stream's host wants its master's ?token= carried onto variant and segment
+  /// requests too (VidSrc's mirrors refuse them without it). Off by default: most
+  /// hosts sign the master only or not at all, and stapling its token onto their
+  /// variants breaks them.
+  final bool carryToken;
 
   /// Subtitle files the server gives with this stream, made for it (a Cinejoy server's captions).
   final List<SubtitleTrack> subtitles;
