@@ -10,6 +10,11 @@
 // (a repeated "Yes." here and there, a line only one file has), and the result is refused
 // unless enough lines clearly agree, so a wrong pick changes nothing.
 //
+// When the files share no words to pair — another language, or the same lines worded
+// differently by two translators — the timings alone are fitted instead, stretch by
+// stretch, the way the automatic sync judges a file against the video's own lines.
+// Either way only the answer is a timing: the words in use are never touched.
+//
 // The result is a [SyncMap] over the current file's seconds: a line of the file at c
 // belongs at c × speed + shift in the film (the reference file's own times).
 
@@ -170,10 +175,15 @@ const _knownSpeeds = [0.95904, 1.04271, 0.999, 1.001, 0.96, 1.04167];
 }
 
 /// Times [current] (the file in use) against [reference] (a subtitle that already fits
-/// the video), from their matching lines. Null when the two don't clearly carry the same
-/// dialogue — different language, different cut of lines, too few in common — in which
+/// the video). First by their matching lines, and when the two share no words to pair
+/// (another language, or the same lines worded differently) by their timings alone.
+/// Null when neither clearly fits — a different title, too little in common — in which
 /// case nothing should change.
-RefSyncResult? syncWithReference(List<RefCue> current, List<RefCue> reference) {
+RefSyncResult? syncWithReference(List<RefCue> current, List<RefCue> reference) => _syncByWords(current, reference) ?? _syncByTiming(current, reference);
+
+/// The matching-lines fit: lines whose words occur in both files are paired, and the
+/// timing relation is fitted over those pairs (see the file's header).
+RefSyncResult? _syncByWords(List<RefCue> current, List<RefCue> reference) {
   final cur = _prep(current);
   final ref = _prep(reference);
   if (cur.isEmpty || ref.isEmpty) return null;
@@ -265,5 +275,56 @@ RefSyncResult? syncWithReference(List<RefCue> current, List<RefCue> reference) {
     pairs: pairs.length,
     span: span,
     drift: drift,
+  );
+}
+
+/// The timings-only fit, for files whose words cannot be paired: the same dialogue is
+/// spoken at the same moments in both, in any language and however each translator
+/// worded it, so the two files' line starts can be judged the way [fitSubtitles]
+/// judges a file against the video's own lines — stretch by stretch, shift and speed,
+/// refused unless the stretches clearly agree. Only the timing is taken from the
+/// reference; [current]'s words are never touched.
+RefSyncResult? _syncByTiming(List<RefCue> current, List<RefCue> reference) {
+  List<Span> spansOf(List<RefCue> cues) => [for (final c in cues) (c.$1, c.$2)];
+  final refSpans = spansOf(reference);
+  final curSpans = spansOf(current);
+  if (refSpans.isEmpty || curSpans.isEmpty) return null;
+  var end = 0.0;
+  for (final s in refSpans) {
+    if (s.$2 > end) end = s.$2;
+  }
+  final AutoSyncVerdict verdict;
+  try {
+    verdict = fitSubtitles(refSpans, curSpans, [(0.0, end)], whole: true);
+  } catch (_) {
+    return null;
+  }
+  final map = verdict.map;
+  if (verdict.kind != AutoSyncKind.fits || map == null) return null;
+
+  // How many of the current file's lines land on a reference line under the map.
+  final starts = [for (final s in refSpans) s.$1]..sort();
+  var matched = 0;
+  for (final c in current) {
+    final t = map.filmAt(c.$1);
+    var lo = 0, hi = starts.length;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (starts[mid] < t) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    final near = (lo < starts.length && (starts[lo] - t).abs() <= .5) || (lo > 0 && (starts[lo - 1] - t).abs() <= .5);
+    if (near) matched++;
+  }
+  if (matched < 6 || matched < current.length * .3) return null;
+  return RefSyncResult(
+    map: map,
+    matched: matched,
+    pairs: current.length,
+    span: end - starts.first,
+    drift: map.parts.any((p) => p.$2 != 1.0),
   );
 }

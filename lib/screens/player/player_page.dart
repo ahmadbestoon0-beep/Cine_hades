@@ -4546,7 +4546,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       SubLog.line('REF-SYNC: no clear match against ${ref.language} (${ref.release})');
       showToast(
         context,
-        const Text('Those lines do not match the subtitle in use — try one in the same language. Nothing changed.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text('Those lines do not line up with the subtitle in use — try another subtitle of this title. Nothing changed.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         icon: Icons.error_outline_rounded,
       );
       return;

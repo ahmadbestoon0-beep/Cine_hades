@@ -17,10 +17,10 @@
 // "cold" titles: a browser solves it) answer nothing here — there is no token to ask the
 // API with, and no other source is affected: this one simply comes back empty for them.
 //
-// The SDK also swaps the API call onto a rotating "pool" host from the metadata; the
-// site's own player has that off now (it always asks data.vidsrc.sh), so this port does
-// the same and only falls back to that host with a freshly-read token when the first
-// answer is no good.
+// The stream API may live on a rotating "pool" host (named by the player page, else by
+// the API's own metadata): the SDK asks the pool first and falls back to data.vidsrc.sh
+// with a freshly-read token when the pool answer is no good, and so does this port —
+// the pool's answer is the one carrying the gen_token its generate.php accepts.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -517,6 +517,10 @@ bool _vsApiOk(dynamic json) {
   return '$st' == '200';
 }
 
+/// A stream answer worth decrypting: the API's ok and the URLs actually there. The SDK
+/// retries on the data host when either is missing, not only on a bad status.
+bool _vsStreamOk(dynamic json) => _vsApiOk(json) && dig(json, ['data', 'stream_urls']) != null;
+
 int _vsLinesOf(String quality) => quality == '4K' ? 2160 : (int.tryParse(quality.replaceAll('p', '')) ?? 0);
 
 /// The ChaCha20 block above, for tests (checked against the RFC 8439 vector there).
@@ -584,16 +588,27 @@ Future<List<FoundStream>> vidsrcmov(FilmQuery q) async {
       baseApiUrl = '$baseApiUrl${baseApiUrl.contains('?') ? '&' : '?'}stream_urls';
     }
 
-    var streamJson = await _vsTryJson(_vsWithApiToken(baseApiUrl, _vsCfg(cfg, 'apiToken')), apiHeaders);
-    if (!_vsApiOk(streamJson)) {
-      // Once more, on the data host, with a freshly-read token (the first may have aged
-      // out between the player page and the API call, or the pool answer came back empty).
+    // The pool host, when the API lives on one: the player page names it, else the
+    // metadata call (the same address without stream_urls) does.
+    var poolHost = _vsCfg(cfg, 'streamApiHost');
+    if (poolHost.isEmpty) {
+      final metaUrl = baseApiUrl
+          .replaceAll(RegExp(r'&stream_urls(?:=)?(?=&|$)'), '')
+          .replaceAll(RegExp(r'\?stream_urls(?:=)?$'), '');
+      final metaHost = dig(await _vsTryJson(metaUrl, apiHeaders), ['data', 'stream_urls_api_host']);
+      if (metaHost is String) poolHost = metaHost;
+    }
+
+    var streamJson = await _vsTryJson(_vsWithApiToken(_vsSwapHost(baseApiUrl, poolHost), _vsCfg(cfg, 'apiToken')), apiHeaders);
+    if (!_vsStreamOk(streamJson)) {
+      // Once more, on the data host, with a freshly-read token (the pool may be down, or
+      // the first token may have aged out between the player page and the API call).
       final fresh = await playerConfig() ?? cfg;
       final fallbackUrl = _vsWithApiToken(_vsSwapHost(baseApiUrl, _vsDataHost), _vsCfg(fresh, 'apiToken'));
       final retry = await _vsTryJson(fallbackUrl, apiHeaders);
       if (retry != null) streamJson = retry;
     }
-    if (!_vsApiOk(streamJson)) return const [];
+    if (!_vsStreamOk(streamJson)) return const [];
 
     var rawStreams = await _vsStreamUrls(streamJson, apiHeaders);
     if (rawStreams.isEmpty) {
@@ -621,7 +636,9 @@ Future<List<FoundStream>> vidsrcmov(FilmQuery q) async {
         try {
           final text = await fetchText(url, headers: apiHeaders, timeout: const Duration(seconds: 6));
           token = _vsParseToken(text);
-          if (token.isNotEmpty && !token.contains(' ') && !token.contains('<')) break;
+          // A real generate.php answer is a long-lived JWT; a short plain word is an
+          // error page being polite, and stamping that would only break the link.
+          if (token.length >= 8 && !token.contains(' ') && !token.contains('<')) break;
           token = '';
         } catch (_) {}
       }
