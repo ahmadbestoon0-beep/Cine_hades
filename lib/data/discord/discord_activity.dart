@@ -1,4 +1,4 @@
-// What your Discord status says, for everything VyseTV can be doing. Pure: a snapshot of what is
+// What your Discord status says, for everything Cinehades can be doing. Pure: a snapshot of what is
 // on goes in, the activity Discord is sent comes out (discord_presence.dart sends it).
 //
 // How it reads in Discord:
@@ -8,21 +8,21 @@
 //   Live TV      Watching · "BBC One" / "Live TV", the channel's logo, time since tuning in
 //   a song       Listening · song / artist, the album as the picture's text, album art, a bar
 //   audiobook    Listening · book / "Chapter 3 of 19 · author", the cover, a bar for the chapter
-//   manga        Playing VyseTV · "Reading One Piece" / "Chapter 1084 · Page 12 of 18", the cover
-//   a Party      Playing VyseTV · "In a Party · Movie Night" / "In the voice call (3 of 6)"
-//   browsing     Playing VyseTV · "Browsing Home", time since VyseTV opened
+//   manga        Playing Cinehades · "Reading One Piece" / "Chapter 1084 · Page 12 of 18", the cover
+//   a Party      Playing Cinehades · "In a Party · Movie Night" / "In the voice call (3 of 6)"
+//   browsing     Playing Cinehades · "Browsing Home", time since Cinehades opened
 // Media sets the member list's line to the title ("Watching Interstellar (2014)", "Listening to
 // <song>"); paused media says "Paused" and where, with no clock running. Every state has the
-// buttons "Get VyseTV" and "Join the VyseTV Discord" (Discord shows them to everyone else).
+// buttons "Get Cinehades" and "Join the Cinehades Discord" (Discord shows them to everyone else).
 //
 // Never shown: anything of a private Party (not its name, size or voice call), titles and
 // pictures with Show titles off, and adult anime or manga by name.
 
 import '../../widgets/common.dart' show discordInvite;
 
-/// VyseTV's application on Discord and the pictures and links its status uses.
+/// Cinehades's application on Discord and the pictures and links its status uses.
 abstract final class VyseDiscord {
-  /// The "VyseTV" application in Discord's Developer Portal (a public value).
+  /// The "Cinehades" application in Discord's Developer Portal (a public value).
   static const clientId = '1430114242815725579';
   static const site = 'https://vysetv.cc';
   static const icon = 'https://vysetv.cc/assets/icon-512.png';
@@ -38,7 +38,7 @@ abstract final class DiscordType {
 
 /// Which line the member list shows after "Watching" / "Listening to" / "Playing".
 abstract final class DiscordLine {
-  static const name = 0; // "Playing VyseTV"
+  static const name = 0; // "Playing Cinehades"
   static const details = 2; // "Watching Interstellar (2014)"
 }
 
@@ -195,7 +195,7 @@ class PresenceSnapshot {
     this.party,
   });
 
-  /// When VyseTV opened (browsing shows the time since).
+  /// When Cinehades opened (browsing shows the time since).
   final DateTime started;
 
   /// The navbar section on screen (core/nav_sections.dart ids).
@@ -245,13 +245,13 @@ String browsingLine(String section, {bool settings = false}) {
     'list' => 'Browsing My List',
     'downloads' => 'Browsing Downloads',
     'history' => 'Browsing History',
-    'feb' => 'Browsing FebBox',
+    'local' => 'Browsing Local files',
     'servers' => 'Browsing media servers',
     'manga' => 'Browsing Manga',
     'music' => 'Browsing Music',
     'audiobooks' => 'Browsing Audiobooks',
     'live' => 'Browsing Live TV',
-    _ => 'Browsing VyseTV',
+    _ => 'Browsing Cinehades',
   };
 }
 
@@ -368,7 +368,7 @@ Map<String, dynamic> _browsing(PresenceSnapshot s) => _activity(
 
 // ───────── putting one together ─────────
 
-/// [image] null: the VyseTV icon is the big picture and there is no small one.
+/// [image] null: the Cinehades icon is the big picture and there is no small one.
 Map<String, dynamic> _activity({
   required int type,
   required int line,
@@ -392,19 +392,19 @@ Map<String, dynamic> _activity({
     'timestamps': ?timestamps,
     'assets': big == null
         // (no picture of its own: the icon, still with its text, which a song's album line is)
-        ? {'large_image': VyseDiscord.icon, 'large_text': fitDiscordText(imageText) ?? 'VyseTV', 'large_url': VyseDiscord.site}
+        ? {'large_image': VyseDiscord.icon, 'large_text': fitDiscordText(imageText) ?? 'Cinehades', 'large_url': VyseDiscord.site}
         : {
             'large_image': big,
             'large_text': ?fitDiscordText(imageText),
             'large_url': ?_url(imageUrl),
             'small_image': VyseDiscord.icon,
-            'small_text': 'VyseTV',
+            'small_text': 'Cinehades',
             'small_url': VyseDiscord.site,
           },
     if (party != null) 'party': _partyField(party),
     'buttons': [
-      {'label': 'Get VyseTV', 'url': VyseDiscord.site},
-      {'label': 'Join the VyseTV Discord', 'url': VyseDiscord.invite},
+      {'label': 'Get Cinehades', 'url': VyseDiscord.site},
+      {'label': 'Join the Cinehades Discord', 'url': VyseDiscord.invite},
     ],
   };
   return a;
@@ -481,7 +481,7 @@ String? fitDiscordText(String? s) {
 
 /// [url] when it is fit for everyone on Discord to load: https, a name rather than an address,
 /// no port, not a home server, and nothing in it that looks like a key or a sign-in. Null
-/// otherwise (the VyseTV icon is shown instead).
+/// otherwise (the Cinehades icon is shown instead).
 String? discordImage(String? url) {
   final t = url?.trim();
   if (t == null || t.isEmpty || t.length > 256) return null;
