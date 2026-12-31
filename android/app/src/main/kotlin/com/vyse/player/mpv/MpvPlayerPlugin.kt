@@ -234,7 +234,7 @@ open class MpvPlayerPlugin(
       "observeProperty" -> handleObserveProperty(call, result)
       "command" -> handleCommand(call, result)
       "setVisible" -> handleSetVisible(call, result)
-      "setVideoRect" -> handleSetVideoRect(call, result) // VyseTV
+      "setVideoRect" -> handleSetVideoRect(call, result) // Cinehades
       "updateFrame" -> handleUpdateFrame(result)
       "setVideoFrameRate" -> handleSetVideoFrameRate(call, result)
       "clearVideoFrameRate" -> handleClearVideoFrameRate(result)
@@ -614,7 +614,7 @@ open class MpvPlayerPlugin(
     result.success(null)
   }
 
-  // VyseTV: place the video at the Video widget's bounds (watch-party tiles).
+  // Cinehades: place the video at the Video widget's bounds (watch-party tiles).
   private fun handleSetVideoRect(call: MethodCall, result: MethodChannel.Result) {
     val left = call.argument<Number>("left")?.toInt()
     val top = call.argument<Number>("top")?.toInt()

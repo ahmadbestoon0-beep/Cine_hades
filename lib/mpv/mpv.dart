@@ -56,9 +56,9 @@ export 'models.dart';
 
 // Video
 export 'video.dart';
-export 'vyse_video.dart'; // VyseTV: Video + hole punch
+export 'vyse_video.dart'; // Cinehades: Video + hole punch
 
-// VyseTV extras on top of the player
+// Cinehades extras on top of the player
 export 'extras/display_match.dart';
 export 'extras/external_player.dart';
 export 'extras/picture_effects.dart';

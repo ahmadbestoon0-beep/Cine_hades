@@ -464,7 +464,7 @@ class _SearchBarState extends State<_SearchBar> {
     );
   }
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -934,7 +934,7 @@ class _SuggestionChip extends StatelessWidget {
   final VoidCallback? onRemove;
 
   // TV M3's or M3's chip; a recent search's cross beside it is a button of its own
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1070,7 +1070,7 @@ class _ResultsState extends State<_Results> {
   /// place when it comes).
   bool _respelling = false;
 
-  /// The search failed: it asks again by itself when TMDB can be reached again (VyseTV turned
+  /// The search failed: it asks again by itself when TMDB can be reached again (Cinehades turned
   /// Encrypted DNS on, or a key of your own was added: data/catalog/tmdb_reach.dart).
   bool _failed = false;
 
@@ -1247,7 +1247,7 @@ class _ResultsState extends State<_Results> {
       future: _all,
       builder: (context, snap) {
         if (snap.hasError) {
-          // (with no network at all it says so: nothing VyseTV changes would help)
+          // (with no network at all it says so: nothing Cinehades changes would help)
           return ValueListenableBuilder<bool>(
             valueListenable: TmdbReach.offline,
             builder: (context, offline, _) => _Empty(
@@ -1622,7 +1622,7 @@ class _MiniPill extends StatelessWidget {
   /// Where a D-pad enters the row of buttons.
   final bool railEntry;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1695,7 +1695,7 @@ class _PersonTile extends StatelessWidget {
 
   String get _tag => 'search/person/${person.id}';
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 

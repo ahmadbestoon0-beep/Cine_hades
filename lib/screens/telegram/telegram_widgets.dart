@@ -373,7 +373,7 @@ class _ProxyDialogState extends State<_ProxyDialog> {
         width: 440,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-            'Where Telegram is blocked, VyseTV can reach it through a proxy, as the Telegram app does. '
+            'Where Telegram is blocked, Cinehades can reach it through a proxy, as the Telegram app does. '
             'Paste an MTProxy link (tg://proxy?…, t.me/proxy?…) or a SOCKS5 one (tg://socks?…, socks5://host:port).',
             style: TextStyle(color: VyseColors.textDim, height: 1.35, fontSize: 13),
           ),
@@ -409,7 +409,7 @@ class _ProxyDialogState extends State<_ProxyDialog> {
 }
 
 /// Type your own app key from my.telegram.org. (api_id, api_hash), null (cancelled), or
-/// [TgRemove] to go back to VyseTV's own.
+/// [TgRemove] to go back to Cinehades's own.
 Future<Object?> askTelegramAppKey(BuildContext context) => showDialog<Object>(context: context, builder: (_) => const _KeyDialog());
 
 class _KeyDialog extends StatefulWidget {
@@ -474,7 +474,7 @@ class _KeyDialogState extends State<_KeyDialog> {
           ]),
         ),
         actions: [
-          if (Telegram.i.ownKey.value) TextButton(onPressed: () => Navigator.pop(context, const TgRemove()), child: const Text("Use VyseTV's own", style: TextStyle(color: VyseColors.alert))),
+          if (Telegram.i.ownKey.value) TextButton(onPressed: () => Navigator.pop(context, const TgRemove()), child: const Text("Use Cinehades's own", style: TextStyle(color: VyseColors.alert))),
           TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: VyseColors.textDim))),
           TextButton(onPressed: _save, child: Text('Save', style: TextStyle(color: VyseColors.accent, fontWeight: FontWeight.w800))),
         ],

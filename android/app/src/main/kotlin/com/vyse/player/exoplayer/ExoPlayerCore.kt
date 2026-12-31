@@ -124,11 +124,11 @@ class ExoPlayerCore(private val activity: Activity) :
      *  [HttpDataSource.InvalidResponseCodeException]. */
     private val RESPONSE_CODE_PATTERN = Regex("""\bResponse code: (\d{3})\b""")
 
-    // VyseTV: for the report card's account of a hand-over (see scrubbed)
+    // Cinehades: for the report card's account of a hand-over (see scrubbed)
     private val ADDRESS_PATTERN = Regex("""[a-zA-Z][a-zA-Z0-9+.-]*://[^\s,;)\]}"']+""")
     private const val MAX_DETAIL_CHARS = 400
 
-    /** VyseTV: the part of getStats a report card shows (see reportSnapshot). */
+    /** Cinehades: the part of getStats a report card shows (see reportSnapshot). */
     private val REPORT_KEYS = setOf(
       "videoCodec", "videoMimeType", "videoWidth", "videoHeight", "videoFps", "videoBitrate", "videoDecoderName",
       "videoRenderedFrames", "videoDroppedFrames", "colorTransfer", "hdrStaticInfo",
@@ -216,7 +216,7 @@ class ExoPlayerCore(private val activity: Activity) :
   private var overlayLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
   private var lastVideoSize: VideoSize? = null
 
-  // VyseTV: a shape the viewer forced on the picture (16:9, 4:3, 21:9), width over height, or 0
+  // Cinehades: a shape the viewer forced on the picture (16:9, 4:3, 21:9), width over height, or 0
   // for the video's own. Applied as the pixel shape it comes to, so the picture's frame, the
   // subtitle views and the libass margins all follow it (see shapedPixelRatio).
   @Volatile private var aspectOverride: Float = 0f
@@ -357,7 +357,7 @@ class ExoPlayerCore(private val activity: Activity) :
   private var videoDecoderRecoveryPositionMs: Long? = null
   private var firstFrameRendered: Boolean = false
 
-  // VyseTV: for the report card. When this video was opened, how long its first frame took,
+  // Cinehades: for the report card. When this video was opened, how long its first frame took,
   // and how often it stopped to load again afterwards (a seek's own loading is not one).
   private var openedAtMs: Long = 0L
   private var firstFrameMs: Long? = null
@@ -429,7 +429,7 @@ class ExoPlayerCore(private val activity: Activity) :
   private val subtitleTrackGroupMap = mutableMapOf<String, TrackGroup>()
   private var pendingTrackRestore: PendingTrackRestore? = null
 
-  // VyseTV: the subtitle file addSubtitleTrack just attached (its index among the externals), put
+  // Cinehades: the subtitle file addSubtitleTrack just attached (its index among the externals), put
   // on once the reload lists it. Left to Media3's own pick, a file attached earlier could win (each
   // was marked default), or none, and the subtitles were gone after a switch until the player was
   // opened again (the user's Android TV, 2026-12-11).
@@ -527,7 +527,7 @@ class ExoPlayerCore(private val activity: Activity) :
     delegate?.onEvent("end-file", mapOf("reason" to "eof"))
   }
 
-  // VyseTV: what the last hand-over to mpv was for, read by the plugin as it takes over so the
+  // Cinehades: what the last hand-over to mpv was for, read by the plugin as it takes over so the
   // app can say which: "audio", "video", "stream" (the network, the server or the address),
   // "format" (the container), "stuck" or "error". Every hand-over used to read "Media3 can't
   // play this one", a network timeout included, and a tester's report could not tell them apart.
@@ -535,18 +535,18 @@ class ExoPlayerCore(private val activity: Activity) :
   var fallbackKind: String = "error"
     private set
 
-  // VyseTV: the same hand-over in full, for the report card (the app's Stream info): the error's
+  // Cinehades: the same hand-over in full, for the report card (the app's Stream info): the error's
   // own name and what caused it, or what a watchdog measured. Never an address: see scrubbed().
   @Volatile
   var fallbackDetail: String = ""
     private set
 
-  /** VyseTV: [text] with every address cut down to its host (links carry tokens and sign-ins). */
+  /** Cinehades: [text] with every address cut down to its host (links carry tokens and sign-ins). */
   private fun scrubbed(text: String): String = ADDRESS_PATTERN.replace(text) { m ->
     runCatching { Uri.parse(m.value).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: "(address)"
   }.take(MAX_DETAIL_CHARS)
 
-  /** VyseTV: which part of playing an error is about, by media3's own error code ranges. */
+  /** Cinehades: which part of playing an error is about, by media3's own error code ranges. */
   private fun fallbackKindFor(error: PlaybackException, rendererMimeType: String?): String = when (error.errorCode) {
     in 2000..2999 -> "stream"
     in 3000..3999 -> "format"
@@ -560,7 +560,7 @@ class ExoPlayerCore(private val activity: Activity) :
   }
 
   /**
-   * VyseTV: an error for the report card: its name and number, the server's status when it is
+   * Cinehades: an error for the report card: its name and number, the server's status when it is
    * one, media3's own words, and what lies at the bottom of it (the timeout, the codec's error).
    */
   private fun playerErrorDetail(error: PlaybackException, httpStatus: Int?): String {
@@ -583,13 +583,13 @@ class ExoPlayerCore(private val activity: Activity) :
     positionMs: Long,
     playWhenReady: Boolean,
     errorMessage: String,
-    kind: String = "error", // VyseTV
-    detail: String = errorMessage, // VyseTV
-    decoderFailed: Boolean = false, // VyseTV
-    videoFormat: Format? = null // VyseTV
+    kind: String = "error", // Cinehades
+    detail: String = errorMessage, // Cinehades
+    decoderFailed: Boolean = false, // Cinehades
+    videoFormat: Format? = null // Cinehades
   ): Boolean {
     if (mediaGeneration != currentMediaGeneration) return true
-    // VyseTV: a picture too big for this device's decoder steps down to a smaller quality when
+    // Cinehades: a picture too big for this device's decoder steps down to a smaller quality when
     // there is one; handed over, it is said as what it was (the report card's "what for")
     val tooBig = pictureTooBigForDecoder(kind, decoderFailed, videoFormat)
     if (tooBig != null && lowerQualityAvailable) {
@@ -611,7 +611,7 @@ class ExoPlayerCore(private val activity: Activity) :
   }
 
   /**
-   * VyseTV: a picture bigger than 1080p that this device's decoder would not play, when the app
+   * Cinehades: a picture bigger than 1080p that this device's decoder would not play, when the app
    * has a smaller quality of the same video to go to ([lowerQualityAvailable], said with the
    * open). Reported as an error of its own ("video-too-big") instead of a hand-over to mpv, and
    * the app opens the smaller quality at the same spot: mpv decodes with the same TV's decoders,
@@ -704,7 +704,7 @@ class ExoPlayerCore(private val activity: Activity) :
   private var dv7RetryAttempted = false
   private var currentVideoFormat: Format? = null
 
-  // VyseTV: Media3's verdict on the stream's video tracks and what the decoders say of the one
+  // Cinehades: Media3's verdict on the stream's video tracks and what the decoders say of the one
   // playing (VideoDecodeCheck), and whether the app has a smaller quality to go to
   private var videoTrackSupportText: String? = null
   private var videoDecoderLimitText: String? = null
@@ -724,7 +724,7 @@ class ExoPlayerCore(private val activity: Activity) :
     if (override != null) return override
 
     val decision = DoviBridge.getConversionDecision(activity)
-    dvAutoDecision = decision // VyseTV: kept for the report card
+    dvAutoDecision = decision // Cinehades: kept for the report card
     emitLog("info", "dv-auto", decision.logMessage())
     return decision.mode
   }
@@ -840,7 +840,7 @@ class ExoPlayerCore(private val activity: Activity) :
             // encoded audio track when capabilities come back. See androidx/media#2258.
             .setAllowInvalidateSelectionsOnRendererCapabilitiesChange(true)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            // VyseTV: no cap from the display's size. Media3 reads a TV's panel size from system
+            // Cinehades: no cap from the display's size. Media3 reads a TV's panel size from system
             // properties and its display mode; a 4K TV running its interface at 1080p would
             // otherwise never be given a stream's 4K quality in Auto (google/ExoPlayer#8904).
             // What the decoder can take still decides (its capabilities, not the screen's).
@@ -888,10 +888,10 @@ class ExoPlayerCore(private val activity: Activity) :
         httpFactory = DefaultHttpDataSource.Factory()
           .setConnectTimeoutMs(15_000)
           .setReadTimeoutMs(10_000)
-          // VyseTV: stream hosts and TV providers redirect between http and https
+          // Cinehades: stream hosts and TV providers redirect between http and https
           .setAllowCrossProtocolRedirects(true)
       }
-      // VyseTV: a video file asked of its host straight goes over plain HTTP/1.1, as the user's
+      // Cinehades: a video file asked of its host straight goes over plain HTTP/1.1, as the user's
       // own TV app and mpv fetch it; everything else stays on Cronet (DirectFileHttpFactory)
       val routedFactory: HttpDataSource.Factory = if (cronetEngine != null) {
         DirectFileHttpFactory(
@@ -904,12 +904,12 @@ class ExoPlayerCore(private val activity: Activity) :
       } else {
         httpFactory
       }
-      // VyseTV: with Encrypted DNS on (Settings > Playback > Network), a video from its host goes
+      // Cinehades: with Encrypted DNS on (Settings > Playback > Network), a video from its host goes
       // to OkHttp with the chosen server instead; off, everything stays as above (EncryptedDns.kt)
       val dnsFactory = EncryptedDnsHttpFactory(routedFactory)
       httpDataSourceFactory = dnsFactory
       dataSourceFactory = DefaultDataSource.Factory(activity, dnsFactory)
-      // VyseTV: a busy server being waited for is said on screen (ServerBusyPolicy)
+      // Cinehades: a busy server being waited for is said on screen (ServerBusyPolicy)
       slowLinkPolicy.onBusy = { status, waitMs, wait, of ->
         handler.post {
           emitLog("warn", "server-busy", "HTTP $status: the server is busy, asked again in ${waitMs / 1000} s ($wait of $of)")
@@ -965,7 +965,7 @@ class ExoPlayerCore(private val activity: Activity) :
 
       val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory!!, wrappedExtractorsFactory)
         .setSubtitleParserFactory(subtitleParserFactory)
-        // VyseTV: a link that is only slow is waited for as long as mpv would wait
+        // Cinehades: a link that is only slow is waited for as long as mpv would wait
         .setLoadErrorHandlingPolicy(slowLinkPolicy)
       playbackMediaSourceFactory = mediaSourceFactory
 
@@ -1284,7 +1284,7 @@ class ExoPlayerCore(private val activity: Activity) :
     emitCurrentSeekable(force = true)
   }
 
-  // VyseTV: how long a link that has gone quiet is asked again before the video is given up
+  // Cinehades: how long a link that has gone quiet is asked again before the video is given up
   // (SlowLinkPolicy). The app says it the way it tells mpv: `network-timeout`, in seconds.
   private val slowLinkPolicy = SlowLinkLoadErrorPolicy()
 
@@ -1365,13 +1365,13 @@ class ExoPlayerCore(private val activity: Activity) :
 
     when (state) {
       Player.STATE_BUFFERING -> {
-        // VyseTV: a stop to load more, once the picture has shown and not for a seek
+        // Cinehades: a stop to load more, once the picture has shown and not for a seek
         if (firstFrameMs != null && !seekLoading) rebufferCount++
         delegate?.onPropertyChange("paused-for-cache", true)
         armBufferingStallWatchdog()
       }
       Player.STATE_READY -> {
-        seekLoading = false // VyseTV
+        seekLoading = false // Cinehades
         cancelBufferingStallWatchdog()
         // Restore start position if it was lost during track reselection
         // (e.g. tunneling state change in onTracksChanged triggers renderer teardown)
@@ -1439,7 +1439,7 @@ class ExoPlayerCore(private val activity: Activity) :
     // Log selected video and audio track details
     val videoGroup = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.isSelected }
     val audioGroup = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
-    // VyseTV: Media3's verdict on each video track, and what the decoders say of the one playing,
+    // Cinehades: Media3's verdict on each video track, and what the decoders say of the one playing,
     // for the report card (VideoDecodeCheck)
     videoTrackSupportText = VideoDecodeCheck.trackLines(tracks)
     val playingVideoIndex = videoGroup?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) } }
@@ -1462,7 +1462,7 @@ class ExoPlayerCore(private val activity: Activity) :
     }
     if (audioGroup != null) {
       val af = audioGroup.mediaTrackGroup.getFormat(0)
-      lastAudioFormat = af // VyseTV
+      lastAudioFormat = af // Cinehades
       emitLog("info", "tracks", "Audio: ${formatAudioSummary(af)}")
       if (af.sampleMimeType == MimeTypes.AUDIO_TRUEHD) {
         updateAudioDecoderPolicy("tracks changed", af)
@@ -1522,7 +1522,7 @@ class ExoPlayerCore(private val activity: Activity) :
       500 -> "server-http-500"
       // The server resolved the item but cannot read the file behind it.
       404 -> "server-http-404"
-      // VyseTV: a server that says it is busy (it was waited for as long as it asked, see
+      // Cinehades: a server that says it is busy (it was waited for as long as it asked, see
       // ServerBusyPolicy). mpv would ask again at once, inside the same lock-out.
       429 -> "server-http-429"
       503 -> "server-http-503"
@@ -1560,9 +1560,9 @@ class ExoPlayerCore(private val activity: Activity) :
         positionMs = effectivePosition,
         playWhenReady = exoPlayer?.playWhenReady ?: true,
         errorMessage = error.message ?: "Unknown error",
-        kind = fallbackKindFor(error, rendererFormat?.sampleMimeType), // VyseTV
+        kind = fallbackKindFor(error, rendererFormat?.sampleMimeType), // Cinehades
         detail = playerErrorDetail(error, httpStatus),
-        // VyseTV: the video's decoder itself failed, on the picture it was given
+        // Cinehades: the video's decoder itself failed, on the picture it was given
         decoderFailed = isVideoRenderer && error.errorCode in 4000..4999,
         videoFormat = rendererFormat?.takeIf { isVideoRenderer }
       )
@@ -1978,12 +1978,12 @@ class ExoPlayerCore(private val activity: Activity) :
     updateSurfaceViewSize(videoSize.width, videoSize.height, videoSize.pixelWidthHeightRatio)
   }
 
-  /** VyseTV: the pixel shape that shows a [videoWidth] by [videoHeight] picture at [aspectOverride]. */
+  /** Cinehades: the pixel shape that shows a [videoWidth] by [videoHeight] picture at [aspectOverride]. */
   private fun shapedPixelRatio(videoWidth: Int, videoHeight: Int, pixelRatio: Float): Float =
     if (aspectOverride > 0f && videoWidth > 0 && videoHeight > 0) aspectOverride * videoHeight / videoWidth else pixelRatio
 
   /**
-   * VyseTV: the picture's shape the viewer chose, as mpv's `video-aspect-override` writes it
+   * Cinehades: the picture's shape the viewer chose, as mpv's `video-aspect-override` writes it
    * ("16:9", "1.3333"; "no", "-1" or "0" for the video's own). The plugin passes it on.
    */
   fun setAspectOverride(value: String) {
@@ -2024,7 +2024,7 @@ class ExoPlayerCore(private val activity: Activity) :
   private fun updateSubtitleViewSize(videoWidth: Int, videoHeight: Int, ownPixelRatio: Float) {
     if (disposing) return
     if (videoWidth == 0 || videoHeight == 0) return
-    val pixelRatio = shapedPixelRatio(videoWidth, videoHeight, ownPixelRatio) // VyseTV
+    val pixelRatio = shapedPixelRatio(videoWidth, videoHeight, ownPixelRatio) // Cinehades
 
     val contentView = activity.findViewById<ViewGroup>(android.R.id.content)
     val containerWidth = surfaceContainer?.width?.takeIf { it > 0 } ?: contentView.width
@@ -2374,7 +2374,7 @@ class ExoPlayerCore(private val activity: Activity) :
 
   private fun hasSelectedTextTrack(tracks: Tracks): Boolean = tracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
 
-  /// VyseTV: puts on the file addSubtitleTrack attached ([pendingExternalSubtitleIndex]) once the
+  /// Cinehades: puts on the file addSubtitleTrack attached ([pendingExternalSubtitleIndex]) once the
   /// reload lists it. True when the selection is about to change (the next track list has it).
   private fun selectPendingExternalSubtitle(tracks: Tracks): Boolean {
     val index = pendingExternalSubtitleIndex ?: return false
@@ -3126,7 +3126,7 @@ class ExoPlayerCore(private val activity: Activity) :
     if (hasAnyVideoGroup && !hasSelectedVideo) {
       if (retryWithDvConversion("video track not selected")) return
       emitLog("warn", "fallback", "Video track present but not selected (unsupported codec)")
-      // VyseTV: the codecs go with the message, for the app to name
+      // Cinehades: the codecs go with the message, for the app to name
       val videoCodecs = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.joinToString { it.getTrackFormat(0).sampleMimeType ?: "?" }
       requestFormatFallback(
         mediaGeneration = mediaGeneration,
@@ -3135,13 +3135,13 @@ class ExoPlayerCore(private val activity: Activity) :
         playWhenReady = exoPlayer?.playWhenReady ?: true,
         errorMessage = "Video track present but no decoder available ($videoCodecs)",
         kind = "video",
-        // VyseTV: the track no decoder took, for the step down to a smaller quality
+        // Cinehades: the track no decoder took, for the step down to a smaller quality
         videoFormat = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO }?.getTrackFormat(0)
       )
       return
     }
 
-    // VyseTV: the same for the sound. A file whose every audio track is one that nothing here
+    // Cinehades: the same for the sound. A file whose every audio track is one that nothing here
     // can decode plays on in silence: no error is raised, so nothing handed it over (testers:
     // "no audio" on TrueHD and DTS-HD remuxes). mpv decodes them all.
     // A track media3 would still try counts as playable (isSupported(true)): one that only
@@ -3321,7 +3321,7 @@ class ExoPlayerCore(private val activity: Activity) :
       val mediaGeneration = mediaGenerationAt(eventTime) ?: return
       if (mediaGeneration != currentMediaGeneration) return
       hasRenderedVideoFrameForMedia = true
-      if (firstFrameMs == null) firstFrameMs = SystemClock.elapsedRealtime() - openedAtMs // VyseTV
+      if (firstFrameMs == null) firstFrameMs = SystemClock.elapsedRealtime() - openedAtMs // Cinehades
       if (claimPlaybackOutputReady()) {
         emitLog("debug", "decoder-hang", "First frame rendered — decoder OK")
         logNativeDvFirstFrameIfNeeded()
@@ -3341,7 +3341,7 @@ class ExoPlayerCore(private val activity: Activity) :
     }
   }
 
-  // VyseTV: looked at every second, and the five seconds count only while the decoder has input
+  // Cinehades: looked at every second, and the five seconds count only while the decoder has input
   // and media waiting behind it (see DecoderHangPolicy). It was one look five seconds after the
   // decoder was created, which a host slow to send the first frames could not pass.
   private fun startDecoderHangCheck(decoderName: String, mediaGeneration: Int) {
@@ -3397,10 +3397,10 @@ class ExoPlayerCore(private val activity: Activity) :
               positionMs = effectivePosition,
               playWhenReady = player.playWhenReady,
               errorMessage = "Decoder hang: $decoderName accepted input but produced no output",
-              kind = "video", // VyseTV
+              kind = "video", // Cinehades
               detail = "Decoder hang: $decoderName took $inputQueued frames and showed none in ${fedForMs}ms, " +
                 "with ${bufferedAheadMs}ms of the video waiting",
-              decoderFailed = true // VyseTV
+              decoderFailed = true // Cinehades
             )
           }
         }
@@ -3469,7 +3469,7 @@ class ExoPlayerCore(private val activity: Activity) :
             positionMs = player.currentPosition,
             playWhenReady = player.playWhenReady,
             errorMessage = "Video track present but no decoder available",
-            kind = "video" // VyseTV
+            kind = "video" // Cinehades
           )
           return
         }
@@ -3487,7 +3487,7 @@ class ExoPlayerCore(private val activity: Activity) :
             positionMs = player.currentPosition,
             playWhenReady = player.playWhenReady,
             errorMessage = "Black screen detected: 0 video frames rendered after ${elapsed}ms",
-            kind = "video", // VyseTV
+            kind = "video", // Cinehades
             detail = "Black screen: playing for ${elapsed}ms with no new frame from ${decoderInitName ?: "the decoder"}"
           )
           return
@@ -3727,7 +3727,7 @@ class ExoPlayerCore(private val activity: Activity) :
       positionMs = maxOf(positionMs, effectivePosition),
       playWhenReady = playWhenReady,
       errorMessage = "Playback stalled while buffering for ${stalledMs}ms",
-      kind = "stuck", // VyseTV
+      kind = "stuck", // Cinehades
       detail = "Stuck buffering for ${stalledMs}ms with ${player.bufferedPosition - positionMs}ms of the video waiting" +
         (sinkError?.let { " · $it" } ?: "")
     )
@@ -3744,7 +3744,7 @@ class ExoPlayerCore(private val activity: Activity) :
     isLive: Boolean = false,
     externalSubtitleList: List<Map<String, Any?>>? = null,
     contentFrameRate: Float = -1f,
-    lowerQualityAvailable: Boolean = false // VyseTV: see stepDownInsteadOfFallback
+    lowerQualityAvailable: Boolean = false // Cinehades: see stepDownInsteadOfFallback
   ) {
     if (!isInitialized) return
     this.lowerQualityAvailable = lowerQualityAvailable
@@ -3758,7 +3758,7 @@ class ExoPlayerCore(private val activity: Activity) :
     cancelBufferingStallWatchdog()
     resumeStallRecoveryCount = 0
     loggedResumeStallCap = false
-    slowLinkPolicy.reset() // VyseTV
+    slowLinkPolicy.reset() // Cinehades
 
     // Reset FPS detection for new content
     detectedFrameRate = -1f
@@ -3782,7 +3782,7 @@ class ExoPlayerCore(private val activity: Activity) :
     loggedDirectAudioRecoveryBlocks.clear()
     currentVideoFormat = null
     firstFrameRendered = false
-    // VyseTV (the report card's clock and counts start with the video)
+    // Cinehades (the report card's clock and counts start with the video)
     openedAtMs = SystemClock.elapsedRealtime()
     firstFrameMs = null
     rebufferCount = 0
@@ -3807,7 +3807,7 @@ class ExoPlayerCore(private val activity: Activity) :
     currentMediaIsLive = isLive
     resetPlaybackProgress(startPositionMs)
 
-    // VyseTV: which HTTP stack fetches it (EncryptedDnsHttpFactory, DirectFileHttpFactory)
+    // Cinehades: which HTTP stack fetches it (EncryptedDnsHttpFactory, DirectFileHttpFactory)
     (httpDataSourceFactory as? EncryptedDnsHttpFactory)?.useFor(uri, isLive)
     // Apply auth/custom headers to the HTTP DataSource for this session
     httpDataSourceFactory?.setDefaultRequestProperties(
@@ -4175,7 +4175,7 @@ class ExoPlayerCore(private val activity: Activity) :
     // from open/reload recovery re-seek back over an early seek near zero once
     // ExoPlayer reports STATE_READY.
     pendingStartPositionMs = 0L
-    seekLoading = true // VyseTV: the loading that follows is the seek's, not a rebuffer
+    seekLoading = true // Cinehades: the loading that follows is the seek's, not a rebuffer
     player.seekTo(clampedPositionMs)
     lastPosition = clampedPositionMs
     lastKnownGoodPositionMs = clampedPositionMs
@@ -4252,7 +4252,7 @@ class ExoPlayerCore(private val activity: Activity) :
     val formatId = ExternalSubtitleIds.idFor(index)
 
     if (isNew && select) {
-      // VyseTV: only the file being put on is marked default. Each earlier pick kept the mark,
+      // Cinehades: only the file being put on is marked default. Each earlier pick kept the mark,
       // and after the reload Media3 could put one of those on instead of this one.
       for (i in externalSubtitles.indices) {
         val c = externalSubtitles[i]
@@ -4286,12 +4286,12 @@ class ExoPlayerCore(private val activity: Activity) :
     val player = exoPlayer
     val mediaUri = currentMediaUri
     if (select && player != null && mediaUri != null && !currentMediaIsLive) {
-      // VyseTV: preparing again with the files attached, for a new file and for one that is
+      // Cinehades: preparing again with the files attached, for a new file and for one that is
       // attached but has no track (below).
       fun prepareAgain() {
         val savedPosition = player.currentPosition
         val savedPlayWhenReady = player.playWhenReady
-        // VyseTV: the reload lists the tracks anew: the audio playing is put back (as the other
+        // Cinehades: the reload lists the tracks anew: the audio playing is put back (as the other
         // reloads do), and this file is put on once it is listed (selectPendingExternalSubtitle)
         val audio = captureSelectedTrackIdentity(player.currentTracks, C.TRACK_TYPE_AUDIO)
           ?: captureMappedTrackIdentity(selectedAudioTrackId, audioTrackGroupMap, C.TRACK_TYPE_AUDIO)
@@ -4328,7 +4328,7 @@ class ExoPlayerCore(private val activity: Activity) :
         if (trackId != null) {
           selectSubtitleTrack(trackId)
         } else {
-          // VyseTV: attached, but the player lists no track for it (the prepare it went in
+          // Cinehades: attached, but the player lists no track for it (the prepare it went in
           // with was replaced, or never finished). Being asked for it again used to do
           // nothing, and the subtitle never showed: prepare again with it, as for a new one.
           prepareAgain()
@@ -4548,7 +4548,7 @@ class ExoPlayerCore(private val activity: Activity) :
 
   fun getStats(): Map<String, Any?> {
     val player = exoPlayer ?: return emptyMap()
-    // VyseTV: the formats last selected stand in once an error has taken the renderers down, so
+    // Cinehades: the formats last selected stand in once an error has taken the renderers down, so
     // a report made as the video is handed to mpv still says what the video was
     val videoFormat = player.videoFormat ?: currentVideoFormat
     val audioFormat = player.audioFormat ?: lastAudioFormat
@@ -4618,7 +4618,7 @@ class ExoPlayerCore(private val activity: Activity) :
       // Audio metrics
       "audioCodec" to audioFormat?.codecs,
       "audioMimeType" to audioFormat?.sampleMimeType,
-      "audioLanguage" to audioFormat?.language, // VyseTV
+      "audioLanguage" to audioFormat?.language, // Cinehades
       "audioSampleRate" to audioFormat?.sampleRate,
       "audioChannels" to audioFormat?.channelCount,
       "audioBitrate" to audioFormat?.bitrate?.takeIf { it > 0 },
@@ -4651,12 +4651,12 @@ class ExoPlayerCore(private val activity: Activity) :
       "playbackSpeed" to player.playbackParameters.speed,
       "isPlaying" to player.isPlaying,
       "playbackState" to player.playbackState,
-      // VyseTV: the report card's outcome and its Dolby Vision decision
+      // Cinehades: the report card's outcome and its Dolby Vision decision
       "firstFrameMs" to firstFrameMs,
       "sinceOpenMs" to (SystemClock.elapsedRealtime() - openedAtMs),
       "rebuffers" to rebufferCount,
       "networkPatienceMs" to slowLinkPolicy.patienceMs,
-      // VyseTV: why a picture did or did not play, and how the video was fetched
+      // Cinehades: why a picture did or did not play, and how the video was fetched
       "videoTrackSupport" to videoTrackSupportText,
       "videoDecoderLimit" to videoDecoderLimitText,
       "httpStack" to httpStackLabel(),
@@ -4689,7 +4689,7 @@ class ExoPlayerCore(private val activity: Activity) :
     )
   }
 
-  /** VyseTV: the HTTP stack the video in use is fetched with (DirectFileHttpFactory). */
+  /** Cinehades: the HTTP stack the video in use is fetched with (DirectFileHttpFactory). */
   private fun httpStackLabel(): String = when (val f = httpDataSourceFactory) {
     is EncryptedDnsHttpFactory -> f.label
     is DirectFileHttpFactory -> f.label
@@ -4698,7 +4698,7 @@ class ExoPlayerCore(private val activity: Activity) :
   }
 
   /**
-   * VyseTV: what a report card keeps of [getStats], taken as this player gives the video up (it
+   * Cinehades: what a report card keeps of [getStats], taken as this player gives the video up (it
    * is disposed straight after, and mpv cannot say what Media3 saw).
    */
   fun reportSnapshot(): Map<String, Any?> = runCatching { getStats().filterKeys { it in REPORT_KEYS } }.getOrDefault(emptyMap())

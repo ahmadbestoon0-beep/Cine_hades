@@ -1,4 +1,4 @@
-// Opening a portal's films and series in VyseTV's own player (lib/data/live_tv/iptv_playback.dart).
+// Opening a portal's films and series in Cinehades's own player (lib/data/live_tv/iptv_playback.dart).
 import 'package:flutter/material.dart';
 
 import '../../data/live_tv/iptv_playback.dart';

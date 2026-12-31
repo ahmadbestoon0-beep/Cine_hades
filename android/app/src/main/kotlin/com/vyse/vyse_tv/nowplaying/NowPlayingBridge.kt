@@ -10,7 +10,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * VyseTV: music and audiobooks on a phone or tablet, as Android shows them outside the app: the
+ * Cinehades: music and audiobooks on a phone or tablet, as Android shows them outside the app: the
  * media notification, the lock screen, headset, Bluetooth, car and watch buttons, and playing on
  * with the screen off or the app closed (NowPlayingService).
  *

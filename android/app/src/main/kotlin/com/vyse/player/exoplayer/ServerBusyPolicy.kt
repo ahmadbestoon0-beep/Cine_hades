@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * VyseTV addition (not in upstream).
+ * Cinehades addition (not in upstream).
  *
  * A server that says it is busy (HTTP 429 "too many requests", 503 "unavailable") and how long to
  * wait (Retry-After) is waited for, as it asks, instead of being asked again at once.

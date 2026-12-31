@@ -1,5 +1,5 @@
-// Manga sites built into VyseTV (ported from the manga downloader in Downloads/manga-downloader-master,
-// which reads a pasted series link; the lists and the search are VyseTV's own): each site's
+// Manga sites built into Cinehades (ported from the manga downloader in Downloads/manga-downloader-master,
+// which reads a pasted series link; the lists and the search are Cinehades's own): each site's
 // latest list, its search, a series' chapters and a chapter's pages, for the Manga page and the
 // reader, the way your comic plugins' are.
 //

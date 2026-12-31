@@ -1,12 +1,12 @@
 // The real Telegram behind the pages: a signed-in account over MTProto, Telegram's own
 // protocol, through the pure-Dart client mtflute (pinned in pubspec.yaml). No native library, so
-// it is the same on every platform VyseTV runs on.
+// it is the same on every platform Cinehades runs on.
 //
 // How it is used, and why:
 // * Signing in has a connection of its own. Once signed in, the session (the keys, one per data
 //   centre) goes to the secure store and that connection is closed.
 // * The working connection is opened from the saved session when something is asked, as a
-//   "worker" (no updates: VyseTV sends nothing and needs no live feed of new messages, it asks
+//   "worker" (no updates: Cinehades sends nothing and needs no live feed of new messages, it asks
 //   for what a page shows), and closed after a few idle minutes.
 // * A file is fetched from the data centre it lives in, over connections of its own (three per
 //   data centre), signed in there once by exporting the account's authorization; the proxy
@@ -102,7 +102,7 @@ class TelegramService implements TelegramBackend {
     _auth.value = TgAuth(TgStep.signedIn, name: saved.name, username: saved.username);
   }
 
-  /// How Telegram's list of your devices shows VyseTV.
+  /// How Telegram's list of your devices shows Cinehades.
   static String get _device {
     if (AppleTv.isTv) return 'Apple TV';
     if (WebOS.isTv) return 'LG TV';
@@ -123,9 +123,9 @@ class TelegramService implements TelegramBackend {
       appHash: key.$2,
       dcId: dc,
       stringSession: session,
-      deviceModel: 'VyseTV on $_device',
+      deviceModel: 'Cinehades on $_device',
       systemVersion: Platform.operatingSystem,
-      appVersion: 'VyseTV $_appVersion',
+      appVersion: 'Cinehades $_appVersion',
       langCode: 'en',
       timeout: const Duration(seconds: 20),
       proxy: p != null && p.kind == TgProxyKind.socks5 ? Proxy.socks5(p.host, p.port, username: p.user, password: p.pass) : null,
@@ -674,7 +674,7 @@ class TelegramService implements TelegramBackend {
 
   // ───────────────────────── Videos ─────────────────────────
 
-  /// The video in [m], if it holds one VyseTV can play.
+  /// The video in [m], if it holds one Cinehades can play.
   TgVideo? _videoOf(Message m) {
     if (m is! MessageObj) return null;
     final media = m.media;
@@ -869,7 +869,7 @@ class TelegramService implements TelegramBackend {
     if (key == null) throw const TgTrouble('No chat or channel has that name.');
     final m = await _message(key, link.messageId);
     final v = m == null ? null : _videoOf(m);
-    if (v == null) throw const TgTrouble("That post has no video VyseTV can play.");
+    if (v == null) throw const TgTrouble("That post has no video Cinehades can play.");
     return v;
   }
 

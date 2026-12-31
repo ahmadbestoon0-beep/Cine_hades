@@ -1,4 +1,4 @@
-// VyseTV on Apple TV. The app is the iPhone app's Dart code on a Flutter engine built for tvOS
+// Cinehades on Apple TV. The app is the iPhone app's Dart code on a Flutter engine built for tvOS
 // (tvos/engine.version, fetched by tvos/scripts/fetch_engine.sh); this project is the Apple TV
 // side of it. See tvos/README.md.
 //

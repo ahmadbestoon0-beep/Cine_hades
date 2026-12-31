@@ -265,7 +265,7 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
     _logSubscription = logController.stream.listen(_forwardToAppLogger);
   }
 
-  /// VyseTV: false for an engine driven through another plugin's API rather than a native side
+  /// Cinehades: false for an engine driven through another plugin's API rather than a native side
   /// of its own (Samsung's TV player, platform/player_tizen.dart). No event stream is listened
   /// to and no native dispose is sent; such an engine answers [invoke] itself. (Read in this
   /// constructor: a subclass answers it with a constant.)
@@ -336,7 +336,7 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
       await observeProperty(name, format);
     }
     await observeProperty('track-list', trackListFormat);
-    // VyseTV: sub-text and video size (see vyse_extras.dart).
+    // Cinehades: sub-text and video size (see vyse_extras.dart).
     for (final (name, format) in VyseExtrasMixin.vyseObservations) {
       await observeProperty(name, format);
     }
@@ -371,7 +371,7 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
 
   void handlePropertyChange(String name, dynamic value, {int? sourceId}) {
     if (_disposed) return;
-    if (vyseHandleProperty(name, value)) return; // VyseTV
+    if (vyseHandleProperty(name, value)) return; // Cinehades
     switch (name) {
       case 'pause':
         final playing = value == false;
@@ -1352,12 +1352,12 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
   @override
   Future<String> runtimePlayerType() async => playerType;
 
-  // VyseTV (see Player): the mpv backends, where mpv always plays and subtitle files go in
+  // Cinehades (see Player): the mpv backends, where mpv always plays and subtitle files go in
   // through its own commands.
   @override
   bool get mpvCore => true;
 
-  /// VyseTV (see Player.maxVolume): mpv goes to 130 (its `volume-max`); an engine with no mpv
+  /// Cinehades (see Player.maxVolume): mpv goes to 130 (its `volume-max`); an engine with no mpv
   /// doing the playing stops at 100.
   @override
   double get maxVolume => mpvCore ? 130 : 100;
@@ -1708,7 +1708,7 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
     _disposed = true;
 
     if (!usesNativeChannels) {
-      // VyseTV: nothing native of ours to release (see [usesNativeChannels]).
+      // Cinehades: nothing native of ours to release (see [usesNativeChannels]).
       await _logSubscription?.cancel();
       if (!_nativeRelease.isCompleted) _nativeRelease.complete();
       await closeStreamControllers();
@@ -1772,7 +1772,7 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
       );
     }
     await closeStreamControllers();
-    await closeVyseExtras(); // VyseTV
+    await closeVyseExtras(); // Cinehades
   }
 }
 

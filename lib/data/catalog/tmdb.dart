@@ -164,7 +164,7 @@ class TmdbException implements Exception {
 }
 
 class Tmdb {
-  // (asked with your own TMDB key when you added one, VyseTV's otherwise: tmdb_key.dart)
+  // (asked with your own TMDB key when you added one, Cinehades's otherwise: tmdb_key.dart)
   static Future<Map<String, dynamic>> _get(String path, [Map<String, String> query = const {}]) async {
     final res = await TmdbKey.get(path, query: {'language': 'en-US', ...query});
     if (res.statusCode != 200) {

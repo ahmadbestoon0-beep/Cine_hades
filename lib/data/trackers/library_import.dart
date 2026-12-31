@@ -54,7 +54,7 @@ class ImportPlan {
   bool get isEmpty => list.isEmpty && history.isEmpty && resume.isEmpty && watched.isEmpty;
 }
 
-/// Brings what's on Trakt, Simkl and AniList into VyseTV: the watchlist into My
+/// Brings what's on Trakt, Simkl and AniList into Cinehades: the watchlist into My
 /// List, the newest watches into History, resume points into Continue watching. After that,
 /// titles added to the watchlist there (or taken off it) follow into My List at app start.
 ///
@@ -85,7 +85,7 @@ class LibraryImport {
     TrackerId.anilist => AniListTracker.library(),
   };
 
-  /// Reads [id]'s lists and works out what's new to VyseTV. Changes nothing.
+  /// Reads [id]'s lists and works out what's new to Cinehades. Changes nothing.
   static Future<ImportPlan> plan(TrackerId id) async {
     final lib = await _pull(id);
     final everything = [...lib.watchlist, ...lib.history, ...lib.resume, ...lib.listed];
@@ -341,7 +341,7 @@ class LibraryImport {
   /// The same, for a look at what changed (WatchedSync, following a watchlist).
   static const _changeLookups = 60;
 
-  /// Fills in the ids VyseTV goes by: AniList ids for anime Simkl only knows by their
+  /// Fills in the ids Cinehades goes by: AniList ids for anime Simkl only knows by their
   /// MyAnimeList id, TMDB ids for titles that came with only an IMDb or TheTVDB one (asked of
   /// TMDB by the IMDb id, then by TheTVDB's; at most [lookups] questions, six at a time, newest
   /// titles first; each answer kept on this device for next time). False when a lookup failed
@@ -428,7 +428,7 @@ class LibraryImport {
     await p.setString(_idsKey, json.encode(ids));
   }
 
-  /// Each title as VyseTV shows it (poster, overview…), with its length in minutes if known.
+  /// Each title as Cinehades shows it (poster, overview…), with its length in minutes if known.
   static Future<Map<String, ({Media media, int? runtime})>> _media(List<RemoteTitle> titles) async {
     final out = <String, ({Media media, int? runtime})>{};
     final anime = {

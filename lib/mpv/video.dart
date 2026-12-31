@@ -148,7 +148,7 @@ class _VideoState extends State<Video> {
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null || !renderBox.hasSize) return;
 
-    // VyseTV: measured in the window, both corners, at the window's own pixel ratio. Under
+    // Cinehades: measured in the window, both corners, at the window's own pixel ratio. Under
     // Settings > Appearance > Interface size the app is laid out at another size and drawn
     // scaled (InterfaceScale), so the box's own size and MediaQuery's ratio are the app's, not
     // the window's: mixed with a corner measured in the window, the rect came out off by the

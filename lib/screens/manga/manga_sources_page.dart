@@ -33,7 +33,7 @@ String languageName(String code) => switch (code.split('-').first) {
       _ => code,
     };
 
-/// Every manga site VyseTV reads (each one a slider on the Manga page): find one by name or
+/// Every manga site Cinehades reads (each one a slider on the Manga page): find one by name or
 /// language, open it, pin it to put its slider first, or show the 18+ ones.
 class MangaSourcesPage extends StatefulWidget {
   const MangaSourcesPage({super.key});

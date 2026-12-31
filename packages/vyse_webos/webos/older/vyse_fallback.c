@@ -1,4 +1,4 @@
-// VyseTV on an older webOS: what a newer webOS has in its own libraries and an older one lacks.
+// Cinehades on an older webOS: what a newer webOS has in its own libraries and an older one lacks.
 //
 // LG's Flutter embedder is built for webOS 26 and names two things of the TV's Wayland
 // extension library that a 2018 or 2019 set does not have. This library has them. It is
@@ -15,10 +15,10 @@
 //
 //  * Three functions of the C++ runtime that std::future and std::condition_variable-like waits
 //    are built on (std::__atomic_futex_unsigned_base). The TV's own C++ runtime has them; the
-//    one VyseTV brings (Debian's, made for an older ARM) has not, so a library of the TV that
+//    one Cinehades brings (Debian's, made for an older ARM) has not, so a library of the TV that
 //    waits on a std::future would end the app the moment it did, with "symbol lookup error".
 //    Measured against webOS Brew's firmware data: webOS 6 to 25 all have these three and
-//    nothing else of the kind VyseTV's runtime lacks. Written as the GNU C++ library writes
+//    nothing else of the kind Cinehades's runtime lacks. Written as the GNU C++ library writes
 //    them (libstdc++-v3/src/c++11/futex.cc, GPL-3.0 with the GCC Runtime Library Exception):
 //    the kernel's futex call.
 //  * snprintf under its other name, __snprintf, and six memory calls of LG's own C library

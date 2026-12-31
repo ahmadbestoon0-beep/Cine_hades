@@ -1,5 +1,5 @@
 name: vyse_whisper
-description: whisper.cpp (speech to words, for automatic subtitle sync) linked into VyseTV's macOS and iPhone apps; the Apple TV app links the same library by hand, and the other platforms build it into vysetv_llama.
+description: whisper.cpp (speech to words, for automatic subtitle sync) linked into Cinehades's macOS and iPhone apps; the Apple TV app links the same library by hand, and the other platforms build it into vysetv_llama.
 version: 1.0.0
 publish_to: none
 

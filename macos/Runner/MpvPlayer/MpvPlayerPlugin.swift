@@ -91,7 +91,7 @@ class MpvPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, MpvPluginS
     case "command":
       handleCommand(call: call, result: result)
 
-    case "setVideoRect":  // VyseTV: the Video widget's bounds (watch-party tiles)
+    case "setVideoRect":  // Cinehades: the Video widget's bounds (watch-party tiles)
       if let a = call.arguments as? [String: Any],
         let l = (a["left"] as? NSNumber)?.doubleValue, let t = (a["top"] as? NSNumber)?.doubleValue,
         let r = (a["right"] as? NSNumber)?.doubleValue, let b = (a["bottom"] as? NSNumber)?.doubleValue
@@ -155,7 +155,7 @@ class MpvPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, MpvPluginS
       pipController?.stopPip()
       result(nil)
     case "setAutoPipReady":
-      // VyseTV: automatic picture-in-picture starts when the player's window goes out of sight
+      // Cinehades: automatic picture-in-picture starts when the player's window goes out of sight
       // (playerWindowHidden), no longer whenever another app is clicked: with two screens the
       // video was taken off the one it played on while still in full view (a user streaming
       // to a friend on a second monitor, 2026-12-01). Settings > Playback turns it off.

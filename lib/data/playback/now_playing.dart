@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Music and audiobooks outside the app, on a phone or tablet: Android's media notification and
 // lock screen (android/app/src/main/kotlin/com/vyse/vyse_tv/nowplaying), iOS's Now Playing on

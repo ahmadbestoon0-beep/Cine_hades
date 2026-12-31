@@ -1,4 +1,4 @@
-// Every manga site built into VyseTV, the ones the Manga page's Sources lists. Ported from the
+// Every manga site built into Cinehades, the ones the Manga page's Sources lists. Ported from the
 // manga downloader (Downloads/manga-downloader-master) on 4 Dec 2026: each one was asked live
 // for its latest series, a series' chapters and a chapter's pages, and its first picture was
 // downloaded; only those that answered are here.

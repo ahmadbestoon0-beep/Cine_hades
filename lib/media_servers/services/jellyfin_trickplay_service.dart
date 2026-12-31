@@ -47,7 +47,7 @@ class JellyfinTrickplayService implements ScrubPreviewSource {
   /// URL, but the wrapper object itself isn't free.
   final Map<int, ImageProvider> _providerCache = {};
 
-  // VyseTV: named the long way (the webOS build's Dart has no private named parameters)
+  // Cinehades: named the long way (the webOS build's Dart has no private named parameters)
   JellyfinTrickplayService._({
     required JellyfinClient client,
     required String itemId,

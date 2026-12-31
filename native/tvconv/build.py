@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds VyseTV's TV converter (src/, vtc.h): one shared library with FFmpeg inside it.
+"""Builds Cinehades's TV converter (src/, vtc.h): one shared library with FFmpeg inside it.
 
     python3 native/tvconv/build.py linux-x64 <out>        for the tests (test/run_tests.py)
     python3 native/tvconv/build.py linux-x64-asan <out>   the same, with AddressSanitizer
@@ -8,7 +8,7 @@
 
 FFmpeg 7.1.1 and zlib 1.3.1 are fetched (checked against their SHA-256), built static with only
 what the converter uses, and linked into libvyse_tvconv.so, which exports the vtc_* functions
-and nothing else. FFmpeg is built without its GPL parts (LGPL 2.1 or later); VyseTV itself is
+and nothing else. FFmpeg is built without its GPL parts (LGPL 2.1 or later); Cinehades itself is
 GPL 3, which takes it either way.
 """
 

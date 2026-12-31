@@ -579,7 +579,7 @@ class _SourcesPageState extends State<SourcesPage> {
     );
   }
 
-  /// A source that is a link: a Stremio link opens its page in VyseTV, anything else (a web page,
+  /// A source that is a link: a Stremio link opens its page in Cinehades, anything else (a web page,
   /// a YouTube video) where it lives. On a TV a page is a QR code to open on a phone: an LG's or
   /// a Samsung's browser opens and shuts again, an Apple TV has none, and many Android TVs have
   /// none either (YouTube still goes to its app on an Android TV).
@@ -623,7 +623,7 @@ class _SourcesPageState extends State<SourcesPage> {
     return p.sameAs(s);
   }
 
-  /// VyseTV's own servers instead. A title from a metadata addon plays there as its TMDB match;
+  /// Cinehades's own servers instead. A title from a metadata addon plays there as its TMDB match;
   /// one TMDB doesn't have says so and stays here.
   Future<void> _builtIn() async {
     var m = _m;
@@ -633,7 +633,7 @@ class _SourcesPageState extends State<SourcesPage> {
       if (twin == null || !twin.tmdbKnown) {
         showToast(
           context,
-          Text("${m.title} isn't on TMDB, so VyseTV's servers can't find it", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text("${m.title} isn't on TMDB, so Cinehades's servers can't find it", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           icon: Icons.info_outline_rounded,
         );
         return;
@@ -830,7 +830,7 @@ class _SourcesPageState extends State<SourcesPage> {
                         runSpacing: 10,
                         children: [
                           if (best != null) _Primary(label: 'Play best', onTap: () => _play(best)),
-                          if (!widget.overlay) _Secondary(label: 'VyseTV servers', onTap: _builtIn),
+                          if (!widget.overlay) _Secondary(label: 'Cinehades servers', onTap: _builtIn),
                         ],
                       ),
                     ],
@@ -977,7 +977,7 @@ class _SourcesPageState extends State<SourcesPage> {
                 : 'None of your enabled addons cover $category sources. Enable or install a $category extension in Settings › Sources › Addons.',
             actions: [
               _Primary(label: 'Add addons', onTap: _openAddons),
-              if (!widget.overlay) _Secondary(label: 'VyseTV servers', onTap: _builtIn),
+              if (!widget.overlay) _Secondary(label: 'Cinehades servers', onTap: _builtIn),
             ],
           ),
         ),
@@ -1008,7 +1008,7 @@ class _SourcesPageState extends State<SourcesPage> {
                 : 'Your addons have nothing for this right now.',
             actions: [
               if (_filtered) _Secondary(label: 'Clear filters', onTap: _clear),
-              if (!widget.overlay) _Secondary(label: 'VyseTV servers', onTap: _builtIn),
+              if (!widget.overlay) _Secondary(label: 'Cinehades servers', onTap: _builtIn),
             ],
           ),
         ),
@@ -1025,7 +1025,7 @@ class _SourcesPageState extends State<SourcesPage> {
                   child: Center(
                     child: TextButton(
                       onPressed: _builtIn,
-                      child: const Text('Play with VyseTV’s servers instead', style: TextStyle(color: VyseDark.textDim, fontSize: 13)),
+                      child: const Text('Play with Cinehades’s servers instead', style: TextStyle(color: VyseDark.textDim, fontSize: 13)),
                     ),
                   ),
                 )
@@ -1398,7 +1398,7 @@ class _ClearButton extends StatelessWidget {
 
 /// One source: its addon's logo, the description as the addon wrote it, and the template's badges
 /// underneath.
-/// Where a source that is a link goes: VyseTV (a Stremio link), YouTube, the browser (on a TV, a
+/// Where a source that is a link goes: Cinehades (a Stremio link), YouTube, the browser (on a TV, a
 /// phone), or nowhere: a message from the addon.
 class _Opens extends StatelessWidget {
   const _Opens({required this.link, this.notice = false});
@@ -1412,7 +1412,7 @@ class _Opens extends StatelessWidget {
     final where = notice
         ? 'A message from the addon, not a source'
         : StremioLink.parse(link) != null
-        ? 'Opens in VyseTV'
+        ? 'Opens in Cinehades'
         : (youTube && !LinuxTv.isTv && !AppleTv.isTv ? 'Opens on YouTube' : (tv ? 'Opens on your phone (QR code)' : 'Opens in your browser'));
     return Row(
       mainAxisSize: MainAxisSize.min,

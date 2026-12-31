@@ -33,7 +33,7 @@ class PlayerNative extends PlayerBase {
   /// initializes: the fork's vo=mediacodec (with gpu behind it) for hardware
   /// sessions, gpu-next for software ones (see
   /// MpvPlayerCore.initialVideoOutput; #2010). Other platforms ignore it.
-  // (VyseTV: named the long way; the webOS build's Dart has no private named parameters)
+  // (Cinehades: named the long way; the webOS build's Dart has no private named parameters)
   PlayerNative({bool hardwareDecoding = true})
     : _hardwareDecoding = hardwareDecoding,
       methodChannel = const MethodChannel('vyse/mpv_player'),
@@ -45,7 +45,7 @@ class PlayerNative extends PlayerBase {
   /// ([setVisible] no-ops via [audioOnly]), no subtitle plumbing, no
   /// display-mode handling.
   ///
-  /// VyseTV: [secondary] uses the second audio core
+  /// Cinehades: [secondary] uses the second audio core
   /// (`vyse/mpv_audio_player_2`), so audiobooks keep their own loaded
   /// track next to music's.
   /// [radio] uses `vyse/mpv_audio_player_3` for live internet radio streams.
@@ -250,7 +250,7 @@ class PlayerNative extends PlayerBase {
   // VideoPlayerScreen._initializePlayer) share one `invoke('initialize')`.
   // Two concurrent invokes on Android caused MpvPlayerPlugin.handleInitialize
   // to dispose-and-recreate the in-flight core, hanging playback (#930).
-  /// VyseTV: the hardware decoders mpv is asked for (see [_doInitialize]), as upstream asks.
+  /// Cinehades: the hardware decoders mpv is asked for (see [_doInitialize]), as upstream asks.
   static String get _hardwareDecoder => Platform.isAndroid
       ? 'mediacodec,mediacodec-copy'
       : (Platform.isIOS || Platform.isMacOS)
@@ -339,8 +339,8 @@ class PlayerNative extends PlayerBase {
         await observeProperty('demuxer-cache-state', _nodeFormat);
         await observeProperty('audio-device-list', _nodeFormat);
         await observeProperty('audio-device', 'string');
-        // VyseTV: hardware decoding. Upstream asks for it from its own player screen
-        // (_getHwdecValue in video_player_screen.dart), which VyseTV does not use, so
+        // Cinehades: hardware decoding. Upstream asks for it from its own player screen
+        // (_getHwdecValue in video_player_screen.dart), which Cinehades does not use, so
         // until this every video here was decoded in software: unnoticed on a desktop
         // processor, a few frames a second on a TV box. MediaCodec on Android, straight
         // to the video plane through the fork's vo=mediacodec (mediacodec-copy is the
@@ -350,7 +350,7 @@ class PlayerNative extends PlayerBase {
         if (_hardwareDecoding) {
           await invoke('setProperty', {'name': 'hwdec', 'value': _hardwareDecoder});
         }
-        // VyseTV: the volume boost. The player's volume goes to 130% (100 is the sound as it
+        // Cinehades: the volume boost. The player's volume goes to 130% (100 is the sound as it
         // is). mpv's own default is 130 too; said here so no build's default can stop it at
         // 100. Direct invoke, as above.
         await invoke('setProperty', {'name': 'volume-max', 'value': maxVolume.round().toString()});
@@ -493,7 +493,7 @@ class PlayerNative extends PlayerBase {
     return playlistEntryId;
   }
 
-  /// VyseTV: a playlist served by the app's HLS relay on this device
+  /// Cinehades: a playlist served by the app's HLS relay on this device
   /// (`http://127.0.0.1:<port>/<key>/hls/…`, lib/data/playback/stream_proxy.dart).
   static bool _relayHls(String uri) {
     final u = Uri.tryParse(uri);
@@ -591,7 +591,7 @@ class PlayerNative extends PlayerBase {
       // instead, the hold-back HLS asks of clients (RFC 8216 §6.3.3). A
       // runtime write (Watch Together's host value) still overrides it.
       if (isLive) ...const ['cache-pause-initial=yes', 'cache-pause-wait=6'],
-      // VyseTV: a film's stream through the app's relay (StreamProxy): a piece that fails to
+      // Cinehades: a film's stream through the app's relay (StreamProxy): a piece that fails to
       // open is asked for again, up to three times, where FFmpeg's default skips it. (A piece
       // that breaks off once it is coming is carried on by the relay itself.)
       if (!isLive && _relayHls(uri)) 'demuxer-lavf-o-append=seg_max_retry=3',

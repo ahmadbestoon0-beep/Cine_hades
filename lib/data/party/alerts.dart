@@ -44,7 +44,7 @@ class PartyMutes {
   }
 }
 
-/// What Party does to get your attention while VyseTV is running: sounds for people coming and
+/// What Party does to get your attention while Cinehades is running: sounds for people coming and
 /// going and for messages; a system notification (and, on Windows, a flashing taskbar button)
 /// for a message when you're not looking at the app; and the unread count as a red badge on the
 /// taskbar button, like Discord. Nothing for muted people, or while you're on Do not disturb.
@@ -90,7 +90,7 @@ class PartyAlerts {
     if (!AppSettings.partySounds.value) return;
     // The TVs: audioplayers has no side there, and on LG and Samsung the TV's player is the
     // film's (a tone would take it). So each plays the sound its own way, from a copy of it in a
-    // file: LG through VyseTV's own sound output (the party voice library), Samsung through
+    // file: LG through Cinehades's own sound output (the party voice library), Samsung through
     // Tizen's WAV player, Apple TV through AVAudioPlayer.
     if (LinuxTv.isTv || AppleTv.isTv) return _playOnTv(s);
     try {
@@ -156,7 +156,7 @@ class PartyAlerts {
 
   // ── messages ──
 
-  /// Whether VyseTV is the window you're using.
+  /// Whether Cinehades is the window you're using.
   static Future<bool> _focused() async {
     if (_desktop) {
       try {
@@ -222,7 +222,7 @@ class PartyAlerts {
       await _notes.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('ic_notification'),
-          windows: WindowsInitializationSettings(appName: 'VyseTV', appUserModelId: 'Vyse.VyseTV', guid: '6f1d3c2a-8b4e-4f7a-9c5d-2e8b1a7f3d64'),
+          windows: WindowsInitializationSettings(appName: 'Cinehades', appUserModelId: 'Vyse.Cinehades', guid: '6f1d3c2a-8b4e-4f7a-9c5d-2e8b1a7f3d64'),
           iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
           macOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
           // Linux: without this the plugin refuses to start and there are no notifications at all
@@ -289,7 +289,7 @@ class PartyAlerts {
 
   // ── Windows taskbar ──
 
-  /// The taskbar button flashes until you switch to VyseTV.
+  /// The taskbar button flashes until you switch to Cinehades.
   static void _flash() {
     if (_windows) _taskbar.invokeMethod<void>('flash').catchError((Object _) {});
   }

@@ -53,7 +53,7 @@ class JellyfinConnectionAuthService {
     required this.clientVersion,
     required this.deviceName,
     MediaBrowserDialect dialect = MediaBrowserDialect.jellyfin,
-    // VyseTV: named the long way (the webOS build's Dart has no private named parameters)
+    // Cinehades: named the long way (the webOS build's Dart has no private named parameters)
     @visibleForTesting http.Client Function()? testHttpClientFactory,
   }) : dialect = dialect,
        _testHttpClientFactory = testHttpClientFactory,

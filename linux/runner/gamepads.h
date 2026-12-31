@@ -5,7 +5,7 @@
 #include <gtk/gtk.h>
 
 // Game controllers for lib/dpad/gamepad.dart, on the "vyse/gamepad" channel: what each one's
-// buttons, D-pad, left stick and triggers do, while Settings has controllers on and VyseTV's
+// buttons, D-pad, left stick and triggers do, while Settings has controllers on and Cinehades's
 // window is the active one. Read from the kernel's joystick devices (/dev/input/js*), which
 // every controller Linux has a driver for gets: Xbox, PlayStation, Switch Pro, plain USB ones.
 typedef struct _VyseGamepads VyseGamepads;

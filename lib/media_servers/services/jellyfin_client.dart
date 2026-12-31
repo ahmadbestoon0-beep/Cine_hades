@@ -285,7 +285,7 @@ class JellyfinClient
         MediaDeletionPermissionClient,
         ScopedMediaServerClient,
         GracefullyCloseable {
-  // VyseTV: named the long way (the webOS build's Dart has no private named parameters)
+  // Cinehades: named the long way (the webOS build's Dart has no private named parameters)
   JellyfinClient._({
     required JellyfinConnection connection,
     required FailoverHttpClient http,

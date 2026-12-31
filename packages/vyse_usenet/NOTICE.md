@@ -1,7 +1,7 @@
 # The Usenet engine: licence and the code it is built from
 
 `engine/` is a Usenet streaming engine under the GNU General Public License version 3
-(`engine/LICENSE`), as VyseTV is. It turns an NZB and the user's NNTP provider settings into
+(`engine/LICENSE`), as Cinehades is. It turns an NZB and the user's NNTP provider settings into
 seekable HTTP streams on `127.0.0.1`.
 
 It adapts the progressive shared-article model, NZB planning, lazy archive strategy, RAR volume
@@ -22,7 +22,7 @@ naming and the NNTP test harness of [AltMount](https://github.com/kipsilabs/altm
 Every licence is in `engine/licenses/`, and `engine/third_party` keeps the upstream notices.
 The app ships `engine/licenses/` with the engine.
 
-## Changes made for VyseTV
+## Changes made for Cinehades
 
 - The module is `vyse/usenet`, the program `cmd/vyse-usenet`, the Android executable
   `libvyse_usenet.so`.

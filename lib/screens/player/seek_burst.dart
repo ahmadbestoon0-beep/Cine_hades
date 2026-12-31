@@ -1,4 +1,4 @@
-// VyseTV. A run of skips as the video engine gets it, and a picture that does not come back after
+// Cinehades. A run of skips as the video engine gets it, and a picture that does not come back after
 // a seek.
 //
 // Every press used to go straight to the engine as its own exact seek: ten taps on a skip button

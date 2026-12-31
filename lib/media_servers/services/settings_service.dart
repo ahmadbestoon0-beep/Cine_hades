@@ -1,6 +1,6 @@
-// VyseTV stand-in for upstream's SettingsService (the real one is ~1,600 lines of
+// Cinehades stand-in for upstream's SettingsService (the real one is ~1,600 lines of
 // app preferences). The lifted server layer only reads a handful of them; each
-// answers with upstream's default. VyseTV can override any via [SettingsService.overrides].
+// answers with upstream's default. Cinehades can override any via [SettingsService.overrides].
 
 import '../media/ids.dart';
 import 'base_shared_preferences_service.dart'
@@ -38,7 +38,7 @@ class SettingsService {
   static SettingsService? get instanceOrNull => _instance;
   static Future<SettingsService> getInstance() async => _instance;
 
-  /// VyseTV overrides by preference key.
+  /// Cinehades overrides by preference key.
   static final Map<String, Object?> overrides = {};
 
   T read<T>(Pref<T> pref) {

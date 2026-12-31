@@ -1,4 +1,4 @@
-// VyseTV on Apple TV: sign-ins and keys in the Keychain, on the channel flutter_secure_storage's
+// Cinehades on Apple TV: sign-ins and keys in the Keychain, on the channel flutter_secure_storage's
 // Dart side speaks on (plugins.it_nomads.com/flutter_secure_storage).
 //
 // The plugin's own Apple code does not build for tvOS (it uses LocalAuthentication, which tvOS

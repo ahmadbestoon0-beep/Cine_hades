@@ -1,13 +1,13 @@
-// VyseTV additions to the player (not in upstream).
+// Cinehades additions to the player (not in upstream).
 //
-// VyseTV's player page reads three things upstream's streams don't carry: the
+// Cinehades's player page reads three things upstream's streams don't carry: the
 // current subtitle line as text (the subtitle sync panel and the optional
 // Flutter subtitle overlay), the displayed video size, and when each line of
 // the second subtitle track shows (automatic subtitle sync keeps the video's
 // own subtitles on there, hidden). All come from plain mpv properties
 // observed next to upstream's own (`sub-text`, `dwidth`/`dheight`,
 // `secondary-sub-start`/`-end`). Kept in this one file so merges of
-// upstream's player only ever touch the three hook lines marked "VyseTV" in
+// upstream's player only ever touch the three hook lines marked "Cinehades" in
 // player_base.dart.
 
 import 'dart:async';

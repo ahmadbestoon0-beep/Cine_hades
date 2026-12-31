@@ -1,4 +1,4 @@
-# VyseTV's TV converter (native/tvconv): FFmpeg inside a small library that serves a film as HLS
+# Cinehades's TV converter (native/tvconv): FFmpeg inside a small library that serves a film as HLS
 # to a TV whose own player can't take it as it is (DTS or TrueHD sound, Dolby Vision layers, too
 # many tracks, a file from this device). Started by a push to main whose message has
 # [tv-converter], or by hand.

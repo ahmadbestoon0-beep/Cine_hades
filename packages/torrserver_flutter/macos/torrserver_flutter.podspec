@@ -24,7 +24,7 @@ Flutter package wrapping TorrServer for macOS desktop via subprocess model.
     set -e
     VERSION="0.0.8"
     LOCAL_BIN="${TORRSERVER_FLUTTER_LOCAL_BINARIES}"
-    # VyseTV: archives kept inside the package (binaries/) are used before any download
+    # Cinehades: archives kept inside the package (binaries/) are used before any download
     if [ -z "$LOCAL_BIN" ] && [ -d "../binaries" ]; then
       LOCAL_BIN="../binaries"
     fi
@@ -40,13 +40,13 @@ Flutter package wrapping TorrServer for macOS desktop via subprocess model.
     ARCHIVE_NAME="torrserver-darwin-${ARCH_NAME}.tar.gz"
     BIN_NAME="torrserver-darwin-${ARCH_NAME}"
 
-    # VyseTV: an empty file is a placeholder left by an earlier run without network; try again
+    # Cinehades: an empty file is a placeholder left by an earlier run without network; try again
     if [ -f "bin/torrserver" ] && [ ! -s "bin/torrserver" ]; then
       rm -f bin/torrserver
     fi
 
     if [ -n "$LOCAL_BIN" ] && [ -f "$LOCAL_BIN/torrserver-darwin-arm64.tar.gz" ] && [ -f "$LOCAL_BIN/torrserver-darwin-amd64.tar.gz" ]; then
-      # VyseTV: both architectures are in the package, so they are joined into one
+      # Cinehades: both architectures are in the package, so they are joined into one
       # file that runs on Intel and Apple silicon Macs, whichever machine builds.
       echo "Joining the local macOS archives from $LOCAL_BIN into one universal engine"
       rm -rf bin/ts-local
@@ -96,7 +96,7 @@ Flutter package wrapping TorrServer for macOS desktop via subprocess model.
       fi
       rm -f "bin/${ARCHIVE_NAME}" bin/checksums.txt
 
-      # Fallback: the official TorrServer builds (YouROK). VyseTV: both
+      # Fallback: the official TorrServer builds (YouROK). Cinehades: both
       # architectures go into one file, so the app's engine runs on Intel and
       # Apple silicon Macs whichever machine built it.
       if [ ! -f "bin/torrserver" ] || [ ! -s "bin/torrserver" ]; then

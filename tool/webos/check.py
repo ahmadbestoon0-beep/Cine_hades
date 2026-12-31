@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks, on any PC, that VyseTV's Dart still builds for LG webOS. No LG tools needed.
+"""Checks, on any PC, that Cinehades's Dart still builds for LG webOS. No LG tools needed.
 
 The webOS build itself needs Linux and LG's SDK (tool/webos/build.sh). What decides most often
 whether it will build, though, is the Dart: LG's Flutter is an older one (3.38.10, Dart 3.10)

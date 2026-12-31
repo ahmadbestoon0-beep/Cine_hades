@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds VyseTV's installable package (.ipk) for LG webOS.
+# Builds Cinehades's installable package (.ipk) for LG webOS.
 #
 #     tool/webos/build.sh [--install <tv>] [--debug]
 #

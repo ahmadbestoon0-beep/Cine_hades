@@ -11,7 +11,7 @@
 #include <string>
 
 // Game controllers for lib/dpad/gamepad.dart, on the "vyse/gamepad" channel: what each one's
-// buttons, D-pad, left stick and triggers do, while Settings has controllers on and VyseTV's
+// buttons, D-pad, left stick and triggers do, while Settings has controllers on and Cinehades's
 // window is in front.
 //
 // Xbox controllers, and the many others that speak XInput, are read through XInput. PlayStation

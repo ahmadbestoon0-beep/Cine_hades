@@ -1,4 +1,4 @@
-// VyseTV's native side on LG webOS.
+// Cinehades's native side on LG webOS.
 //
 // Two things, both thin on purpose:
 //
@@ -26,7 +26,7 @@
 // way: a player started without a window id (the id still goes in what the TV is told with the
 // address), one player that the film and the music take turns at instead of one each, and on
 // sets that cannot place a window under the app at all (webOS 4) the picture placed by the
-// media library itself. And there the media library takes its window from SDL, so VyseTV
+// media library itself. And there the media library takes its window from SDL, so Cinehades
 // gives it a stand-in for SDL that answers with the app's window (UseWindowForOlderLibrary).
 //
 // Each step of starting a player, what LG's library answered, and what it then says, is a line
@@ -213,7 +213,7 @@ bool HasDisplayWindow() {
 // The window the next player of an older TV's media library is to show its picture in ("":
 // sound alone). Before webOS 26 that library cannot be handed a window: when a player starts
 // it asks SDL for one, and an app without SDL gave it nothing, which ended the app on the spot
-// (an LG webOS 5.6 tester, 2026-11-27: "App closes when playing any media"). VyseTV's stand-in
+// (an LG webOS 5.6 tester, 2026-11-27: "App closes when playing any media"). Cinehades's stand-in
 // for SDL (older/vyse_sdl.c, which carries SDL's name) is a library the program needs in the
 // package for older webOS, so it is in the process before the media library is loaded and that
 // library's request for SDL finds it; it is told the window each time. (Loaded here instead,
@@ -229,7 +229,7 @@ void UseWindowForOlderLibrary(const std::string& window) {
     // loaded, and that library is given it in place of the TV's SDL (tool/webos/older.sh).
     use = reinterpret_cast<void (*)(const char*)>(dlsym(RTLD_DEFAULT, "VyseSdlUseWindow"));
     if (use != nullptr) {
-      std::fprintf(stderr, "[vyse_webos] the media library's SDL: VyseTV's stand-in, there from the start\n");
+      std::fprintf(stderr, "[vyse_webos] the media library's SDL: Cinehades's stand-in, there from the start\n");
       use(window.c_str());
       return;
     }
@@ -254,14 +254,14 @@ void UseWindowForOlderLibrary(const std::string& window) {
       use = reinterpret_cast<void (*)(const char*)>(dlsym(standin, "VyseSdlUseWindow"));
     }
     std::fprintf(stderr, "[vyse_webos] the media library's SDL: %s\n",
-                 use != nullptr ? "VyseTV's stand-in" : dlerror());
+                 use != nullptr ? "Cinehades's stand-in" : dlerror());
   }
   if (use != nullptr) use(window.c_str());
 }
 
 // Before the first call of an older TV's media library: LG's front library (libNDL_media,
 // loaded with the app) loads the media library proper, libNDL_media_impl, at that first call,
-// with every name it uses looked up only when it is first used, so a name VyseTV's runtime
+// with every name it uses looked up only when it is first used, so a name Cinehades's runtime
 // lacks would end the app then and there. It is loaded here first, every name looked up at
 // once, and what is missing, if anything, said in the start log; then which SDL it was given.
 // (The front library's own load later finds it loaded.)
@@ -287,7 +287,7 @@ void CheckMediaLibrary() {
   const bool found = one != nullptr && dladdr(one, &where) != 0 && where.dli_fname != nullptr;
   const bool ours = dlsym(sdl, "VyseSdlUseWindow") != nullptr;
   std::fprintf(stderr, "[vyse_webos] the media library's SDL: %s (%s)\n",
-               ours ? "VyseTV's stand-in" : "THE TV'S OWN: it gives no window",
+               ours ? "Cinehades's stand-in" : "THE TV'S OWN: it gives no window",
                found ? where.dli_fname : "?");
   dlclose(sdl);
 }
@@ -547,7 +547,7 @@ class VyseWebosPlugin : public flutter::Plugin {
         return;
       }
       Note(index, "to open " + Shortened(uri) + " in window " + (window.empty() ? "(none: sound alone)" : window));
-      // An older TV's library takes the window from SDL: VyseTV's stand-in is told which, and
+      // An older TV's library takes the window from SDL: Cinehades's stand-in is told which, and
       // this before any call of the media library, the first of which loads it (see
       // UseWindowForOlderLibrary).
       if (!HasInitWithWindowId()) {

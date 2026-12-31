@@ -18,7 +18,7 @@ import 'profile_switch.dart';
 /// another profile than the one in use is put in place while the app runs, and Home opens for
 /// it. Manage profiles (or holding OK on one) names them, colours them and removes them.
 ///
-/// [atStart]: shown as VyseTV opens; picking the profile in use (or Back) goes on to [then].
+/// [atStart]: shown as Cinehades opens; picking the profile in use (or Back) goes on to [then].
 class WhoIsWatchingPage extends StatefulWidget {
   const WhoIsWatchingPage({super.key, this.atStart = false, this.then});
   final bool atStart;
@@ -154,7 +154,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
     final tv = tvLook;
     final size = phone ? 96.0 : (tv ? 140.0 : 128.0);
     return CallbackShortcuts(
-      // Back: out of Manage profiles first; as VyseTV opens, on as the profile in use
+      // Back: out of Manage profiles first; as Cinehades opens, on as the profile in use
       bindings: backBindings(() {
         if (_switching != null) return;
         if (_manage) {
@@ -247,7 +247,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
                                     valueListenable: Profiles.ask,
                                     builder: (context, ask, _) => PillButton(
                                       icon: ask ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                                      label: 'Ask when VyseTV opens',
+                                      label: 'Ask when Cinehades opens',
                                       onTap: () => Profiles.setAsk(!ask),
                                     ),
                                   ),
@@ -454,7 +454,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
           Text(
             [
               'Its Continue watching, lists, history, settings and sign-ins go with it. This can\'t be undone.',
-              if (inUse && other != null) 'You\'re watching as ${p.name} now, so VyseTV switches to ${other.name} first.',
+              if (inUse && other != null) 'You\'re watching as ${p.name} now, so Cinehades switches to ${other.name} first.',
             ].join('\n\n'),
             style: TextStyle(color: VyseColors.textDim, height: 1.4),
           ),

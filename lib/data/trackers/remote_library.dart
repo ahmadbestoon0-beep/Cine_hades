@@ -57,7 +57,7 @@ class RemoteTitle {
   /// When something of it was last watched there ([at] when nothing is listed in [watched]).
   DateTime get lastWatched => watched.isEmpty ? at : watched.values.reduce((a, b) => a.isAfter(b) ? a : b);
 
-  /// VyseTV's key for it (`movie/1`, `tv/2`, `anime/3`), once its id is known.
+  /// Cinehades's key for it (`movie/1`, `tv/2`, `anime/3`), once its id is known.
   String? get key => switch (kind) {
     MediaKind.anime => anilist == null ? null : 'anime/$anilist',
     MediaKind.movie => tmdb == null ? null : 'movie/$tmdb',

@@ -1,7 +1,7 @@
 // Copyright 2022 Samsung Electronics Co., Ltd. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-// Changed for VyseTV (tool/tizen/avplay/README.md): see the lines marked "VyseTV".
+// Changed for Cinehades (tool/tizen/avplay/README.md): see the lines marked "Cinehades".
 
 #ifndef FLUTTER_PLUGIN_VIDEO_PLAYER_H_
 #define FLUTTER_PLUGIN_VIDEO_PLAYER_H_
@@ -102,7 +102,7 @@ class VideoPlayer {
   FlutterDesktopViewRef flutter_view_;
   bool is_restored_ = false;
 
-  // VyseTV: the player said its preparation failed (set from the player's own thread).
+  // Cinehades: the player said its preparation failed (set from the player's own thread).
   std::atomic<bool> prepare_failed_{false};
 
  private:
@@ -117,7 +117,7 @@ class VideoPlayer {
   std::unique_ptr<flutter::EventSink<flutter::EncodableValue>> event_sink_;
   guint sink_event_source_ = 0;
 
-  // VyseTV: after a video is opened, the player is looked at every 400 ms for 20 s. Some TVs
+  // Cinehades: after a video is opened, the player is looked at every 400 ms for 20 s. Some TVs
   // (Tizen 6) reach READY without ever calling back that preparation is done, and an error
   // from before the app listened was lost: the app then waited for ever.
   void StartReadyWatch();

@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Subtitle files read into lines with their times, for the one engine that cannot draw
 // subtitles itself: the LG webOS one, where the TV's own player shows the picture and the app

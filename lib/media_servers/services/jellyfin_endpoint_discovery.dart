@@ -44,7 +44,7 @@ class JellyfinEndpointRaceResult {
     required this.activeBaseUrl,
     required this.baseUrls,
     required this.serverInfo,
-    // VyseTV: named the long way (the webOS build's Dart has no private named parameters)
+    // Cinehades: named the long way (the webOS build's Dart has no private named parameters)
     required Map<String, String> verifiedEffectiveBaseUrls,
     required Set<String> machineMismatchBaseUrls,
   }) : _verifiedEffectiveBaseUrls = verifiedEffectiveBaseUrls,
@@ -109,7 +109,7 @@ class JellyfinEndpointUserInputCandidates {
 class JellyfinEndpointDiscovery {
   static const int defaultPort = 8096;
 
-  // VyseTV: named the long way (the webOS build's Dart has no private named parameters)
+  // Cinehades: named the long way (the webOS build's Dart has no private named parameters)
   JellyfinEndpointDiscovery({this.dialect = MediaBrowserDialect.jellyfin, http.Client Function()? testHttpClientFactory})
     : _testHttpClientFactory = testHttpClientFactory;
 

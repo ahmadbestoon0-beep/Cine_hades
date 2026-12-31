@@ -1,4 +1,4 @@
-// Live: VyseTV's Telegram client reaches Telegram's servers, makes a key with them (the MTProto
+// Live: Cinehades's Telegram client reaches Telegram's servers, makes a key with them (the MTProto
 // handshake: RSA, Diffie-Hellman, AES-IGE) and gets an encrypted answer back, with no account
 // and no app key (Telegram answers API_ID_INVALID to the made-up key, which is the point: only
 // a working encrypted connection can carry that answer).

@@ -78,7 +78,7 @@ void main() {
       'Sources': ['Built-in sources', 'Addons', 'Debrid', 'Usenet', 'Telegram'],
       'Reading': ['WebNovel reader', 'AI translation'],
       'Devices & backup': ['LAN Sync', 'Backup & Restore'],
-      'About': ['About VyseTV', 'Danger zone'],
+      'About': ['About Cinehades', 'Danger zone'],
     };
     for (final MapEntry(key: tab, value: names) in parts.entries) {
       await pressOn(t, find.descendant(of: find.byType(ProfilePage), matching: find.widgetWithText(Pressable, tab)).first);

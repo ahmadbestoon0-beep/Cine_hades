@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 
-/// Persistent identity for this VyseTV installation on the local network.
+/// Persistent identity for this Cinehades installation on the local network.
 class LanDeviceIdentity {
   const LanDeviceIdentity({
     required this.deviceId,
@@ -33,7 +33,7 @@ class LanDeviceIdentity {
     if (id.isEmpty) return null;
     return LanDeviceIdentity(
       deviceId: id,
-      deviceName: '${j['name'] ?? 'VyseTV Device'}'.trim(),
+      deviceName: '${j['name'] ?? 'Cinehades Device'}'.trim(),
       platform: '${j['platform'] ?? 'unknown'}'.trim(),
     );
   }
@@ -195,7 +195,7 @@ class LanBubbleConfig {
   }
 }
 
-/// Paired or discovered VyseTV peer on the local network.
+/// Paired or discovered Cinehades peer on the local network.
 class LanPeerInfo {
   const LanPeerInfo({
     required this.deviceId,
@@ -288,7 +288,7 @@ class NearbyBubbleBeacon {
       lastSeenMs > 0 && (nowMs - lastSeenMs).abs() <= ttl.inMilliseconds;
 }
 
-/// Unpaired VyseTV device listening on the same Wi-Fi/LAN that can receive a 1-tap bubble invite.
+/// Unpaired Cinehades device listening on the same Wi-Fi/LAN that can receive a 1-tap bubble invite.
 class UnpairedLanDevice {
   const UnpairedLanDevice({
     required this.deviceId,

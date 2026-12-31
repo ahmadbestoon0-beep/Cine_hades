@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name             = 'vyse_usenet'
   s.version          = '1.0.0'
-  s.summary          = "VyseTV's Usenet engine and torrent engine, linked into the app"
+  s.summary          = "Cinehades's Usenet engine and torrent engine, linked into the app"
   s.description      = <<-DESC
 The Go Usenet engine and the torrent engine (TorrServer) as one static library, one Go program
 (VyseUsenet-ios.xcframework, built from ../apple), with the plugin that starts the Usenet engine.
@@ -9,7 +9,7 @@ The torrent plugin's pod depends on this one for its engine.
                        DESC
   s.homepage         = 'https://vysetv.cc'
   s.license          = { :file => '../engine/LICENSE' }
-  s.author           = 'VyseTV'
+  s.author           = 'Cinehades'
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'
   s.public_header_files = 'Classes/VyseUsenetEngine.h'

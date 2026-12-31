@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Where an AniList anime's episode is on TMDB: the show (or the film), its season and its
 // episode. The subtitle sites (data/subtitles/subtitles.dart) are asked by TMDB's numbers, and

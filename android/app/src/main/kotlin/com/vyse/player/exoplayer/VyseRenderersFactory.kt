@@ -117,7 +117,7 @@ class VyseRenderersFactory(context: Context) : DefaultRenderersFactory(context) 
       forceSetOutputSurfaceWorkaround,
       videoDiagnosticsLogger
     )
-    // VyseTV: FFmpeg's video decoder, after the device's own: for what they can't decode, as
+    // Cinehades: FFmpeg's video decoder, after the device's own: for what they can't decode, as
     // Settings > Playback > Video decoding says (SoftwareVideo). After the device's renderer, so
     // a video both can play stays with the device's decoder.
     if (extensionRendererMode != EXTENSION_RENDERER_MODE_OFF &&
@@ -535,7 +535,7 @@ internal class DvSanitizingVideoRenderer(
 
   private val sanitizer = DvBitstreamSanitizer()
 
-  // VyseTV: with Video decoding set to Software, what FFmpeg's decoder takes is left to it
+  // Cinehades: with Video decoding set to Software, what FFmpeg's decoder takes is left to it
   override fun supportsFormat(mediaCodecSelector: MediaCodecSelector, format: Format): Int {
     if (SoftwareVideo.leftToSoftware(format)) {
       return androidx.media3.exoplayer.RendererCapabilities.create(androidx.media3.common.C.FORMAT_UNSUPPORTED_SUBTYPE)

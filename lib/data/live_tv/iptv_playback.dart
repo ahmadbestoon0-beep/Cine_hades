@@ -1,10 +1,10 @@
-// A film or a series' episode from an IPTV portal, in VyseTV's own player.
+// A film or a series' episode from an IPTV portal, in Cinehades's own player.
 //
 // They used to open in the channel player, which changes channels and little else: no audio
 // menu, no subtitles, no speed, no way on to the next episode. The film player has all of
 // that, and it lists the audio and subtitle tracks the file itself carries. This hands it the
 // stream as an OutsidePlayback (see ../playback/outside_play.dart): none of it reaches
-// VyseTV's history, your trackers or Party. Where you stopped is remembered on this device.
+// Cinehades's history, your trackers or Party. Where you stopped is remembered on this device.
 
 import 'dart:async';
 import 'dart:convert';

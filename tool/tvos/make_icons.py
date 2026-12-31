@@ -1,11 +1,11 @@
-"""Makes the Apple TV icon and Top Shelf images from VyseTV's helmet mark.
+"""Makes the Apple TV icon and Top Shelf images from Cinehades's helmet mark.
 
     python tool/tvos/make_icons.py
 
 An Apple TV app icon is a stack of layers the system tilts against each other when the icon
 has focus: here a dark back layer (the app's background, lit from the middle as the iPhone
 icon is) and the helmet in front. Top Shelf images are what the home screen shows across the
-top while VyseTV's icon has focus. Writes tvos/Runner/Assets.xcassets; the images are
+top while Cinehades's icon has focus. Writes tvos/Runner/Assets.xcassets; the images are
 committed, so this is only run again when the mark changes.
 """
 import json
@@ -59,7 +59,7 @@ def shelf(w, h):
     m = mark(round(h * 0.5))
     font = ImageFont.truetype(str(FONT), round(h * 0.2))
     draw = ImageDraw.Draw(img)
-    text = 'VyseTV'
+    text = 'Cinehades'
     box = draw.textbbox((0, 0), text, font=font)
     gap = round(h * 0.06)
     total = m.width + gap + (box[2] - box[0])

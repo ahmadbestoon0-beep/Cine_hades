@@ -1,7 +1,7 @@
-# VyseTV on Samsung TVs (Tizen)
+# Cinehades on Samsung TVs (Tizen)
 
 The app's Tizen side: a C# app (a Samsung TV takes no other kind) that starts Flutter. Everything
-VyseTV does is the same Dart as on every other platform; what differs on a Samsung TV is asked at
+Cinehades does is the same Dart as on every other platform; what differs on a Samsung TV is asked at
 run time (`lib/core/platform/tizen_tv.dart`, from the build's `--dart-define=VYSE_TIZEN=true`).
 
 Video plays through the TV's own player, by Samsung's plugin for it (`video_player_avplay`), in
@@ -16,9 +16,9 @@ Samsung's player plugin carries a library for each Tizen version, so there is a 
 
 | Package | Tizen | Samsung TVs from |
 |:-|:-|:-|
-| `VyseTV-<version>-tizen6.0.tpk` | 6.0 | 2021 |
-| `VyseTV-<version>-tizen6.5.tpk` | 6.5 to 9.0 | 2022, 2023, 2024, 2025 |
-| `VyseTV-<version>-tizen10.0.tpk` | 10.0 | 2026 |
+| `Cinehades-<version>-tizen6.0.tpk` | 6.0 | 2021 |
+| `Cinehades-<version>-tizen6.5.tpk` | 6.5 to 9.0 | 2022, 2023, 2024, 2025 |
+| `Cinehades-<version>-tizen10.0.tpk` | 10.0 | 2026 |
 
 TVs from before 2021 (Tizen 5.5 and older) are not covered: flutter-tizen and Samsung's player
 plugin start at Tizen 6.0.
@@ -44,14 +44,14 @@ Tizen sides of a few plugins without touching the repository's pubspec) and look
    command-line tools `setup.sh` installs):
 
        sdb connect <the TV's address>
-       tizen install -n VyseTV-<version>-tizen6.5.tpk -t <the TV's name from: sdb devices>
+       tizen install -n Cinehades-<version>-tizen6.5.tpk -t <the TV's name from: sdb devices>
 
 The packages are signed with a certificate made on GitHub. Many TVs, the newer ones above all,
 install only a package signed with a Samsung certificate made for that TV (it names the TV's
 DUID). Then: in the Tizen tools' Certificate Manager, make a Samsung certificate with the TV
 connected (its DUID is filled in), and sign the package again with it:
 
-    tizen package -t tpk -s <your certificate profile> -- VyseTV-<version>-tizen6.5.tpk
+    tizen package -t tpk -s <your certificate profile> -- Cinehades-<version>-tizen6.5.tpk
 
 ## What is proven
 
@@ -69,7 +69,7 @@ connected (its DUID is filled in), and sign the package again with it:
     it carries on from, and any of them ended the film here. Now a fault ends the film only if
     the TV's player has really stopped, and the subtitles follow the TV's own position rather
     than its playing and loading events.
-  - VyseTV's own servers' links stopped with a line of the TV's media framework
+  - Cinehades's own servers' links stopped with a line of the TV's media framework
     (`gstbasesrc.c … gst_base_src_loop`). Not explained yet. The relay on the TV now names each
     piece of a stream by what it is (`.ts`, `.m4s`, `.vtt`) and sends it with that type, the
     fault is shown in words, and the report card says what the TV's player asked of the relay
@@ -107,7 +107,7 @@ Besides Flutter's, each package carries two libraries built for the TV by
 
 ## The TV converter
 
-A Tizen 6.5 tester's torrents and links never started (30 November 2026), while VyseTV's own
+A Tizen 6.5 tester's torrents and links never started (30 November 2026), while Cinehades's own
 streams played. The reasons found:
 
 - Samsung's streaming player fails to prepare a plain file served from the TV itself, which is

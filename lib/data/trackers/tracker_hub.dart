@@ -48,7 +48,7 @@ class _Session {
   bool get watch => !already && startPct < TrackerHub.finishedPct;
 
   /// Where this session counts as a watch: the services' watched point, or, opened past it
-  /// (watched that far on another device, say), VyseTV's own end.
+  /// (watched that far on another device, say), Cinehades's own end.
   double get goal => startPct < TrackerHub.watchedPct ? TrackerHub.watchedPct : TrackerHub.finishedPct;
 
   /// Counts as watched on the services: got to [goal], and at least half the way there was
@@ -60,7 +60,7 @@ class _Session {
   }
 }
 
-/// Keeps your lists on other sites up to date with what you watch in VyseTV.
+/// Keeps your lists on other sites up to date with what you watch in Cinehades.
 ///
 /// Only what you do on this device reaches a service: what the player plays, and the My List and
 /// History changes you make here. Changes arriving from your other devices (through Vyse Sync)
@@ -73,12 +73,12 @@ class TrackerHub {
   });
 
   /// Where a film or an episode played here counts as watched on Simkl and Trakt: their own
-  /// point (both mark a stop at 80% or more watched). VyseTV's own "finished" (95%) left out
+  /// point (both mark a stop at 80% or more watched). Cinehades's own "finished" (95%) left out
   /// everything closed in the credits: those reached the services only as a pause at 79.9%,
   /// never as a watch.
   static const watchedPct = 80.0;
 
-  /// VyseTV's own "finished": where a session that opened past [watchedPct] counts.
+  /// Cinehades's own "finished": where a session that opened past [watchedPct] counts.
   static const finishedPct = WatchProgress.finishedAt * 100;
 
   /// Films and episodes counted on the services lately (item key → when, ms), so carrying on
@@ -183,7 +183,7 @@ class TrackerHub {
 
   // ── what the player tells us ──
 
-  /// The player watched [episode] of [anime] to the end (VyseTV's own "finished" point). Queued
+  /// The player watched [episode] of [anime] to the end (Cinehades's own "finished" point). Queued
   /// for AniList when it's connected, at most once per episode per session.
   static void animeEpisodeFinished(Anime anime, int episode) {
     if (episode <= 0 || !_finished.add('${anime.id}:$episode')) return;

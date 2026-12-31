@@ -57,7 +57,7 @@ enum MpvLog {
 protocol MpvPlayerDelegate: AnyObject {
   func onPropertyChange(name: String, value: Any?, sourceId: Int64?)
   func onEvent(name: String, data: [String: Any]?)
-  /// VyseTV: the player's window went out of sight (covered by another app's window,
+  /// Cinehades: the player's window went out of sight (covered by another app's window,
   /// minimised, hidden, on another Space). The player hides its video right after this: a
   /// delegate that moves the video into picture-in-picture does it here.
   func playerWindowHidden()

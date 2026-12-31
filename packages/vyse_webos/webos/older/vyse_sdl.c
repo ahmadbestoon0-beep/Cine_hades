@@ -1,14 +1,14 @@
-// VyseTV on an older webOS: what the TV's media library is told when it asks SDL for a window.
+// Cinehades on an older webOS: what the TV's media library is told when it asks SDL for a window.
 //
 // Before webOS 26 the media library (NDL) has no way to be handed the window a video goes in.
 // When the app starts a player (NDL_MediaInit) the library looks for SDL instead
 // (libSDL2-2.0.so.0, which LG's own native apps are made with) and asks it for the app's window
-// and for the id of a window "exported" from it, the one the video plane shows in. VyseTV has
+// and for the id of a window "exported" from it, the one the video plane shows in. Cinehades has
 // no SDL window: the TV's SDL answers nothing, and the library goes on with nothing. Any video
 // or song played there ended the app at once (an LG webOS 5.6 tester, 2026-11-27: "App closes
 // when playing any media").
 //
-// This library is VyseTV's SDL as far as the media library is concerned. It carries SDL's
+// This library is Cinehades's SDL as far as the media library is concerned. It carries SDL's
 // name (libSDL2-2.0.so.0) and is a library the app's program needs (tool/webos/older.sh), so it
 // is loaded at the start, before the media library, and when that library asks for SDL by that
 // name it is given this one. (Loaded just before the first player instead, it came too late on

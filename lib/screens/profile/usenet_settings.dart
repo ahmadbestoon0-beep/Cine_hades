@@ -2,7 +2,7 @@ part of 'profile_page.dart';
 
 // ───────────────────────── Usenet ─────────────────────────
 //
-// Settings → Usenet: built-in Usenet, VyseTV's own source of Usenet releases. Your Newznab
+// Settings → Usenet: built-in Usenet, Cinehades's own source of Usenet releases. Your Newznab
 // indexers are searched from this device, and what they find plays straight from your NNTP
 // providers through the Usenet engine (lib/data/usenet). The master switch is the built-in
 // Usenet addon's own on and off (Settings → Addons shows the same one). Providers, indexers,
@@ -155,7 +155,7 @@ class _UsenetNotice extends StatelessWidget {
 
   static const _points = [
     "Your indexers and providers see this device's IP address, as they would with any other app you use at home.",
-    'API keys and logins stay on this device, in its keychain. They never go to your VyseTV account.',
+    'API keys and logins stay on this device, in its keychain. They never go to your Cinehades account.',
     'Every search uses API hits on each indexer that is on. Give indexers with low limits a lower priority, and turn on Search lower priorities only as fallback.',
     'Each indexer and provider still applies its own rules and limits.',
   ];
@@ -173,7 +173,7 @@ class _UsenetNotice extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "VyseTV connects to your indexers and Usenet providers straight from this device, with your own accounts. Nothing goes through a VyseTV server or anyone else's.",
+              "Cinehades connects to your indexers and Usenet providers straight from this device, with your own accounts. Nothing goes through a Cinehades server or anyone else's.",
               style: TextStyle(fontSize: 14, color: VyseColors.text, height: 1.4),
             ),
             const SizedBox(height: 6),
@@ -250,7 +250,7 @@ class _UsenetTab extends StatefulWidget {
 }
 
 class _UsenetTabState extends State<_UsenetTab> {
-  /// Which sections are open, kept while VyseTV runs. Closed at first, but for providers and
+  /// Which sections are open, kept while Cinehades runs. Closed at first, but for providers and
   /// indexers while there are none: what still has to be set up opens by itself.
   static final _open = <String, bool>{};
   bool _loaded = false;
@@ -296,7 +296,7 @@ class _UsenetTabState extends State<_UsenetTab> {
             const _UBanner(
               bad: true,
               icon: Icons.error_outline_rounded,
-              text: "Your Usenet sources couldn't be read from this device's keychain, so they can't be shown or changed. Restart VyseTV and try again.",
+              text: "Your Usenet sources couldn't be read from this device's keychain, so they can't be shown or changed. Restart Cinehades and try again.",
             )
           else ...[
             _master(context, s),
@@ -323,7 +323,7 @@ class _UsenetTabState extends State<_UsenetTab> {
         _URow(
           title: 'Search built-in indexers',
           subtitle:
-              "Usenet results show with your addons' sources (with Streaming mode off). Logins and API keys stay in this device's keychain and never go to your VyseTV account.",
+              "Usenet results show with your addons' sources (with Streaming mode off). Logins and API keys stay in this device's keychain and never go to your Cinehades account.",
           trailing: _Switch(value: on, onChanged: (v) => unawaited(_setUsenetOn(context, v))),
         ),
         if (on && !s.usable) const _UWarn('Add and turn on at least one provider and one indexer to search.'),
@@ -739,13 +739,13 @@ class _UsenetTabState extends State<_UsenetTab> {
             context,
             AppSettings.usenetSearchUserAgent,
             'Search User-Agent',
-            'How VyseTV names itself to indexers: searches, capability checks and Test indexer. Change it only if an indexer asks for another.',
+            'How Cinehades names itself to indexers: searches, capability checks and Test indexer. Change it only if an indexer asks for another.',
           ),
           _uaRow(
             context,
             AppSettings.usenetDownloadUserAgent,
             'NZB download User-Agent',
-            "How VyseTV names itself when it downloads an NZB. An addon's own User-Agent comes first. Change it only if an indexer asks for another.",
+            "How Cinehades names itself when it downloads an NZB. An addon's own User-Agent comes first. Change it only if an indexer asks for another.",
           ),
           _URow(
             title: 'Automatic Usenet fallback',
@@ -1932,8 +1932,8 @@ class _UIndexerEditorState extends State<_UIndexerEditor> {
   }
 }
 
-/// Search User-Agent or NZB download User-Agent: what VyseTV is called there. Shown with what is
-/// sent now; saving VyseTV's own (or nothing) goes back to following it.
+/// Search User-Agent or NZB download User-Agent: what Cinehades is called there. Shown with what is
+/// sent now; saving Cinehades's own (or nothing) goes back to following it.
 class _UUserAgentDialog extends StatefulWidget {
   const _UUserAgentDialog({required this.setting, required this.title, required this.subtitle});
   final Setting<String> setting;
@@ -2201,7 +2201,7 @@ class _URankingEditorState extends State<_URankingEditor> {
     await Clipboard.setData(ClipboardData(text: UsenetProfileJson.export(_current)));
     if (!mounted) return;
     setState(() {
-      _note = 'Copied. Paste it into VyseTV on another device, or keep it somewhere safe.';
+      _note = 'Copied. Paste it into Cinehades on another device, or keep it somewhere safe.';
       _noteBad = false;
     });
   }
@@ -2459,7 +2459,7 @@ class _URankingEditorState extends State<_URankingEditor> {
           title: 'Copy and paste',
           subtitle: tv
               ? 'To bring in a profile copied elsewhere, paste it on your phone: Edit on your phone, then Usenet.'
-              : 'Share this profile, or bring in one copied from VyseTV elsewhere. A profile holds no passwords or API keys.',
+              : 'Share this profile, or bring in one copied from Cinehades elsewhere. A profile holds no passwords or API keys.',
           child: tv
               ? null
               : Wrap(

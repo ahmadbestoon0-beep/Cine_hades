@@ -1,9 +1,9 @@
 # vyse_usenet
 
-VyseTV's Usenet engine: it plays a release straight from Usenet. Given an NZB (from the user's
+Cinehades's Usenet engine: it plays a release straight from Usenet. Given an NZB (from the user's
 own Newznab indexers) and the user's own NNTP providers, it serves the video inside as an
 ordinary seekable HTTP stream on `127.0.0.1`, which the player opens like any link. Nothing goes
-through a VyseTV server, and nothing of the video is written to disk.
+through a Cinehades server, and nothing of the video is written to disk.
 
 It is a Go program run beside the app, the way the torrent engine (TorrServer) is:
 

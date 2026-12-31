@@ -28,7 +28,7 @@ class PlayerAndroid extends PlayerBase {
   /// must be known before the native side settles tunneling for that item.
   double? _contentFrameRate;
 
-  /// VyseTV: the app has a smaller quality of the next video to go to, should its picture be too
+  /// Cinehades: the app has a smaller quality of the next video to go to, should its picture be too
   /// big for this device's decoder (set as `vyse-lower-quality`, rides on `open`).
   bool _lowerQuality = false;
 
@@ -39,17 +39,17 @@ class PlayerAndroid extends PlayerBase {
 
   bool get usingMpvFallback => _usingMpvFallback;
 
-  // VyseTV (see Player.mpvCore, Player.addSubtitleFile).
+  // Cinehades (see Player.mpvCore, Player.addSubtitleFile).
   @override
   bool get mpvCore => _usingMpvFallback;
 
-  // VyseTV: what the plugin said the hand-over was for (see Player.handOver).
+  // Cinehades: what the plugin said the hand-over was for (see Player.handOver).
   ({String kind, String reason})? _handOver;
 
   @override
   ({String kind, String reason})? get handOver => _usingMpvFallback ? _handOver : null;
 
-  // VyseTV: and the rest of it (see Player.handOverFacts).
+  // Cinehades: and the rest of it (see Player.handOverFacts).
   Map<String, Object?>? _handOverFacts;
 
   @override
@@ -120,7 +120,7 @@ class PlayerAndroid extends PlayerBase {
       // mpv's track-list instead of immediately applying with ExoPlayer IDs.
       final wasUsingMpvFallback = _usingMpvFallback;
       _usingMpvFallback = true;
-      // VyseTV
+      // Cinehades
       final kind = data?['kind'], reason = data?['reason'];
       _handOver = (kind: kind is String && kind.isNotEmpty ? kind : 'error', reason: reason is String ? reason : '');
       final stats = data?['stats'];
@@ -171,9 +171,9 @@ class PlayerAndroid extends PlayerBase {
       if (result != true) {
         throw const PlayerInitializationException();
       }
-      // VyseTV: whether a video Media3 can't play may go to mpv (the plugin outlives a player)
+      // Cinehades: whether a video Media3 can't play may go to mpv (the plugin outlives a player)
       await invoke('setAllowMpvFallback', {'allow': _allowMpvFallback});
-      // VyseTV: how Media3 decodes video (Settings > Playback > Video decoding; said again at
+      // Cinehades: how Media3 decodes video (Settings > Playback > Video decoding; said again at
       // each open, so a change applies from the next video)
       await _sayVideoDecoding();
       await _sayDns();
@@ -188,7 +188,7 @@ class PlayerAndroid extends PlayerBase {
       // These settings can be queued before any operation initializes the
       // native core. Apply the latest requested values now so ExoPlayer and
       // the already-queued mpv fallback properties start in the same state.
-      // VyseTV: the mpv this player hands a video to (when Media3 can't play it) decodes in
+      // Cinehades: the mpv this player hands a video to (when Media3 can't play it) decodes in
       // hardware, as the mpv engine does (PlayerNative asks for it once its core is up). The
       // plugin queues mpv properties and replays them on that core; with nothing queued it
       // decoded in software, and a 4K film there was a few frames a second on a TV.
@@ -385,7 +385,7 @@ class PlayerAndroid extends PlayerBase {
       case 'tunneled-playback':
         _tunnelingEnabled = value != 'no';
         break;
-      // VyseTV: see _lowerQuality
+      // Cinehades: see _lowerQuality
       case 'vyse-lower-quality':
         _lowerQuality = value == 'yes';
         break;
@@ -592,7 +592,7 @@ class PlayerAndroid extends PlayerBase {
     await invoke('setBoxFitMode', {'mode': mode});
   }
 
-  // VyseTV: whether a video Media3 can't play is handed to mpv (Settings > Playback). Told to the
+  // Cinehades: whether a video Media3 can't play is handed to mpv (Settings > Playback). Told to the
   // native side as it starts and whenever it changes.
   bool _allowMpvFallback = true;
 

@@ -1,7 +1,7 @@
 // Scraper plugins as addons: a repository of JavaScript plugins (a repo.json, or a Vega provider
 // manifest) is installed from Settings > Addons like a Stremio addon, its scripts kept in files on
 // the device; its plugins' streams show on the sources screen with the other addons', and never
-// among VyseTV's own sources. The engine itself is stood in for (its library isn't in a test);
+// among Cinehades's own sources. The engine itself is stood in for (its library isn't in a test);
 // t4_journeys_plugins_engine_test.dart runs the real one where it is.
 
 import 'dart:async';
@@ -184,7 +184,7 @@ void main() {
   });
 
   group('as an addon', () {
-    testWidgets('Settings > Addons: a repo.json link installs it as one addon (Plugins), its scripts in files, none in your settings, none among VyseTV sources', (t) async {
+    testWidgets('Settings > Addons: a repo.json link installs it as one addon (Plugins), its scripts in files, none in your settings, none among Cinehades sources', (t) async {
       final ours = [for (final s in activeFilmSources()) s.id];
       await openSettings(t, 'Addons');
       await Bed.settle(t, rounds: 2);
@@ -201,7 +201,7 @@ void main() {
       final kept = Directory('${dir.path}${Platform.pathSeparator}${PluginRepos.repoKey(_repo)}');
       expect([for (final f in kept.listSync()) f.uri.pathSegments.last]..sort(), ['alpha.js', 'beta.js', 'index.json']);
       expect(AppSettings.addons.value, isNot(contains('ALPHA')), reason: 'your addons (synced) hold the link, not the scripts');
-      expect([for (final s in activeFilmSources()) s.id], ours, reason: "VyseTV's own sources are untouched");
+      expect([for (final s in activeFilmSources()) s.id], ours, reason: "Cinehades's own sources are untouched");
     }, variant: desktop);
 
     testWidgets("a scraper list's link installs the same way: its scrapers kept as plugins, each wrapped to run as one", (t) async {

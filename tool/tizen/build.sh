@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds VyseTV's Samsung TV packages (.tpk), after tool/tizen/setup.sh.
+# Builds Cinehades's Samsung TV packages (.tpk), after tool/tizen/setup.sh.
 #
 # One package for each Tizen version Samsung's player plugin carries a library for, as its
 # README says to: 6.0 (2021 TVs), 6.5 (Tizen 6.5 to 9.0: 2022 to 2025 TVs) and 10.0 (2026 TVs).
@@ -8,7 +8,7 @@
 #
 #   bash tool/tizen/build.sh [6.0] [6.5] [10.0]      (none named: all three)
 #
-# The packages land in build/tizen/, named VyseTV-<version>-tizen<api>.tpk.
+# The packages land in build/tizen/, named Cinehades-<version>-tizen<api>.tpk.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -46,7 +46,7 @@ for api in "${apis[@]}"; do
     echo "no package in $stage/build/tizen/tpk"
     exit 1
   fi
-  name="VyseTV-$version-tizen$api.tpk"
+  name="Cinehades-$version-tizen$api.tpk"
   cp "${made[0]}" "$out/$name"
   python3 "$REPO/tool/tizen/look_inside.py" "$out/$name" --api "$api"
 done

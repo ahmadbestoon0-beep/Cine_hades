@@ -339,7 +339,7 @@ class _SectionTab extends StatelessWidget {
 
   // the TV look: TV Material 3's pill tabs, picked as focus reaches them (the sections are
   // already loaded, so passing over one costs little); phone and PC: M3's primary tabs
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -742,7 +742,7 @@ class _GenreChip extends StatelessWidget {
     );
   }
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1000,7 +1000,7 @@ class _RoundAction extends StatelessWidget {
   final String tooltip;
   final VoidCallback onTap;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1039,7 +1039,7 @@ class _Pill extends StatelessWidget {
   final bool primary;
 
   // filled for Play, outlined (TV) or tonal (phone and PC) beside it
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1089,7 +1089,7 @@ class _SaveButton extends StatelessWidget {
   const _SaveButton({required this.media});
   final Media media;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -1158,7 +1158,7 @@ class _BackButton extends StatelessWidget {
   const _BackButton({required this.onTap});
   final VoidCallback onTap;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 

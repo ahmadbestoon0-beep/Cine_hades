@@ -2,7 +2,7 @@ import Flutter
 import MediaPlayer
 import UIKit
 
-/// VyseTV: music and audiobooks on the lock screen, in Control Center, on AirPods, CarPlay's
+/// Cinehades: music and audiobooks on the lock screen, in Control Center, on AirPods, CarPlay's
 /// Now Playing and an Apple Watch (lib/data/playback/now_playing.dart says what plays, on the
 /// channel `vyse/now_playing`; what is pressed comes back to the app as a command). The players
 /// stay in the app (mpv); the app already plays on in the background (UIBackgroundModes audio,

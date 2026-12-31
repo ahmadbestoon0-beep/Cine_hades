@@ -12,7 +12,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
   private weak var window: UIWindow?
   private var mainBlankView: UIView?
   private var isVisible = false
-  /// VyseTV: where the video sits when it is smaller than the window (a
+  /// Cinehades: where the video sits when it is smaller than the window (a
   /// watch-party tile, the mini player), in points from the window's top left.
   /// Nil while it fills the window. See `vyseSetVideoRect`.
   var vyseTileRect: CGRect?
@@ -93,7 +93,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
   func updateFrame(_ frame: CGRect? = nil) {
     guard let videoLayer, let containerView else { return }
 
-    // VyseTV: a tile keeps its place when anything else asks for a refresh
+    // Cinehades: a tile keeps its place when anything else asks for a refresh
     // (visibility, PiP ending), instead of snapping back to the whole window.
     let tile = vyseTileFrame
     let frame = tile ?? frame
@@ -929,7 +929,7 @@ class MpvPlayerCore: MpvPlayerCoreBase {
   #endif
 }
 
-// MARK: - VyseTV: video in a sub-rectangle of the window (watch-party tiles)
+// MARK: - Cinehades: video in a sub-rectangle of the window (watch-party tiles)
 
 extension MpvPlayerCore {
   /// [rect] is in points, top-left origin, relative to the app window. Ignored

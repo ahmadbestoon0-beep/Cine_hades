@@ -1,11 +1,11 @@
 #ifndef VYSE_TEXTURE_FALLBACK_H_
 #define VYSE_TEXTURE_FALLBACK_H_
 
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Upstream plays video only on a native Wayland plane under the Flutter window and
 // refuses every other session. Where the plane cannot come up (X11, or a
-// Wayland compositor that turns it down) VyseTV falls back to a Flutter
+// Wayland compositor that turns it down) Cinehades falls back to a Flutter
 // texture: SDR only and two extra copies per frame, but it plays.
 //
 // How a frame travels:

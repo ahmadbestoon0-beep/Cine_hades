@@ -122,7 +122,7 @@ class MpvPlayer {
 
   /// Returns true if mpv handle exists (even without render context).
   bool HasMpvHandle() const;
-  // VyseTV: the raw handle, for the X11 texture fallback's render context
+  // Cinehades: the raw handle, for the X11 texture fallback's render context
   // (vyse_texture_fallback.cc). Valid between Initialize() and Dispose().
   mpv_handle* vyse_raw_handle() const { return mpv_; }
 

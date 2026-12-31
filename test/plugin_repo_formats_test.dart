@@ -1,13 +1,13 @@
-// Plugin repository files in the shapes VyseTV reads (lib/data/sources/plugins/js_plugins.dart):
+// Plugin repository files in the shapes Cinehades reads (lib/data/sources/plugins/js_plugins.dart):
 // a "plugins" list written as a scraper list (entries with a `filename`, no `url`), as
-// WizardOfXerox's VyseTV-Extensions writes its All Scrapers bundle, is read as a scraper list.
+// WizardOfXerox's Cinehades-Extensions writes its All Scrapers bundle, is read as a scraper list.
 // With VYSE_EXT_DIR set to a folder holding that repository's four bundle files, they are read too.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/data/sources/plugins/js_plugins.dart';
 
-const _base = 'https://raw.githubusercontent.com/WizardOfXerox/VyseTV-Extensions/main/';
+const _base = 'https://raw.githubusercontent.com/WizardOfXerox/Cinehades-Extensions/main/';
 
 void main() {
   test('a "plugins" list of filename entries is read as a scraper list', () {
@@ -36,7 +36,7 @@ void main() {
   });
 
   final dir = Platform.environment['VYSE_EXT_DIR'];
-  test('VyseTV-Extensions: every bundle reads', () {
+  test('Cinehades-Extensions: every bundle reads', () {
     for (final (file, want) in const [('manifest.json', 8), ('sfw.json', 5), ('shorts.json', 2), ('novels.json', 1)]) {
       final r = parseRepoFile(File('$dir${Platform.pathSeparator}$file').readAsStringSync(), '$_base$file');
       // ignore: avoid_print

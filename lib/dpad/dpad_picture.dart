@@ -1,4 +1,4 @@
-// VyseTV. The two states every player and reader has (docs/dpad/PLAN.md, 3.7), in one place:
+// Cinehades. The two states every player and reader has (docs/dpad/PLAN.md, 3.7), in one place:
 //
 // - The picture in charge. Focus rests on the picture itself (the controls are hidden, or a
 //   mouse is in use). The picture has keys of its own (seek, change channel, turn the page);

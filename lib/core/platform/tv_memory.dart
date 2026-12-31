@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Memory while a film plays on an LG or a Samsung TV. There the TV's player runs inside the
 // app's own process: its buffers for a 4K film and the pictures the pages had decoded count

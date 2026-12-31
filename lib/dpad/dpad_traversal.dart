@@ -1,7 +1,7 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // Where an arrow key takes focus. Upstream wires this per screen (a callback on each card for
-// "up", locked rows that step an index, a controller per hub); VyseTV has one rule set, used
+// "up", locked rows that step an index, a controller per hub); Cinehades has one rule set, used
 // by every page, and three small widgets that tell it about the page's structure:
 //
 // - [DpadRegion]: an area arrows cannot wander out of (the navbar, the page, a dialog). The

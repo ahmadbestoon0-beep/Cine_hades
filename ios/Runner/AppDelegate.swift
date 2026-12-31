@@ -42,11 +42,11 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MpvAudioListenerPlugin") {
       MpvAudioPlayerPlugin.registerListener(with: registrar)
     }
-    // VyseTV: music and audiobooks on the lock screen and in Control Center (NowPlayingCenter)
+    // Cinehades: music and audiobooks on the lock screen and in Control Center (NowPlayingCenter)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "VyseNowPlaying") {
       NowPlayingCenter.register(with: registrar)
     }
-    // VyseTV: game controllers (lib/dpad/gamepad.dart), read once the app turns them on
+    // Cinehades: game controllers (lib/dpad/gamepad.dart), read once the app turns them on
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "VyseGamepads") {
       gamepads = Gamepads(messenger: registrar.messenger())
     }

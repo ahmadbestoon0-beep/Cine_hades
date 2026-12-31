@@ -1,12 +1,12 @@
 // From upstream (lib/focus/focus_theme.dart, GPL-3.0). Kept as upstream wrote it so the two can be
-// compared; anything changed for VyseTV is marked "VyseTV".
+// compared; anything changed for Cinehades is marked "Cinehades".
 import 'package:flutter/material.dart';
-import '../core/accent.dart'; // VyseTV
-import '../core/tv_theme.dart'; // VyseTV
+import '../core/accent.dart'; // Cinehades
+import '../core/tv_theme.dart'; // Cinehades
 import '../core/platform/device_performance.dart';
-// VyseTV: upstream's theme tokens (theme/mono_tokens.dart) are not here; durations are fixed.
+// Cinehades: upstream's theme tokens (theme/mono_tokens.dart) are not here; durations are fixed.
 import '../core/platform/platform_detector.dart';
-import '../core/platform/tizen_tv.dart' show LinuxTv; // VyseTV
+import '../core/platform/tizen_tv.dart' show LinuxTv; // Cinehades
 
 class FocusTheme {
   FocusTheme._();
@@ -17,10 +17,10 @@ class FocusTheme {
   /// Round 40px player controls: the card scale is imperceptible on a
   /// control that small, so the focused disc grows enough to be seen move.
   static const double playerControlFocusScale = 1.12;
-  // VyseTV: 2 px (upstream: 2.5) and a tighter glow, to sit with VyseTV's thin outlines.
+  // Cinehades: 2 px (upstream: 2.5) and a tighter glow, to sit with Cinehades's thin outlines.
   static const double focusBorderWidth = 2;
 
-  /// VyseTV: how many times thicker the ring is drawn on an LG or a Samsung TV. An Android TV
+  /// Cinehades: how many times thicker the ring is drawn on an LG or a Samsung TV. An Android TV
   /// lays the app out at 960 by 540 on a 1080p screen, so 2 points of ring are 4 pixels; an LG
   /// TV lays it out at 1920 by 1080, where they were 2, half as thick from the sofa (an LG
   /// tester, 2026-11-27: "highlight selected options, making them easier to see"). Drawn as
@@ -41,9 +41,9 @@ class FocusTheme {
   static const double focusGlowOuterBlurRadius = 26;
   static const double focusGlowSpreadRadius = 1;
 
-  /// VyseTV: the ring wears the colour of the theme picked in Settings > Appearance
+  /// Cinehades: the ring wears the colour of the theme picked in Settings > Appearance
   /// (upstream: the Material theme's primary colour).
-  /// VyseTV: on a TV, TV Material 3's focus border (the theme's `border`).
+  /// Cinehades: on a TV, TV Material 3's focus border (the theme's `border`).
   static Color getFocusBorderColor(BuildContext context) {
     return TvTheme.maybeOf(context)?.border ?? accentOf(context);
   }
@@ -84,7 +84,7 @@ class FocusTheme {
       borderRadius: radii ?? BorderRadius.circular(borderRadius),
       border: Border.all(
         color: isFocused ? focusColor : Colors.transparent,
-        width: focusBorderWidth * ringBoost, // VyseTV: see ringBoost
+        width: focusBorderWidth * ringBoost, // Cinehades: see ringBoost
         strokeAlign: borderStrokeAlign,
       ),
     );
@@ -134,5 +134,5 @@ class FocusTheme {
     );
   }
 
-  // VyseTV: upstream's textFillFocusDecoration (a fill taken from its theme tokens) is left out.
+  // Cinehades: upstream's textFillFocusDecoration (a fill taken from its theme tokens) is left out.
 }

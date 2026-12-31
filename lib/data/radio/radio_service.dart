@@ -35,7 +35,7 @@ class RadioService {
 
   final http.Client _client;
 
-  static const _userAgent = 'VyseTV/1.0 (https://vysetv.cc)';
+  static const _userAgent = 'Cinehades/1.0 (https://vysetv.cc)';
   static const _rbHosts = [
     'de1.api.radio-browser.info',
     'fr1.api.radio-browser.info',

@@ -1,5 +1,5 @@
 // Pictures of the genre chips in their three states (any of, must have, not) on Windows, in
-// VyseTV's own style and in Solid: Discover's filters with each state's pill above the grid,
+// Cinehades's own style and in Solid: Discover's filters with each state's pill above the grid,
 // and Search's Mix genres with its row. The remote's journeys on a TV are in
 // t4_journeys_genre_filter_test.dart.
 

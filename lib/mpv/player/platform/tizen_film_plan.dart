@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // What a Samsung TV is given for a film file: the decisions behind the TV converter
 // (core/platform/tv_converter.dart, native/tvconv). Plain Dart with nothing of the TV in it, so

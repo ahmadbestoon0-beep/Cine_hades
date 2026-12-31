@@ -16,7 +16,7 @@ abstract final class PluginCatalogs {
   /// What the ids of the repository at [repoUrl]'s titles start with.
   static String prefix(String repoUrl) => 'pl:${PluginRepos.repoKey(repoUrl)}:';
 
-  /// A title of [plugin] (its own id [own]) as VyseTV knows it.
+  /// A title of [plugin] (its own id [own]) as Cinehades knows it.
   static String wrap(String repoUrl, String plugin, String own) => '${prefix(repoUrl)}$plugin:$own';
 
   /// [id] as its plugin and its own id, when it is one of [repoUrl]'s titles.
@@ -142,7 +142,7 @@ abstract final class PluginCatalogs {
   }
 
   /// A plugin's title (or details) with its ids, and its episodes', made the repository's; its
-  /// kind in VyseTV's words ("tv" is a show).
+  /// kind in Cinehades's words ("tv" is a show).
   static Map<String, Object?> _own(String repoUrl, String plugin, Map raw, String kind) {
     final m = <String, Object?>{for (final e in raw.entries) '${e.key}': e.value};
     final ownId = '${raw['id']}';

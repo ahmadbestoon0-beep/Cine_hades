@@ -8,7 +8,7 @@ class MainFlutterWindow: NSWindow {
 
   override func awakeFromNib() {
     // Full screen is for watching: the menu bar and the title bar hide there, also on a Mac
-    // set to keep its menu bar in full screen. This is that system setting, for VyseTV only.
+    // set to keep its menu bar in full screen. This is that system setting, for Cinehades only.
     UserDefaults.standard.set(false, forKey: "AppleMenuBarVisibleInFullscreen")
 
     let flutterViewController = FlutterViewController()

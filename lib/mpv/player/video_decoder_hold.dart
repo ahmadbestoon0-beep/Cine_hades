@@ -5,7 +5,7 @@ typedef DemuxedVideoFormat = ({double? fps, int width, int height});
 
 /// A hold on the next opened file's video decoder ([Player.holdVideoDecoderAtPreload]).
 class VideoDecoderHold {
-  // (VyseTV: named the long way; the webOS build's Dart has no private named parameters)
+  // (Cinehades: named the long way; the webOS build's Dart has no private named parameters)
   VideoDecoderHold({required this.format, required Future<void> Function() release}) : _release = release;
 
   /// The held file's demuxed video format once the player reached the hold,

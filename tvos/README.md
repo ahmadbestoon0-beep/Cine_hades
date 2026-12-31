@@ -1,6 +1,6 @@
-# VyseTV for Apple TV
+# Cinehades for Apple TV
 
-The Apple TV build of VyseTV: the iPhone app's code on a Flutter engine made for tvOS.
+The Apple TV build of Cinehades: the iPhone app's code on a Flutter engine made for tvOS.
 
 **It is a test build.** It is built on GitHub (the `tvos` job, a push whose message has
 `[tvos]`; first built 26 November 2026) and has not been run on an Apple TV yet. "What is
@@ -15,7 +15,7 @@ slices from tvOS 17.
 ## Putting it on an Apple TV
 
 There is no App Store version. The build is an `.ipa` without a signature
-(`VyseTV-tvOS-unsigned.ipa`, from the run's artifact), and it is signed with your own Apple ID
+(`Cinehades-tvOS-unsigned.ipa`, from the run's artifact), and it is signed with your own Apple ID
 as it is installed:
 
 - **Sideloadly** (Windows or Mac). On the Apple TV: Settings > Remotes and Devices > Remote App
@@ -90,7 +90,7 @@ files. Settings and sign-ins are kept where it does not clear them (the preferen
 Keychain).
 
 **The preferences store holds one megabyte.** tvOS ends an app whose `UserDefaults` reaches
-1 MB (it warns at 512 KB). VyseTV saves its long lists as preferences (Continue watching, My
+1 MB (it warns at 512 KB). Cinehades saves its long lists as preferences (Continue watching, My
 List, the music library, manga history), and signing in brings an account's whole history down
 into them at once: 1.0.7 to 1.0.9 closed on a signed-in Apple TV, and at every start after,
 until reinstalled. Since then every preference is kept in a file in the app's folder
@@ -113,7 +113,7 @@ the first Siri Remote (no ring) is driven by.
 | The Dart | Analyzed and tested on a PC (`test/apple_tv_remote_test.dart`, `test/tv_secrets_test.dart`, `test/apple_tv_prefs_test.dart`) |
 | The project, the engine, the Swift | Built on GitHub (26 November 2026): a 45 MB `.ipa`, tvOS 15 and up, arm64, with App.framework (20 MB), the tvOS Flutter engine and the mpv frameworks. The Dart snapshot matches the engine's version hash |
 | The voice call | Every copied WebRTC and LiveKit source compiled for tvOS on GitHub (27 November 2026); never run |
-| Other player apps | VyseTV hands a link to VLC or Infuse when installed (their x-callback schemes); never run |
+| Other player apps | Cinehades hands a link to VLC or Infuse when installed (their x-callback schemes); never run |
 | Anything on an Apple TV | Not run yet |
 
 What only an Apple TV can answer, in the order it would show up: does it open; do the remote's

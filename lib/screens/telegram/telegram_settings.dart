@@ -43,7 +43,7 @@ class _TelegramSettingsViewState extends State<TelegramSettingsView> {
                 const SizedBox(height: 6),
                 Text(
                   'Sign in with your Telegram account, then play the videos and video files in your chats and channels '
-                  'in VyseTV\'s player, with seeking. You can also paste a t.me link to a post into Search.',
+                  'in Cinehades\'s player, with seeking. You can also paste a t.me link to a post into Search.',
                   style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.4),
                 ),
                 const SizedBox(height: 14),
@@ -119,7 +119,7 @@ class TgOptions extends StatelessWidget {
           ),
           _Row(
             icon: Icons.key_rounded,
-            title: own ? 'Your own app key' : (hasBuiltInTelegramKey ? "VyseTV's app key" : 'No app key in this build'),
+            title: own ? 'Your own app key' : (hasBuiltInTelegramKey ? "Cinehades's app key" : 'No app key in this build'),
             body: own
                 ? 'Telegram knows this device as your own app. Changing the key signs you out.'
                 : hasBuiltInTelegramKey
@@ -139,7 +139,7 @@ class TgOptions extends StatelessWidget {
         backgroundColor: VyseColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Sign out of Telegram?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        content: Text('VyseTV forgets this sign-in and what you were watching. Your chats stay in Telegram.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
+        content: Text('Cinehades forgets this sign-in and what you were watching. Your chats stay in Telegram.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: TextStyle(color: VyseColors.textDim))),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sign out', style: TextStyle(color: VyseColors.alert, fontWeight: FontWeight.w800))),

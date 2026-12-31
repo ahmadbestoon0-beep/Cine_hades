@@ -1,5 +1,5 @@
 /*
- * VyseTV's TV converter: plays a film file on a TV whose own player can't take it as it is.
+ * Cinehades's TV converter: plays a film file on a TV whose own player can't take it as it is.
  *
  * A Samsung TV's player refuses DTS and TrueHD sound, a Matroska file with too many tracks, and
  * often a plain file served from this device. It plays HLS well. This library reads the film

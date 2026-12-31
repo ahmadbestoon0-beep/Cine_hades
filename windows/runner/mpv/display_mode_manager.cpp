@@ -11,7 +11,7 @@ namespace mpv {
 
 namespace {
 
-constexpr wchar_t kRegistryPath[] = L"Software\\VyseTV\\DisplayModeOverride";
+constexpr wchar_t kRegistryPath[] = L"Software\\Cinehades\\DisplayModeOverride";
 constexpr wchar_t kRegVersion[] = L"Version";
 constexpr DWORD kRecoveryVersion = 1;
 constexpr wchar_t kRegModeDeviceName[] = L"ModeDeviceName";

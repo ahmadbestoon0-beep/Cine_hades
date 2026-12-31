@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of VyseTV's TV converter on real films, made here with FFmpeg's command line.
+"""Tests of Cinehades's TV converter on real films, made here with FFmpeg's command line.
 
     python3 native/tvconv/test/run_tests.py <libvyse_tvconv.so> [work folder]
 

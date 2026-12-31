@@ -36,7 +36,7 @@ class TorrServerControllerSubprocess implements TorrServerController {
   @override
   int? get port => _port;
 
-  /// The engine's process id while it runs (VyseTV ties the process to its own life).
+  /// The engine's process id while it runs (Cinehades ties the process to its own life).
   int? get pid => _process?.pid;
 
   /// Recent process stdout/stderr log output lines.
@@ -76,7 +76,7 @@ class TorrServerControllerSubprocess implements TorrServerController {
       selectedPort.toString(),
       '-d',
       resolvedDataDir.path,
-      // VyseTV: listen on loopback only. With no address TorrServer binds every interface,
+      // Cinehades: listen on loopback only. With no address TorrServer binds every interface,
       // leaving its unauthenticated API open to anyone on the same network.
       '-i',
       '127.0.0.1',

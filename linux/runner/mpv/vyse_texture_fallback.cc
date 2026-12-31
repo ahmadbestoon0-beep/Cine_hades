@@ -262,7 +262,7 @@ bool TextureFallback::Start(FlPluginRegistrar* registrar, GtkWidget* view, mpv_h
     Stop();
     return false;
   }
-  g_message("VyseTV: video drawn into a Flutter texture (texture %" G_GINT64_FORMAT ")", texture_id_);
+  g_message("Cinehades: video drawn into a Flutter texture (texture %" G_GINT64_FORMAT ")", texture_id_);
   return true;
 }
 
@@ -405,7 +405,7 @@ void TextureFallback::RenderThread(mpv_handle* mpv) {
     const GLubyte* renderer = glGetString(GL_RENDERER);
     const GLubyte* version = glGetString(GL_VERSION);
     g_message(
-        "VyseTV video texture: GL_VERSION='%s' GL_RENDERER='%s'",
+        "Cinehades video texture: GL_VERSION='%s' GL_RENDERER='%s'",
         version != nullptr ? reinterpret_cast<const char*>(version) : "(null)",
         renderer != nullptr ? reinterpret_cast<const char*>(renderer) : "(null)");
     mpv_render_context_set_update_callback(render, &TextureFallback::OnMpvUpdate, this);

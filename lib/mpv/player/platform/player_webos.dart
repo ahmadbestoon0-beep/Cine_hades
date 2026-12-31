@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // The player on an LG webOS TV: the TV's own media player.
 //
@@ -7,7 +7,7 @@
 // hardware and shows the picture on its video plane, under the app's surface. That is where the
 // TV's whole picture chain is: 4K, HDR10, HLG, Dolby Vision, and Dolby Digital / Atmos handed to
 // a receiver as the TV's sound settings say. LG's own Flutter video plugin plays this way, and
-// this engine does what that plugin does, through VyseTV's own small native side
+// this engine does what that plugin does, through Cinehades's own small native side
 // (packages/vyse_webos: it passes calls on to LG's NDL media library and hands back the
 // player's events as they come, as text; everything that decides anything is here, in Dart,
 // where it can be tested).
@@ -212,7 +212,7 @@ class PlayerWebos extends PlayerBase with VideoRectSupport {
   bool _noWindows = false;
 
   /// Before webOS 26 the media library is started once and keeps the window it was started
-  /// with for good (it learns it through VyseTV's stand-in for SDL, see the native side): a
+  /// with for good (it learns it through Cinehades's stand-in for SDL, see the native side): a
   /// window made for a later video would never be used, and one taken away under it leaves the
   /// next video with nowhere to go (an open project on such a set: "the second video never
   /// loaded"). So there one window is made, and every video of the app's life shows in it.

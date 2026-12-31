@@ -394,21 +394,21 @@ dependencies {
     implementation(mpvAarDependency)
     mpvAarNatives(mpvAarDependency)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    // Media3 ExoPlayer: VyseTV's engine on Android TV unless Settings says mpv (upstream keeps it
+    // Media3 ExoPlayer: Cinehades's engine on Android TV unless Settings says mpv (upstream keeps it
     // as its opt-in backend); the mpv core uses a few of its helpers
     implementation("androidx.media3:media3-decoder:$media3Version")
     implementation("androidx.media3:media3-exoplayer:$media3Version")
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
-    // VyseTV: some film sources are DASH (upstream's servers never are)
+    // Cinehades: some film sources are DASH (upstream's servers never are)
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
     implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-common:$media3Version")
-    // VyseTV: music and audiobooks on phones and tablets: the media notification, lock screen,
+    // Cinehades: music and audiobooks on phones and tablets: the media notification, lock screen,
     // headset and Bluetooth buttons, and playing on in the background (nowplaying/)
     implementation("androidx.media3:media3-session:$media3Version")
     implementation("androidx.media3:media3-datasource-cronet:$media3Version")
     implementation("org.chromium.net:cronet-embedded:143.7445.0")
-    // VyseTV: Settings > Playback > Network > Encrypted DNS (EncryptedDns.kt): Media3 fetches over
+    // Cinehades: Settings > Playback > Network > Encrypted DNS (EncryptedDns.kt): Media3 fetches over
     // OkHttp with a DNS-over-HTTPS lookup while it is on (Cronet can't be given a DNS server)
     implementation("androidx.media3:media3-datasource-okhttp:$media3Version")
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")

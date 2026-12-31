@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes and signs the file VyseTV's updater reads, and can put it on the account server.
+"""Writes and signs the file Cinehades's updater reads, and can put it on the account server.
 
 The updater in every installed copy asks the addresses its build was given
 (updateListAddresses in lib/data/server_config.dart) for latest.json, in order. It
@@ -19,9 +19,9 @@ A release, start to finish:
      link(s) it can be downloaded from. The file is only read to measure and hash it:
 
        python scripts/make_update.py 1.0.1 --notes "Downloads, and an updater." ^
-         --file android-arm64-v8a build/app/outputs/flutter-apk/app-arm64-v8a-release.apk https://.../VyseTV-arm64.apk ^
-         --file windows-x64 dist/VyseTV-Windows.zip https://.../VyseTV-Windows.zip ^
-         --file linux-x64 VyseTV-x86_64.AppImage https://.../VyseTV-x86_64.AppImage ^
+         --file android-arm64-v8a build/app/outputs/flutter-apk/app-arm64-v8a-release.apk https://.../Cinehades-arm64.apk ^
+         --file windows-x64 dist/Cinehades-Windows.zip https://.../Cinehades-Windows.zip ^
+         --file linux-x64 Cinehades-x86_64.AppImage https://.../Cinehades-x86_64.AppImage ^
          --publish
 
      Give more than one link after a file to list mirrors; the app tries them in order.
@@ -36,7 +36,7 @@ when you give one. A TV never downloads its file: it shows a QR code to --page (
 say, per TV, which file is for it and how to put it on), or to its file without a page.
 
 Windows has two entries, and a release should list both: windows-x64-setup is the installer
-(VyseTV-Setup.exe), used by copies that were installed with it; windows-x64 is the zip of the
+(Cinehades-Setup.exe), used by copies that were installed with it; windows-x64 is the zip of the
 program's folder, used by copies someone unzipped by hand. scripts/make_release.py makes both
 and prints this command with the files filled in.
 
@@ -129,20 +129,20 @@ def altstore_source(version, date, notes, f, page, path):
     --feed-date to reach Apple TVs that have the earlier one."""
     build, min_os = ipa_info(path)
     return {
-        'name': 'VyseTV for Apple TV',
+        'name': 'Cinehades for Apple TV',
         'identifier': 'cc.vysetv.source',
         'website': page or 'https://vysetv.cc',
         'apps': [{
-            'name': 'VyseTV tvOS',
+            'name': 'Cinehades tvOS',
             'bundleIdentifier': TVOS_BUNDLE,
-            'developerName': 'VyseTV',
-            'localizedDescription': 'VyseTV for Apple TV.',
+            'developerName': 'Cinehades',
+            'localizedDescription': 'Cinehades for Apple TV.',
             'iconURL': icon_url(),
             'versions': [{
                 'version': version,
                 'buildVersion': build or version,
                 'date': date,
-                'localizedDescription': notes or f'VyseTV {version}',
+                'localizedDescription': notes or f'Cinehades {version}',
                 'downloadURL': f['urls'][0],
                 'size': f['size'],
                 'minOSVersion': min_os or '17.0',
@@ -157,8 +157,8 @@ def webosbrew_repo(version, notes, f, page, older):
         'id': WEBOS_ID,
         'version': version,
         'type': 'native',
-        'title': 'VyseTV',
-        'appDescription': notes or f'VyseTV {version}',
+        'title': 'Cinehades',
+        'appDescription': notes or f'Cinehades {version}',
         'iconUri': icon_url(),
         'sourceUrl': page or 'https://vysetv.cc',
         'rootRequired': False,
@@ -168,9 +168,9 @@ def webosbrew_repo(version, notes, f, page, older):
     }
     return {'packages': [{
         'id': WEBOS_ID,
-        'title': 'VyseTV',
+        'title': 'Cinehades',
         'iconUri': icon_url(),
-        'shortDescription': 'VyseTV for webOS 4 to 25' if older else 'VyseTV for webOS 26',
+        'shortDescription': 'Cinehades for webOS 4 to 25' if older else 'Cinehades for webOS 26',
         'manifest': manifest,
     }]}
 
@@ -184,7 +184,7 @@ def sha256_of(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Write, sign and optionally publish VyseTV update information.', epilog='See the top of this file for a full example.')
+    ap = argparse.ArgumentParser(description='Write, sign and optionally publish Cinehades update information.', epilog='See the top of this file for a full example.')
     ap.add_argument('version', help='the new version, e.g. 1.0.1 (must match pubspec.yaml of the builds)')
     ap.add_argument('--notes', default='', help="what changed, shown in the app's update box")
     ap.add_argument('--notes-file', help='read the notes from a text file instead')

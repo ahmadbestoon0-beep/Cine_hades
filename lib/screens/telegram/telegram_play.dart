@@ -1,4 +1,4 @@
-// Playing a Telegram video in VyseTV's own player, opening a pasted t.me link, and the way into
+// Playing a Telegram video in Cinehades's own player, opening a pasted t.me link, and the way into
 // the Telegram page from anywhere.
 
 import 'dart:async';

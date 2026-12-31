@@ -123,7 +123,7 @@ class CatalogRef {
 sealed class StremioLink {
   const StremioLink();
 
-  /// The link's request, or null when it isn't one VyseTV knows.
+  /// The link's request, or null when it isn't one Cinehades knows.
   static StremioLink? parse(String link) {
     final uri = Uri.tryParse(link.trim());
     if (uri == null) return null;

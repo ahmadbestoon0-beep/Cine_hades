@@ -1,7 +1,7 @@
-// VyseTV's focus ring. The ideas are upstream's (lib/focus/focus_chrome.dart,
+// Cinehades's focus ring. The ideas are upstream's (lib/focus/focus_chrome.dart,
 // focus_glow_overlay.dart and the paint-only scale in focusable_wrapper.dart, GPL-3.0): the
 // focused control grows without being laid out again, and its glow is lifted above its
-// neighbours through a LayerLink, for the one focused control only. The drawing is VyseTV's:
+// neighbours through a LayerLink, for the one focused control only. The drawing is Cinehades's:
 //
 // - The ring is painted over the control, inside its own edge. Upstream puts a border around the
 //   child, which makes every control a few pixels smaller while a remote is in use; here

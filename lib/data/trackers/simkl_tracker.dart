@@ -26,12 +26,12 @@ class SimklRefusedException extends TrackerSkipException {
 /// AUTH V2: the device flow (no secret, no redirect), 7-day access tokens and 180-day refresh
 /// tokens that stay the same. Every request carries client_id, app-name and app-version in the
 /// URL, as Simkl requires. Each user has a daily allowance (500 on a free account) shared by all
-/// their Simkl apps, and an app that keeps going over it is cut off for everyone, so VyseTV only
+/// their Simkl apps, and an app that keeps going over it is cut off for everyone, so Cinehades only
 /// calls Simkl when you do something, plus one "anything new?" check at app start (at most
 /// every six hours) once you've imported: never on a timer.
 class SimklTracker {
   static const _api = 'https://api.simkl.com';
-  static String get _ua => 'VyseTV/${TrackerKeys.appVersion} (${Platform.operatingSystem})';
+  static String get _ua => 'Cinehades/${TrackerKeys.appVersion} (${Platform.operatingSystem})';
 
   /// What's left of the user's daily allowance, from the last response (null: not known yet).
   static int? remaining;
@@ -85,7 +85,7 @@ class SimklTracker {
       if (r.statusCode == 200 && j is Map && j['access_token'] is String) {
         // without media:write Simkl silently hands out a read-only token
         if (!'${j['scope'] ?? ''}'.split(' ').contains('media:write')) {
-          throw const TrackerAuthException("Simkl only allowed reading. Connect again and allow VyseTV to update your lists.");
+          throw const TrackerAuthException("Simkl only allowed reading. Connect again and allow Cinehades to update your lists.");
         }
         final t = _token(j);
         final name = await _userName(t).catchError((Object _) => '');
@@ -131,7 +131,7 @@ class SimklTracker {
     } catch (_) {}
   }
 
-  // ── what VyseTV sends ──
+  // ── what Cinehades sends ──
 
   /// start / pause / stop. A 409 (already recorded within the hour) counts as done.
   static Future<void> scrobble(String action, MediaRef ref, double progress) async {
@@ -148,7 +148,7 @@ class SimklTracker {
     if (_notFound(_json(r))) throw const TrackerSkipException('Not on Simkl', unmatched: true);
   }
 
-  /// Marked unwatched in VyseTV: those episodes leave your Simkl history (a film leaves your
+  /// Marked unwatched in Cinehades: those episodes leave your Simkl history (a film leaves your
   /// Simkl list altogether, which is how Simkl unwatches a film).
   static Future<void> removeHistory(List<MediaRef> refs) async {
     await _send('POST', '/sync/history/remove', body: _historyBody(refs, null));
@@ -208,7 +208,7 @@ class SimklTracker {
     });
   }
 
-  /// Removed from History in VyseTV (only with that switch on): its watch history on Simkl goes
+  /// Removed from History in Cinehades (only with that switch on): its watch history on Simkl goes
   /// too.
   static Future<void> historyRemove(MediaRef ref) async {
     final status = await _libraryStatus(ref);
@@ -422,7 +422,7 @@ class SimklTracker {
 
   static Iterable<Map> _items(Object? j, String type) => j is Map && j[type] is List ? (j[type] as List).whereType<Map>() : const [];
 
-  /// One row of /sync/all-items as VyseTV takes it: its ids (Simkl sends them as strings, and
+  /// One row of /sync/all-items as Cinehades takes it: its ids (Simkl sends them as strings, and
   /// often without TMDB's), the list it's on, and everything of it watched and when
   /// ([RemoteTitle.watched]): a completed film; each episode recorded (anime counted straight
   /// through, as season 0); or, for a title with only a count, its episodes 1 to that count
@@ -547,15 +547,15 @@ class SimklTracker {
     );
   }
 
-  /// Why Simkl last asked VyseTV to wait.
-  static String _waitWhy = 'Simkl asked VyseTV to wait';
+  /// Why Simkl last asked Cinehades to wait.
+  static String _waitWhy = 'Simkl asked Cinehades to wait';
 
   static void _block(Duration d, String why) {
     simklGate.blockFor(d);
     _waitWhy = why;
   }
 
-  /// While Simkl has asked VyseTV to wait (the daily allowance used up, the app held back),
+  /// While Simkl has asked Cinehades to wait (the daily allowance used up, the app held back),
   /// calls fail at once, to be retried when it said, instead of queuing behind the wait: that
   /// held up every other service's updates as well.
   static void _notBlocked() {
@@ -656,7 +656,7 @@ class SimklTracker {
     }
     if (code == 412) {
       // the app itself is being held back: stop for an hour
-      const why = 'Simkl is refusing VyseTV for now';
+      const why = 'Simkl is refusing Cinehades for now';
       _block(const Duration(hours: 1), why);
       throw const TrackerRetryException(why, after: Duration(hours: 1));
     }

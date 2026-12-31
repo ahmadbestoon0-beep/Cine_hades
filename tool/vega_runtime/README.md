@@ -1,4 +1,4 @@
-# Vega providers in VyseTV
+# Vega providers in Cinehades
 
 A plugin repository link in Settings → Addons can be a Vega provider `manifest.json`: a JSON list of
 providers, each built into `dist/<value>/{posts,meta,stream,episodes}.js` next to it. Every enabled provider becomes a source named
@@ -19,7 +19,7 @@ They run in the same sandbox, with the same time budget (17 s) and one retry for
 
 Not supported: `openWebView` (a browser challenge: those providers find nothing), cookies kept between calls, multipart bodies.
 
-A provider can also be browsed, as VyseTV browses a Stremio metadata addon (lib/data/sources/plugins/README.md, *Plugins
+A provider can also be browsed, as Cinehades browses a Stremio metadata addon (lib/data/sources/plugins/README.md, *Plugins
 that list titles*). Its `catalog.js` comes down with the other modules and is read at install by the app itself (its
 lists and genres are plain data). The adapter answers the rest: `__vegaCatalog` (a page of a catalog, a genre or a
 search: `getPosts` / `getSearchPosts`, titles cleaned of "Download" and formats, a show told by its title or link),
@@ -30,7 +30,7 @@ search: `getPosts` / `getSearchPosts`, titles cleaned of "Download" and formats,
 
 `assets/plugins/scraper_runtime.js` runs a scraper from a scraper list (a `manifest.json` with a `scrapers` list):
 the real crypto-js, then `scrapers.js`, which gives the scraper `module`, `exports` and `require` (cheerio, axios,
-crypto-js), runs it in a function of its own and answers VyseTV's `getStreams(query)` with its
+crypto-js), runs it in a function of its own and answers Cinehades's `getStreams(query)` with its
 `getStreams(tmdbId, mediaType, season, episode)`. It loads after `vega_runtime.js`, whose `fetch`, axios and cheerio it uses.
 A scraper that lists titles is also asked `__scraperCatalog` (its `getCatalog`, either way scripts write it) and
 `__scraperMeta` (its `getMeta`), and `getStreams` with an `ownId` (its own id in place of a TMDB id).

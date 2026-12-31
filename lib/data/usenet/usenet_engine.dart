@@ -2,7 +2,7 @@
 // allows, its control API, and letting it go when nothing plays from it.
 //
 // It is a program the app starts on Android, Windows, Linux, macOS and LG TVs (stdin carries
-// its bootstrap record and holds it alive: when VyseTV ends, however it ends, the engine's
+// its bootstrap record and holds it alive: when Cinehades ends, however it ends, the engine's
 // stdin closes and it stops), a library inside the app on iPhone, iPad and Apple TV, and a
 // library loaded into the app on Samsung TVs. Whichever, it serves on 127.0.0.1 and a port of
 // its own; control requests carry a random token made here, and the player reads the media

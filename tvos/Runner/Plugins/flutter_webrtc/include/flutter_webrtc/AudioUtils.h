@@ -1,4 +1,4 @@
-// VyseTV Apple TV copy of flutter_webrtc 1.6.3: made by tool/tvos/vendor_plugins.py, do not edit.
+// Cinehades Apple TV copy of flutter_webrtc 1.6.3: made by tool/tvos/vendor_plugins.py, do not edit.
 #if TARGET_OS_IPHONE
 
 #import <WebRTC/WebRTC.h>

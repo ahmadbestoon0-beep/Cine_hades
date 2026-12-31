@@ -16,11 +16,11 @@ import 'usenet_stats.dart' show UsenetStartupTrace;
 class UsenetPlay {
   UsenetPlay._();
 
-  /// VyseTV's own User-Agent, `VyseTV/<version>` ("dev" before the version is known): sent on
+  /// Cinehades's own User-Agent, `Cinehades/<version>` ("dev" before the version is known): sent on
   /// NZB downloads and indexer searches unless Settings > Usenet names another.
   static String get defaultUserAgent {
     final v = Updater.instance.current.trim();
-    return 'VyseTV/${v.isEmpty ? 'dev' : v}';
+    return 'Cinehades/${v.isEmpty ? 'dev' : v}';
   }
 
   /// What NZB downloads say they are.

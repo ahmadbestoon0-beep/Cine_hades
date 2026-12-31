@@ -179,7 +179,7 @@ Future<String> fetchText(String url, {String method = 'GET', Map<String, String>
 Future<dynamic> fetchJson(String url, {String method = 'GET', Map<String, String> headers = const {}, Object? body, Duration timeout = _defaultTimeout}) async =>
     json.decode(await fetchText(url, method: method, headers: headers, body: body, timeout: timeout));
 
-/// TMDB's v3 API at [path] ('/movie/5') with [query], as JSON: asked with VyseTV's TMDB key, or
+/// TMDB's v3 API at [path] ('/movie/5') with [query], as JSON: asked with Cinehades's TMDB key, or
 /// yours when you added one (tmdb_key.dart), not the SDK's. Throws on a non-2xx status, as
 /// fetchJson does.
 Future<dynamic> tmdbJson(String path, {Map<String, String> query = const {}, Duration timeout = _defaultTimeout}) async {

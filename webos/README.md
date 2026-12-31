@@ -1,6 +1,6 @@
-# VyseTV for LG webOS
+# Cinehades for LG webOS
 
-An LG TV build of VyseTV, made with LG's own Flutter SDK for webOS.
+An LG TV build of Cinehades, made with LG's own Flutter SDK for webOS.
 
 **It is a test build, not a supported platform.** One tester has run it on a webOS 26 set (late
 November 2026) and reported that it opened, played video and streamed a torrent. That is one
@@ -72,7 +72,7 @@ They are Debian's files, four packages, each checked against its checksum as the
 made (`runtime/README.txt` names them and their source), unchanged but for one name in the
 loader: every webOS preloads its own crash handler into every program (`/etc/ld.so.preload`),
 built for the TV's older C library, and this loader looks for a file that never exists in its
-place, so that handler stays out and VyseTV's own record of a fall is the one written. The app's program is set to
+place, so that handler stays out and Cinehades's own record of a fall is the one written. The app's program is set to
 start under that loader and to load that runtime before anything else, and the TV's own
 libraries (graphics, Wayland, the media library, Luna) then run on top of it. That is the
 direction that works: a library made for an older C library runs on a newer one, never the
@@ -303,7 +303,7 @@ events back); everything that decides anything is Dart, and tested.
   a link), Downloads (on no TV).
 
 **A party's voice call**, listening: there is no WebRTC library for an LG TV's 32-bit ARM, and
-LG gives apps no microphone. So the TV joins the call through VyseTV's own small LiveKit client,
+LG gives apps no microphone. So the TV joins the call through Cinehades's own small LiveKit client,
 `packages/vyse_webos/voice` (Go: LiveKit's Go SDK receives everyone's audio, libopus decodes it,
 the voices are mixed with each person's volume and played through ALSA, or PulseAudio when ALSA
 does not open). `tool/webos/build.sh` builds it with LG's NDK before LG's tool runs; the plugin's

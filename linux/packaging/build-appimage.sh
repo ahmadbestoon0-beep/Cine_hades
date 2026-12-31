@@ -7,7 +7,7 @@
 #
 # The bundle must already have been through bundle-libs.sh and have vysetv.sh
 # copied in: the same tree the tarball is cut from. Writes
-# VyseTV-<x86_64|aarch64>.AppImage to <output-dir>.
+# Cinehades-<x86_64|aarch64>.AppImage to <output-dir>.
 #
 # Needs appimagetool (or APPIMAGETOOL=<path>). Optional environment:
 #   RUNTIME_FILE   AppImage runtime to embed; appimagetool downloads the
@@ -49,7 +49,7 @@ for file in com.vyse.vyse_tv.desktop vysetv.png; do
     fi
 done
 
-OUTPUT_NAME="VyseTV-$APPIMAGE_ARCH.AppImage"
+OUTPUT_NAME="Cinehades-$APPIMAGE_ARCH.AppImage"
 OUTPUT="$OUTPUT_DIR/$OUTPUT_NAME"
 
 TOOL_ARGS=(--no-appstream)
@@ -59,7 +59,7 @@ fi
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
-APPDIR="$WORK_DIR/VyseTV.AppDir"
+APPDIR="$WORK_DIR/Cinehades.AppDir"
 
 echo "==> Assembling AppDir"
 cp -a "$BUNDLE_DIR" "$APPDIR"

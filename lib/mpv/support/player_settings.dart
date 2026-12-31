@@ -1,4 +1,4 @@
-// VyseTV stand-ins for the two upstream app settings the copied player reads
+// Cinehades stand-ins for the two upstream app settings the copied player reads
 // (upstream's `SettingsService.subtitleRenderResolution` and
 // `DevicePerformance.isLowEndHardware`). Set these before creating a Player.
 

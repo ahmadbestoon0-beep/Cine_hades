@@ -1,7 +1,7 @@
 // Scraper plugins: JavaScript files from a repository you add as an addon (Settings > Addons),
 // each run in a sandboxed JavaScript engine to find the streams for a film or an episode. The
 // app ships none. A repository answers as one addon, next to your Stremio addons
-// (addons.dart); VyseTV's own sources are not touched.
+// (addons.dart); Cinehades's own sources are not touched.
 //
 // A repository is a `repo.json` (README.md here), a Vega provider manifest (a JSON list), or a
 // scraper list (a manifest.json with a "scrapers" list of CommonJS scrapers). Its
@@ -148,7 +148,7 @@ class PluginCatalog {
   /// It takes a search ([searchOnly]: it answers only one).
   final bool search, searchOnly;
 
-  /// What it lists in VyseTV's words: movie, series, or the plugin's own word for anything else.
+  /// What it lists in Cinehades's words: movie, series, or the plugin's own word for anything else.
   String get kind => type == 'tv' || type == 'series' || type == 'show' ? 'series' : type;
 
   Map<String, Object?> toJson() => {
@@ -442,7 +442,7 @@ String composeNovelPlugin(String id, String version, String code) =>
 // ── scraper lists ──
 // A manifest.json with a "scrapers" list: each scraper a CommonJS script (its `filename`, next to
 // the manifest) whose getStreams(tmdbId, mediaType, season, episode) answers [{name, title, url,
-// quality, size, headers}]. VyseTV runs it inside the scraper-list adapter
+// quality, size, headers}]. Cinehades runs it inside the scraper-list adapter
 // (assets/plugins/scraper_runtime.js, after the Vega runtime: fetch, axios, cheerio, crypto-js).
 
 /// The text that starts a scraper-list plugin's script.
@@ -513,7 +513,7 @@ List<PluginCatalog> _scraperCatalogs(Object? v) {
 }
 
 /// A scraper's [code] as a plugin script: run in a function of its own by the scraper-list adapter,
-/// which answers VyseTV's getStreams(query) with it.
+/// which answers Cinehades's getStreams(query) with it.
 String composeScraperPlugin(String id, String version, String code) =>
     '$scraperMarker$id\n// @scraper-version $version\n'
     '__scrapers.load(${jsonEncode(id)}, function (module, exports, require) {\n$code\n});\n'
@@ -521,7 +521,7 @@ String composeScraperPlugin(String id, String version, String code) =>
 
 // ── Vega providers ──
 // A Vega repository's manifest.json is a list of providers, each built into
-// dist/<value>/{posts,meta,stream,episodes}.js next to it. VyseTV puts those modules together
+// dist/<value>/{posts,meta,stream,episodes}.js next to it. Cinehades puts those modules together
 // into one script that assets/plugins/vega_runtime.js (axios, cheerio, an adapter) runs: it
 // searches the provider's site for the title, opens the page and resolves the stream.
 
@@ -600,7 +600,7 @@ Future<String> composeVegaPlugin(String distUrl, String version, Future<String> 
   }
   if (j is Map && j['plugins'] is! List && j['scrapers'] is List) return _parseScraperList(j, repoUrl);
   // a "plugins" list written as a scraper list (each entry a `filename`, no `url`), as
-  // WizardOfXerox's VyseTV-Extensions writes its All Scrapers bundle: read as the scraper list it is
+  // WizardOfXerox's Cinehades-Extensions writes its All Scrapers bundle: read as the scraper list it is
   if (j is Map && j['plugins'] is List) {
     final entries = (j['plugins'] as List).whereType<Map<Object?, Object?>>();
     if (entries.isNotEmpty && entries.every((p) => p['url'] is! String && p['filename'] is String)) {

@@ -1,9 +1,9 @@
-// WizardOfXerox's VyseTV-Extensions, live (2026-12-11, added to the plugin index): each video and
+// WizardOfXerox's Cinehades-Extensions, live (2026-12-11, added to the plugin index): each video and
 // comic bundle installs the way Settings > Addons does, and each of its plugins answers its first
 // catalog through the real JavaScript engine. Needs the network and the engine library from a
 // build of the app, so it runs only when asked:
 //
-//   VYSE_EXT_LIVE=1 PATH="C:\Users\Ayman\VyseTV-dev;$PATH" flutter test test/vysetv_extensions_live_test.dart
+//   VYSE_EXT_LIVE=1 PATH="C:\Users\Ayman\Cinehades-dev;$PATH" flutter test test/vysetv_extensions_live_test.dart
 //
 // Only counts are printed (two of the bundles hold 18+ catalogs).
 import 'dart:io';
@@ -11,7 +11,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/data/sources/plugins/js_plugins.dart';
 
-const _base = 'https://raw.githubusercontent.com/WizardOfXerox/VyseTV-Extensions/main/';
+const _base = 'https://raw.githubusercontent.com/WizardOfXerox/Cinehades-Extensions/main/';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized(); // (the engine reads its helpers from the app's assets)

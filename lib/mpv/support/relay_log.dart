@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // What a player asked of the app's relays on this device (data/playback/stream_proxy.dart for
 // streams, header_relay.dart for links that need their headers), since the last video was

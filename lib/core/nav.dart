@@ -65,8 +65,8 @@ Future<void> openDiscover(
 }) =>
     besideRail(context).push(ShellRoute(child: DiscoverPage(title: title, subtitle: subtitle, initial: query)));
 
-/// Opens a Stremio link in VyseTV (`stremio:///detail/…`, a search, a catalog of one of your
-/// addons; the same after Stremio Web's `#`). False when it isn't one VyseTV can open.
+/// Opens a Stremio link in Cinehades (`stremio:///detail/…`, a search, a catalog of one of your
+/// addons; the same after Stremio Web's `#`). False when it isn't one Cinehades can open.
 Future<bool> openStremioLink(BuildContext context, String link) async {
   switch (StremioLink.parse(link)) {
     case StremioDetail(:final type, :final id):

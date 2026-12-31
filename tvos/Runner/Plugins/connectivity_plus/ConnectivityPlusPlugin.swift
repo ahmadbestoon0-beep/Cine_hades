@@ -1,4 +1,4 @@
-// VyseTV Apple TV copy of connectivity_plus 7.3.1: made by tool/tvos/vendor_plugins.py, do not edit.
+// Cinehades Apple TV copy of connectivity_plus 7.3.1: made by tool/tvos/vendor_plugins.py, do not edit.
 // Copyright 2019 The Chromium Authors. All rights reserved.
 // Use of this source is governed by a BSD-style license that can
 // be found in the LICENSE file.

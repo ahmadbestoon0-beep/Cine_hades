@@ -17,10 +17,10 @@ class MangaDex extends MangaSite {
 
   // (a browser's name gets MangaDex's proof-of-work page instead of an answer)
   @override
-  Map<String, String> get headers => const {'User-Agent': 'VyseTV'};
+  Map<String, String> get headers => const {'User-Agent': 'Cinehades'};
 
   @override
-  Map<String, String> get imageHeaders => const {'User-Agent': 'VyseTV'};
+  Map<String, String> get imageHeaders => const {'User-Agent': 'Cinehades'};
 
   @override
   List<String> get lists => const ['Latest', 'Popular', 'New'];

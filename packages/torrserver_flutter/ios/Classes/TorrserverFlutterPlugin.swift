@@ -1,7 +1,7 @@
 import Flutter
 import UIKit
 
-// VyseTV: the torrent engine is in the same Go library as the Usenet engine (one Go runtime in
+// Cinehades: the torrent engine is in the same Go library as the Usenet engine (one Go runtime in
 // the app: packages/vyse_usenet/apple). On an iPhone that library comes with the Usenet plugin's
 // pod, whose module declares the entry points (VyseUsenetEngine.h); on Apple TV both plugins are
 // compiled into the app and the bridging header declares them.
@@ -60,7 +60,7 @@ public class TorrserverFlutterPlugin: NSObject, FlutterPlugin {
         }
       }
     case "hasEngine":
-      // VyseTV: the engine is always linked in (the build stops without it)
+      // Cinehades: the engine is always linked in (the build stops without it)
       result(true)
     case "isRunning":
       result(TorrServerIsRunning() != 0)

@@ -691,7 +691,7 @@ class _Actions extends StatelessWidget {
   final bool expandPlay;
 
   // phone and PC: M3's filled button for Play, tonal icon buttons for My List and Details
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 
@@ -785,7 +785,7 @@ class _PlayButton extends StatelessWidget {
   final Media media;
   final double width;
 
-  // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
+  // Cinehades's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
   Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
 

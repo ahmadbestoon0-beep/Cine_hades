@@ -58,7 +58,7 @@ class WatchEntry {
   /// on another device, from bringing the episode back.
   final Map<String, int> marks;
 
-  /// The VyseTV source it was last played from (a film source link's party key): asked first
+  /// The Cinehades source it was last played from (a film source link's party key): asked first
   /// when you carry on, and for the next episode.
   final String? server;
 

@@ -1,8 +1,8 @@
 // The settings file on a computer (lib/core/platform/computer_prefs.dart). Two testers on Windows
-// had VyseTV running with no window at all (2026-12-12): shared_preferences' own store there
+// had Cinehades running with no window at all (2026-12-12): shared_preferences' own store there
 // writes the whole file over itself for every change, a file caught half-written no longer
 // reads, and every setting is read before the first page is drawn. Here a temporary folder plays
-// VyseTV's data folder, and the file is damaged the ways a real one gets damaged.
+// Cinehades's data folder, and the file is damaged the ways a real one gets damaged.
 import 'dart:convert';
 import 'dart:io';
 
@@ -144,7 +144,7 @@ void main() {
     expect(ComputerPrefs.salvage(whole), _saved);
   });
 
-  test('a whole list with the end of another after it (two copies of VyseTV wrote at once) reads in full', () async {
+  test('a whole list with the end of another after it (two copies of Cinehades wrote at once) reads in full', () async {
     final longer = bytesOf({..._saved, 'flutter.more': 'x' * 400});
     final shorter = bytesOf(_saved);
     file.writeAsBytesSync([...shorter, ...longer.sublist(shorter.length)]);
@@ -198,7 +198,7 @@ void main() {
     expect(ComputerPrefs.repair?.kind, PrefsRepairKind.salvaged);
   });
 
-  test('nothing readable and no copy: VyseTV starts as new, keeps the damaged file, and saves again', () async {
+  test('nothing readable and no copy: Cinehades starts as new, keeps the damaged file, and saves again', () async {
     file.writeAsBytesSync(List<int>.filled(5000, 0));
     final store = open();
     expect(await all(store), isEmpty);
@@ -245,7 +245,7 @@ void main() {
     file.writeAsStringSync(json.encode(_saved));
     final old = File('${file.path}.4242.tmp')..writeAsStringSync('half');
     old.setLastModifiedSync(DateTime.now().subtract(const Duration(hours: 1)));
-    final fresh = File('${file.path}.4343.tmp')..writeAsStringSync('another copy of VyseTV, writing right now');
+    final fresh = File('${file.path}.4343.tmp')..writeAsStringSync('another copy of Cinehades, writing right now');
     final other = File('${dir.path}${Platform.pathSeparator}downloads.json')..writeAsStringSync('[]');
     await all(open());
     expect(old.existsSync(), isFalse);
@@ -253,7 +253,7 @@ void main() {
     expect(other.existsSync(), isTrue);
   });
 
-  test('SharedPreferences opens on a damaged file (it was this that kept VyseTV from starting)', () async {
+  test('SharedPreferences opens on a damaged file (it was this that kept Cinehades from starting)', () async {
     final whole = bytesOf(_saved);
     file.writeAsBytesSync(whole.sublist(0, whole.length - 25));
     final store = open();

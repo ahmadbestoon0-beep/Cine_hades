@@ -568,7 +568,7 @@ class AiTranslationService {
         if (apiKey.trim().isNotEmpty) 'Authorization': 'Bearer ${apiKey.trim()}',
         if (provider == TranslationProvider.openRouter) ...{
           'HTTP-Referer': 'https://vysetv.cc',
-          'X-Title': 'VyseTV AI Translation',
+          'X-Title': 'Cinehades AI Translation',
         },
       };
 

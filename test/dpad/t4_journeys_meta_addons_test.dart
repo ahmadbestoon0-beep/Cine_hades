@@ -415,7 +415,7 @@ void main() {
     await done(t);
   }, variant: screen);
 
-  testWidgets('Streaming mode on: a film matched by its IMDb id plays from VyseTV\'s sources as TMDB\'s, keeping its own key; one with no match says so and opens the addons\' sources', (t) async {
+  testWidgets('Streaming mode on: a film matched by its IMDb id plays from Cinehades\'s sources as TMDB\'s, keeping its own key; one with no match says so and opens the addons\' sources', (t) async {
     await start(t, addons: [lantern, kite, brook]);
     AppSettings.streamingMode.value = true;
     await Bed.pumpShell(t);
@@ -537,7 +537,7 @@ void main() {
     await done(t);
   }, variant: screen);
 
-  testWidgets('a film TMDB knows only by name: VyseTV servers finds it; a source that is a link says where it opens, comes last, and OK on it opens it', (t) async {
+  testWidgets('a film TMDB knows only by name: Cinehades servers finds it; a source that is a link says where it opens, comes last, and OK on it opens it', (t) async {
     await start(t, addons: [shelfmark, brook]);
     AppSettings.streamingMode.value = false;
     await Bed.pumpShell(t);
@@ -548,7 +548,7 @@ void main() {
     final wide = await Bed.overflows(() async {
       await Bed.ok(t);
       expect(find.byType(SourcesPage), findsOneWidget);
-      expect(find.text('Opens in VyseTV'), findsOneWidget, reason: "Shelfmark's link to the collection");
+      expect(find.text('Opens in Cinehades'), findsOneWidget, reason: "Shelfmark's link to the collection");
       expect(find.text('Opens on YouTube'), findsOneWidget);
       // (a web page on a TV is a QR code to open on a phone: its browser, where it has one, is no
       // place to read a page)
@@ -558,9 +558,9 @@ void main() {
       expect(rows.first, contains('Made-up stream'));
       await Bed.picture(t, 'meta_addons/sources_links');
 
-      // OK on the link: the collection's page, in VyseTV, in the tab beside the rail like any
+      // OK on the link: the collection's page, in Cinehades, in the tab beside the rail like any
       // page (the sources screen, which covers the tabs, closes for it)
-      await Bed.focus(t, control('Opens in VyseTV'));
+      await Bed.focus(t, control('Opens in Cinehades'));
       await Bed.ok(t);
       expect(find.byType(SourcesPage), findsNothing);
       final page = find.byType(DetailsPage).last;
@@ -574,12 +574,12 @@ void main() {
       await Bed.ok(t);
       expect(find.byType(SourcesPage), findsOneWidget);
 
-      // VyseTV servers: matched to TMDB by its name and year (a phone has it under the list)
+      // Cinehades servers: matched to TMDB by its name and year (a phone has it under the list)
       if (OnScreens.current == Screens.phone) {
-        await t.tap(find.text('Play with VyseTV’s servers instead'));
+        await t.tap(find.text('Play with Cinehades’s servers instead'));
         await Bed.settle(t);
       } else {
-        await Bed.focus(t, control('VyseTV servers'));
+        await Bed.focus(t, control('Cinehades servers'));
         await Bed.ok(t);
       }
       final player = t.widget<PlayerPage>(find.byType(PlayerPage));

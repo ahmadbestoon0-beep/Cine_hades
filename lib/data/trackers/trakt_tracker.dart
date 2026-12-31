@@ -28,7 +28,7 @@ class TraktLimitException extends TrackerSkipException {
 class TraktTracker {
   static const _api = 'https://api.trakt.tv';
   static const _auth = 'https://auth.trakt.tv';
-  static String get _ua => 'VyseTV/${TrackerKeys.appVersion}';
+  static String get _ua => 'Cinehades/${TrackerKeys.appVersion}';
 
   static Map<String, String> _headers([String? token]) => {
     'Content-Type': 'application/json',
@@ -44,7 +44,7 @@ class TraktTracker {
   static Future<DeviceCode> deviceCode() async {
     final r = await _post('$_auth/oauth/device/code', {'client_id': TrackerKeys.traktClientId});
     final j = _json(r);
-    if (r.statusCode == 403) throw const TrackerAuthException("Trakt isn't accepting VyseTV's app right now");
+    if (r.statusCode == 403) throw const TrackerAuthException("Trakt isn't accepting Cinehades's app right now");
     if (r.statusCode != 200 || j is! Map || j['device_code'] is! String) throw TrackerRetryException("Trakt didn't give a code (HTTP ${r.statusCode})");
     return DeviceCode(
       deviceCode: j['device_code'] as String,
@@ -123,7 +123,7 @@ class TraktTracker {
     } catch (_) {}
   }
 
-  // ── what VyseTV sends ──
+  // ── what Cinehades sends ──
 
   /// start / pause / stop. Returns the history id when Trakt recorded a watch (a stop at 80% or
   /// more); null otherwise, including a 409 (already recorded).
@@ -146,7 +146,7 @@ class TraktTracker {
     if (_onlyNotFound(_json(r), 'added')) throw const TrackerSkipException('Not on Trakt', unmatched: true);
   }
 
-  /// Marked unwatched in VyseTV: every play of those episodes (or that film) leaves your Trakt
+  /// Marked unwatched in Cinehades: every play of those episodes (or that film) leaves your Trakt
   /// history, as Trakt's own "unwatch" does.
   static Future<void> removeHistory(List<MediaRef> refs) async {
     await _send('POST', '/sync/history/remove', body: await _historyBody(refs, null));
@@ -211,7 +211,7 @@ class TraktTracker {
     if (add && _onlyNotFound(_json(r), 'added')) throw const TrackerSkipException('Not on Trakt', unmatched: true);
   }
 
-  /// Removed from History here (with that switch on): only the plays VyseTV itself recorded on
+  /// Removed from History here (with that switch on): only the plays Cinehades itself recorded on
   /// Trakt go, never ones from other apps or the website.
   static Future<void> removePlays(String mediaKey) async {
     final ids = await _takePlays(mediaKey);
@@ -219,7 +219,7 @@ class TraktTracker {
     await _send('POST', '/sync/history/remove', body: {'ids': ids});
   }
 
-  // ── plays VyseTV recorded (so History removals can take off exactly those) ──
+  // ── plays Cinehades recorded (so History removals can take off exactly those) ──
 
   static const _playsKey = 'trackers.trakt.plays';
 
@@ -374,14 +374,14 @@ class TraktTracker {
     return t;
   }
 
-  /// While Trakt has asked VyseTV to wait, calls fail at once (to be retried when it said)
+  /// While Trakt has asked Cinehades to wait, calls fail at once (to be retried when it said)
   /// instead of queuing behind the wait, which held up every other service's updates too.
   static void _notBlocked() {
     if (traktGate.blocked) throw TrackerRetryException(_waitWhy, after: traktGate.blockedFor);
   }
 
-  /// Why Trakt last asked VyseTV to wait.
-  static String _waitWhy = 'Trakt asked VyseTV to wait';
+  /// Why Trakt last asked Cinehades to wait.
+  static String _waitWhy = 'Trakt asked Cinehades to wait';
 
   static void _block(Duration d, String why) {
     traktGate.blockFor(d);
@@ -552,7 +552,7 @@ class TraktTracker {
         if (_json(r) == null && r.body.trimLeft().startsWith('<')) {
           throw const TrackerRetryException('Trakt is checking the connection', after: Duration(minutes: 5));
         }
-        const why = "Trakt isn't accepting VyseTV right now";
+        const why = "Trakt isn't accepting Cinehades right now";
         _block(const Duration(hours: 1), why);
         throw const TrackerRetryException(why, after: Duration(hours: 1));
       case 404:

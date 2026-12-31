@@ -1,4 +1,4 @@
-// Stream info and the report card on a TV (2026-11-19): a tester ran the 111477 films VyseTV
+// Stream info and the report card on a TV (2026-11-19): a tester ran the 111477 films Cinehades
 // would not play in another app on the same TV and sent its diagnostics card; the user asked
 // for "that info panel thing inside the player too". docs/dpad/PLAN.md note 95 has the round.
 //

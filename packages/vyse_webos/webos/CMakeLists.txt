@@ -119,7 +119,7 @@ target_link_libraries(quickjs_c_bridge_plugin PRIVATE m Threads::Threads atomic)
 #   vyse_wlegl     the window the embedder draws into, whatever the TV's library is called
 #   vyse_fallback  what is looked for last: the description of exported windows, for TVs
 #                  whose library has none, and what the TV's own libraries ask the runtime
-#                  for that VyseTV's runtime lacks (std::future's futex waits)
+#                  for that Cinehades's runtime lacks (std::future's futex waits)
 #   vyse_sdl       the window the TV's media library asks SDL for (made part of the program)
 add_library(vyse_fallback SHARED "older/vyse_fallback.c")
 # (it uses two names of the TV's Wayland library, which is always loaded before it; it is

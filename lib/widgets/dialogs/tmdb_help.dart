@@ -19,7 +19,7 @@ import '../common.dart' show showToast;
 const tmdbKeyPage = 'https://www.themoviedb.org/settings/api';
 
 /// The interface's part of "Couldn't reach TMDB" (data/catalog/tmdb_reach.dart): the toast that
-/// says VyseTV turned Encrypted DNS on, and the box that offers a TMDB key of your own. Called by
+/// says Cinehades turned Encrypted DNS on, and the box that offers a TMDB key of your own. Called by
 /// the pages that ask TMDB (Home, Search, Discover) as they start; once is enough.
 void installTmdbHelp() => TmdbReach.handler ??= _onTrouble;
 
@@ -33,7 +33,7 @@ Future<void> _onTrouble(TmdbTrouble trouble) async {
     case TmdbTrouble.dnsOn:
       _toastUp = DateTime.now().add(const Duration(milliseconds: 4700));
       _toast(
-        const Text("Couldn't reach TMDB, so VyseTV now looks names up with Cloudflare 1.1.1.1 (Settings > Playback > Network)"),
+        const Text("Couldn't reach TMDB, so Cinehades now looks names up with Cloudflare 1.1.1.1 (Settings > Playback > Network)"),
         icon: Icons.dns_rounded,
         onTap: () {
           final nav = rootNavigatorKey.currentState;
@@ -83,7 +83,7 @@ void _toast(Widget message, {required IconData icon, VoidCallback? onTap}) {
   overlay.insert(probe);
 }
 
-/// Pressed the toast: what VyseTV turned on, and a way to turn it off again.
+/// Pressed the toast: what Cinehades turned on, and a way to turn it off again.
 Future<void> _showDnsOn(BuildContext context) => showDialog<void>(
   context: context,
   useRootNavigator: true,
@@ -96,8 +96,8 @@ Future<void> _showDnsOn(BuildContext context) => showDialog<void>(
     content: SizedBox(
       width: 400,
       child: Text(
-        "TMDB, where VyseTV looks up films and shows, didn't answer through your network's DNS, so VyseTV "
-        'turned on Encrypted DNS with Cloudflare 1.1.1.1. It finds TMDB and the other sites VyseTV uses privately, '
+        "TMDB, where Cinehades looks up films and shows, didn't answer through your network's DNS, so Cinehades "
+        'turned on Encrypted DNS with Cloudflare 1.1.1.1. It finds TMDB and the other sites Cinehades uses privately, '
         "and your network's DNS still answers for its own devices.\n\n"
         'You can change it any time in Settings > Playback > Network.',
         style: TextStyle(color: VyseColors.textDim, height: 1.5),
@@ -122,7 +122,7 @@ Future<void> _showDnsOn(BuildContext context) => showDialog<void>(
   ),
 );
 
-/// TMDB still doesn't answer (or no longer takes VyseTV's key, [refused]): says so, and takes a
+/// TMDB still doesn't answer (or no longer takes Cinehades's key, [refused]): says so, and takes a
 /// free TMDB key of your own right here (checked with TMDB, then used for everything, as one
 /// added in Settings > Addons > TMDB key). A link to where the key is had; on a TV a QR code of
 /// it, and a way to paste the key on your phone instead (Edit on your phone). True: a key was
@@ -209,8 +209,8 @@ class _TmdbKeyHelpState extends State<TmdbKeyHelp> {
     final tv = tvLook;
     final dim = TextStyle(color: VyseColors.textDim, height: 1.45, fontSize: tv ? 15 : 14);
     final why = widget.refused
-        ? "VyseTV finds films and shows on TMDB (themoviedb.org), and TMDB has stopped taking VyseTV's own key. A free key of your own fixes that."
-        : 'VyseTV finds films and shows on TMDB (themoviedb.org), and your network isn\'t letting it through'
+        ? "Cinehades finds films and shows on TMDB (themoviedb.org), and TMDB has stopped taking Cinehades's own key. A free key of your own fixes that."
+        : 'Cinehades finds films and shows on TMDB (themoviedb.org), and your network isn\'t letting it through'
               '${TmdbReach.switchedDns || EncryptedDns.on ? ', even with Encrypted DNS on' : ''}. A free TMDB key of your own often gets through.';
     const how = 'Sign in at themoviedb.org, open Settings > API, and copy your API key or your API Read Access Token.';
 
@@ -287,7 +287,7 @@ class _TmdbKeyHelpState extends State<TmdbKeyHelp> {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            widget.refused ? "TMDB isn't taking VyseTV's key" : "Still can't reach TMDB",
+            widget.refused ? "TMDB isn't taking Cinehades's key" : "Still can't reach TMDB",
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
         ),

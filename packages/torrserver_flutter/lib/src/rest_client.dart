@@ -234,7 +234,7 @@ class TorrServerRestClient {
 
   /// Constructs the playable HTTP streaming URL for a given torrent and file index.
   ///
-  /// VyseTV: [name], the file's name, goes in the path (`/stream/<name>`, which the engine
+  /// Cinehades: [name], the file's name, goes in the path (`/stream/<name>`, which the engine
   /// answers the same as `/stream`): a player that tells a file's kind by its address (a Samsung
   /// TV's) sees `.mkv` or `.mp4` there.
   Uri streamUrl(String hash, {int fileIndex = 0, String? name}) {

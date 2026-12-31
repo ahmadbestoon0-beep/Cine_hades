@@ -7,19 +7,19 @@ import 'package:http/http.dart' as http;
 import '../net.dart';
 import 'tmdb_reach.dart';
 
-/// VyseTV's own TMDB key, used when you haven't added yours. Override it at build time with
+/// Cinehades's own TMDB key, used when you haven't added yours. Override it at build time with
 /// --dart-define=TMDB_API_KEY=...
 const builtInTmdbKey = String.fromEnvironment('TMDB_API_KEY', defaultValue: 'b3556f3b206e16f82df4d1f6fd4545e6');
 
 const _host = 'api.themoviedb.org';
 
 /// The key every TMDB request goes out with: your own from themoviedb.org when you added one on
-/// this device, VyseTV's otherwise. Yours is kept in the system keychain (never in plain
-/// settings, never synced to your VyseTV account).
+/// this device, Cinehades's otherwise. Yours is kept in the system keychain (never in plain
+/// settings, never synced to your Cinehades account).
 ///
 /// TMDB hands out two kinds, and both work: a v3 API key (32 letters and digits) goes in the
 /// address as `api_key`; a v4 API Read Access Token (a long one starting `eyJ`) goes in an
-/// `Authorization: Bearer` header. When TMDB stops taking yours, VyseTV's is used instead and
+/// `Authorization: Bearer` header. When TMDB stops taking yours, Cinehades's is used instead and
 /// [stale] says so, so nothing stops working.
 class TmdbKey {
   static const _storage = FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false));
@@ -30,7 +30,7 @@ class TmdbKey {
   /// A key of your own is saved on this device.
   static final own = ValueNotifier<bool>(false);
 
-  /// TMDB no longer takes your key (it said so this session): VyseTV's is used until you add a
+  /// TMDB no longer takes your key (it said so this session): Cinehades's is used until you add a
   /// new one.
   static final stale = ValueNotifier<bool>(false);
 
@@ -43,7 +43,7 @@ class TmdbKey {
     own.value = _own != null;
   }
 
-  /// The key requests go out with: yours, or VyseTV's when none is saved or TMDB no longer
+  /// The key requests go out with: yours, or Cinehades's when none is saved or TMDB no longer
   /// takes yours.
   static String get current => _own != null && !stale.value ? _own! : builtInTmdbKey;
 
@@ -66,9 +66,9 @@ class TmdbKey {
   }
 
   /// TMDB's v3 API at [path] ('/movie/5') with [query], asked with [current]. When TMDB refuses
-  /// your key, the same is asked again with VyseTV's, and [stale] is set.
+  /// your key, the same is asked again with Cinehades's, and [stale] is set.
   ///
-  /// A request that gets no answer at all, and VyseTV's key refused, are told to [TmdbReach]
+  /// A request that gets no answer at all, and Cinehades's key refused, are told to [TmdbReach]
   /// (which may turn Encrypted DNS on, or offer a key of your own: tmdb_reach.dart).
   static Future<http.Response> get(String path, {Map<String, String> query = const {}, Duration timeout = const Duration(seconds: 15)}) async {
     final uri = Uri.https(_host, '/3$path', query.isEmpty ? null : query);
@@ -128,7 +128,7 @@ class TmdbKey {
     return true;
   }
 
-  /// Forgets your key: VyseTV's is used again.
+  /// Forgets your key: Cinehades's is used again.
   static Future<void> remove() async {
     _own = null;
     try {

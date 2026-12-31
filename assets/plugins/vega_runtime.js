@@ -193,7 +193,7 @@ var __cheerioLib = (function(){var __c=(()=>{var U0=Object.create;var Wu=Object.
 ; return __c; })();
 
 // Runs a Vega provider (its catalog/posts/meta/episodes/stream modules)
-// as a VyseTV plugin. VyseTV asks a plugin `getStreams(query)`; a Vega provider answers it by being browsed:
+// as a Cinehades plugin. Cinehades asks a plugin `getStreams(query)`; a Vega provider answers it by being browsed:
 //   search the site for the title -> read the page (meta) -> pick the movie link or the season/episode -> stream.
 // Needs, defined before this file: __axiosLib (real axios), __cheerioLib (real cheerio), the polyfills, and the
 // plugin globals `http`, `searchQueries`, `rankMatches` (assets/plugins/helpers.js).
@@ -305,7 +305,7 @@ var __vega = (function () {
   };
   var ctx = {
     axios: __axiosLib, cheerio: __cheerioLib, Crypto: {}, commonHeaders: commonHeaders, getBaseUrl: getBaseUrl, kvStore: kvStore,
-    openWebView: async function () { throw new Error('this provider needs a browser challenge, which VyseTV cannot run'); },
+    openWebView: async function () { throw new Error('this provider needs a browser challenge, which Cinehades cannot run'); },
     getCookies: async function () { return {}; }
   };
   function awaiter(thisArg, _arguments, P, generator) {
@@ -426,7 +426,7 @@ async function __vegaResolve(links, tv) {
   return out.slice(0, 12);
 }
 
-// ── browsing the provider, the way VyseTV browses a Stremio addon ──
+// ── browsing the provider, the way Cinehades browses a Stremio addon ──
 // Its catalogs and genres are read when it is installed (from its catalog module, by the app); these
 // answer for one page of a catalog or a search, a title's details, and its own titles' streams. A
 // title goes by its page's link; an episode by `<link>|<season>|<episode>`.

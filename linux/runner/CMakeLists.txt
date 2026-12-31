@@ -9,7 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
-  # VyseTV: game controllers (lib/dpad/gamepad.dart)
+  # Cinehades: game controllers (lib/dpad/gamepad.dart)
   "gamepads.cc"
   # The player (linux/runner/mpv)
   "mpv/mpv_player.cc"
@@ -17,7 +17,7 @@ add_executable(${BINARY_NAME}
   "mpv/plane_render_executor.cc"
   "mpv/screensaver_inhibit.cc"
   "mpv/wayland_video_surface.cc"
-  # VyseTV: X11 sessions, where upstream's Wayland plane is refused
+  # Cinehades: X11 sessions, where upstream's Wayland plane is refused
   "mpv/vyse_texture_fallback.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )

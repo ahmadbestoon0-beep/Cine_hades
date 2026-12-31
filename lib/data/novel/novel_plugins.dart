@@ -68,7 +68,7 @@ class NovelFilterField {
   final List<NovelFilterOption> options;
 }
 
-/// Bridge between LNReader / Tadami JS novel plugins and VyseTV's UI.
+/// Bridge between LNReader / Tadami JS novel plugins and Cinehades's UI.
 abstract final class NovelPlugins {
   /// For tests: the sources there are, in place of the installed plugin repositories.
   @visibleForTesting

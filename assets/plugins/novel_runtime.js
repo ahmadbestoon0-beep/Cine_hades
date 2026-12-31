@@ -1,4 +1,4 @@
-// LNReader v3 / Tadami CommonJS plugin runtime for VyseTV (loaded after vega_runtime.js).
+// LNReader v3 / Tadami CommonJS plugin runtime for Cinehades (loaded after vega_runtime.js).
 (function () {
   if (globalThis.__novelRuntimeLoaded) return;
   globalThis.__novelRuntimeLoaded = true;

@@ -65,7 +65,7 @@ import java.security.MessageDigest
 task downloadTorrServerBinaries {
     doLast {
         def version = "0.0.8"
-        // VyseTV: the release archives ship inside the package (binaries/), so builds never download
+        // Cinehades: the release archives ship inside the package (binaries/), so builds never download
         def localBin = System.getenv("TORRSERVER_FLUTTER_LOCAL_BINARIES") ?: file("../binaries").absolutePath
         def jniDir = file("src/main/jniLibs")
         def versionMarker = file("${jniDir}/.version")

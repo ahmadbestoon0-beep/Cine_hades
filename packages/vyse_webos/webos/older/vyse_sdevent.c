@@ -1,4 +1,4 @@
-// VyseTV on an older webOS: the event loop LG's Flutter embedder runs on.
+// Cinehades on an older webOS: the event loop LG's Flutter embedder runs on.
 //
 // The embedder's main loop is systemd's "sd-event" (ten functions of libsystemd). webOS 5 and
 // later have that library; webOS 4 has no libsystemd at all, so there the app could not even

@@ -30,7 +30,7 @@ set(TORRSERVER_ZIP_NAME "torrserver-windows-amd64.zip")
 set(TORRSERVER_BIN_NAME "torrserver-windows-amd64.exe")
 set(TORRSERVER_DEST_NAME "torrserver.exe")
 set(LOCAL_BIN_DIR "$ENV{TORRSERVER_FLUTTER_LOCAL_BINARIES}")
-# VyseTV: the release archives ship inside the package (binaries/), so builds never download
+# Cinehades: the release archives ship inside the package (binaries/), so builds never download
 if(NOT LOCAL_BIN_DIR)
   set(LOCAL_BIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../binaries")
 endif()

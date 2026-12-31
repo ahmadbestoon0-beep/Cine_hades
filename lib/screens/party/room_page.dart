@@ -213,7 +213,7 @@ class _RoomPageState extends State<RoomPage> {
   static void _tellOthers() => WidgetsBinding.instance.addPostFrameCallback((_) => RoomPage._openChanged.value++);
 
   Future<void> _joinVoice() async {
-    // (an LG TV joins through VyseTV's own listening client, lib/data/party/voice_lg.dart; a
+    // (an LG TV joins through Cinehades's own listening client, lib/data/party/voice_lg.dart; a
     // package built without it has no voice. A Samsung TV has Samsung's WebRTC, added by
     // tool/tizen/stage.py; an Apple TV the iPhone's, compiled into the app for tvOS 17. A TV with
     // no microphone listens: Voice.noMic)

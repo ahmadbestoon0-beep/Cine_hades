@@ -176,7 +176,7 @@ class BinaryLocator {
     final candidateNames = _getCandidateFilenames();
     for (final name in candidateNames) {
       final file = File(p.join(dir.path, name));
-      // VyseTV: a real engine only. The macOS pod leaves an empty placeholder when it
+      // Cinehades: a real engine only. The macOS pod leaves an empty placeholder when it
       // was installed without network; taking that for the engine would stop the
       // fetch-on-first-use below from ever running.
       if (await file.exists() && await file.length() > 0) {
@@ -198,7 +198,7 @@ class BinaryLocator {
         'TorrServer.exe',
       ];
     } else if (Platform.isLinux) {
-      // VyseTV: a 32-bit ARM Linux (an LG webOS TV) takes the arm7 build and no other
+      // Cinehades: a 32-bit ARM Linux (an LG webOS TV) takes the arm7 build and no other
       if (arch == 'arm7') return ['torrserver-linux-arm7', 'TorrServer-linux-arm7', 'torrserver', 'TorrServer'];
       return [
         'torrserver-linux-$arch',
@@ -242,7 +242,7 @@ class BinaryLocator {
     } else if (version.contains('armv7') || version.contains('arm7')) {
       return 'arm7';
     } else if (Platform.isLinux && version.contains('linux_arm"')) {
-      // VyseTV: Dart names 32-bit ARM Linux "linux_arm" (64-bit is "linux_arm64", taken above)
+      // Cinehades: Dart names 32-bit ARM Linux "linux_arm" (64-bit is "linux_arm64", taken above)
       return 'arm7';
     } else if (version.contains('ia32') ||
         (version.contains('x86') && !version.contains('x64'))) {

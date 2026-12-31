@@ -6,7 +6,7 @@ import 'source_settings.dart';
 import 'virgil.dart';
 
 /// Your Virgil Search account on this device: the session its sign-in came back with, in
-/// the system keychain (never in plain settings, never synced to your VyseTV account),
+/// the system keychain (never in plain settings, never synced to your Cinehades account),
 /// and what follows from having one: the Virgil source can be asked. The password used to
 /// sign in is not kept anywhere — only the session it earned is.
 class Virgil {

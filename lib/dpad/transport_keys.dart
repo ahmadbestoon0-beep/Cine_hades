@@ -1,5 +1,5 @@
 // From upstream (lib/focus/transport_keys.dart, GPL-3.0). Kept as upstream wrote it so the two can be
-// compared; anything changed for VyseTV is marked "VyseTV".
+// compared; anything changed for Cinehades is marked "Cinehades".
 import 'package:flutter/services.dart';
 
 /// A user transport intent. `play`/`pause` are *directed* — a remote with

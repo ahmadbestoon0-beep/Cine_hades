@@ -1,5 +1,5 @@
 // From upstream (lib/focus/dpad_navigator.dart, GPL-3.0). Kept as upstream wrote it so the two can be
-// compared; anything changed for VyseTV is marked "VyseTV".
+// compared; anything changed for Cinehades is marked "Cinehades".
 import 'dart:async';
 import 'dart:ui' as ui;
 

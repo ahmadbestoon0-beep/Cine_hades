@@ -1,4 +1,4 @@
-// A party's voice call on an LG TV, listening: VyseTV's own small LiveKit client.
+// A party's voice call on an LG TV, listening: Cinehades's own small LiveKit client.
 //
 // The app's voice calls are LiveKit over WebRTC (lib/data/party/voice.dart), and there is no
 // WebRTC library for an LG TV's 32-bit ARM, nor any microphone LG gives an app. So on LG the

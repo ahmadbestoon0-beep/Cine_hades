@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * VyseTV addition (not in upstream).
+ * Cinehades addition (not in upstream).
  *
  * Settings > Playback > Network > Encrypted DNS, for Media3. With a DNS-over-HTTPS server chosen
  * in the app (told before each open: [url]), a video's host is looked up with that server and the
@@ -136,7 +136,7 @@ internal object EncryptedDns {
 }
 
 /**
- * VyseTV addition (not in upstream).
+ * Cinehades addition (not in upstream).
  *
  * Media3's HTTP stack with Encrypted DNS: at each open ([useFor]) a video fetched from its host
  * goes to OkHttp with the chosen server ([EncryptedDns]), and everything else, or everything with

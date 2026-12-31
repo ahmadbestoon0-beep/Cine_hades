@@ -38,7 +38,7 @@ class MediaBrowserPaths {
   /// replaces it; both need `userId` and `client` query parameters.
   ///
   /// The row is keyed `(userId, displayPreferencesId, client)`, so a value
-  /// written under VyseTV's own client name follows the user across devices and
+  /// written under Cinehades's own client name follows the user across devices and
   /// installs without touching the `emby` row that jellyfin-web and
   /// jellyfin-androidtv share.
   static String displayPreferences(String displayPreferencesId) => '/DisplayPreferences/${_id(displayPreferencesId)}';

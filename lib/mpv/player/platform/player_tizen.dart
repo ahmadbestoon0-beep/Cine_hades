@@ -1,4 +1,4 @@
-// VyseTV addition (not in upstream).
+// Cinehades addition (not in upstream).
 //
 // The player on a Samsung TV (Tizen): the TV's own media player.
 //

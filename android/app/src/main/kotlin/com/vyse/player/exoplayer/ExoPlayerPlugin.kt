@@ -48,7 +48,7 @@ class ExoPlayerPlugin :
   private var mpvCore: MpvPlayerCore? = null // MPV fallback player
   private var usingMpvFallback: Boolean = false
 
-  /** VyseTV: may a video ExoPlayer can't play be handed to MPV? Said by Flutter after each initialize. */
+  /** Cinehades: may a video ExoPlayer can't play be handed to MPV? Said by Flutter after each initialize. */
   @Volatile
   private var allowMpvFallback: Boolean = true
   private var fallbackInProgress: Boolean = false
@@ -295,12 +295,12 @@ class ExoPlayerPlugin :
         allowMpvFallback = call.argument<Boolean>("allow") ?: true
         result.success(null)
       }
-      // VyseTV: Settings > Playback > Video decoding (SoftwareVideo)
+      // Cinehades: Settings > Playback > Video decoding (SoftwareVideo)
       "setVideoDecoding" -> {
         SoftwareVideo.mode = call.argument<String>("mode") ?: SoftwareVideo.AUTO
         result.success(null)
       }
-      // VyseTV: Settings > Playback > Network > Encrypted DNS, from the next video (EncryptedDns)
+      // Cinehades: Settings > Playback > Network > Encrypted DNS, from the next video (EncryptedDns)
       "setEncryptedDns" -> {
         EncryptedDns.url = call.argument<String>("url") ?: ""
         result.success(null)
@@ -421,7 +421,7 @@ class ExoPlayerPlugin :
         }
         // Seed from this device's persisted calibration, falling back to the Dart perf-tier proxy.
         core.seedAssVideoLatencyFrames(assVideoLatencyFrames)
-        // VyseTV: the app sets `network-timeout` just before it opens a video, which on a
+        // Cinehades: the app sets `network-timeout` just before it opens a video, which on a
         // player's first video is before this core exists
         core.setNetworkPatience(pendingMpvProperties["network-timeout"])
         core.setVisible(false)
@@ -463,7 +463,7 @@ class ExoPlayerPlugin :
     val externalSubtitles = call.argument<List<Map<String, Any?>>>("externalSubtitles")
     // Server-reported frame rate for this item; -1 when the metadata did not carry one.
     val contentFrameRate = call.argument<Number>("contentFrameRate")?.toFloat() ?: -1f
-    // VyseTV: the app has a smaller quality of this video to go to, should its picture be too
+    // Cinehades: the app has a smaller quality of this video to go to, should its picture be too
     // big for this device's decoder (ExoPlayerCore.stepDownInsteadOfFallback)
     val lowerQuality = call.argument<Boolean>("lowerQuality") ?: false
 
@@ -491,7 +491,7 @@ class ExoPlayerPlugin :
     )
     terminalEventGeneration = null
     currentExternalSubtitles = request.externalSubtitles
-    openedAtMs = SystemClock.elapsedRealtime() // VyseTV: a hand-over says how long after this it came
+    openedAtMs = SystemClock.elapsedRealtime() // Cinehades: a hand-over says how long after this it came
 
     if (fallbackInProgress) {
       pendingOpen?.let(::completeSupersededOpen)
@@ -573,7 +573,7 @@ class ExoPlayerPlugin :
     options.add("secondary-sid=no")
     appendExternalSubtitleOptions(options, externalSubtitles)
     appendHttpHeaderOptions(options, headers)
-    // VyseTV: a stream through the app's relay: a piece that fails to open is asked again
+    // Cinehades: a stream through the app's relay: a piece that fails to open is asked again
     // (FFmpeg's default is to skip it), as PlayerNative does for the mpv engine
     if (uri.startsWith("http://127.0.0.1:") && uri.contains("/hls/")) options.add("demuxer-lavf-o-append=seg_max_retry=3")
     val optionsStr = options.joinToString(",")
@@ -1310,9 +1310,9 @@ class ExoPlayerPlugin :
       // events to the visible screen (Dart sets 'yes' for cover mode / zoom > 1)
       "sub-ass-force-margins" -> playerCore?.setAssForceMargins(value == "yes")
       "force-seekable" -> playerCore?.setForceSeekable(value == "yes")
-      // VyseTV: the picture's shape the viewer forced (16:9, 4:3, 21:9), mpv's own way of saying it
+      // Cinehades: the picture's shape the viewer forced (16:9, 4:3, 21:9), mpv's own way of saying it
       "video-aspect-override" -> playerCore?.setAspectOverride(value)
-      // VyseTV: how long the app has mpv wait for a link that sends nothing is how long ExoPlayer
+      // Cinehades: how long the app has mpv wait for a link that sends nothing is how long ExoPlayer
       // waits too (kept below with the rest, so a core started later is told as it starts)
       "network-timeout" -> playerCore?.setNetworkPatience(value)
     }
@@ -1369,11 +1369,11 @@ class ExoPlayerPlugin :
     channels.emitEvent(name, data)
   }
 
-  // VyseTV: what the hand-over is for, sent with "backend-switched" (ExoPlayerCore.fallbackKind).
+  // Cinehades: what the hand-over is for, sent with "backend-switched" (ExoPlayerCore.fallbackKind).
   private var fallbackKind: String = "error"
   private var fallbackReason: String = ""
 
-  // VyseTV: and for the app's report card: the same in full (ExoPlayerCore.fallbackDetail), how
+  // Cinehades: and for the app's report card: the same in full (ExoPlayerCore.fallbackDetail), how
   // long after the open it came, and what Media3 knew of the video as it gave it up.
   private var fallbackDetail: String = ""
   private var fallbackAfterMs: Long = 0L
@@ -1538,13 +1538,13 @@ class ExoPlayerPlugin :
       return true
     }
     if (!allowMpvFallback) {
-      // VyseTV: the hand-over to MPV is switched off: say it did not play (false), the player reports the error
+      // Cinehades: the hand-over to MPV is switched off: say it did not play (false), the player reports the error
       Log.i(TAG, "ExoPlayer cannot play this and the hand-over to MPV is off: $errorMessage")
       return false
     }
 
     val currentActivity = activity ?: return false
-    // VyseTV (read now: the core is disposed below)
+    // Cinehades (read now: the core is disposed below)
     fallbackKind = playerCore?.fallbackKind ?: "error"
     fallbackReason = errorMessage
     fallbackDetail = playerCore?.fallbackDetail?.takeIf { it.isNotEmpty() } ?: errorMessage

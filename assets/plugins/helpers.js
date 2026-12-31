@@ -1,4 +1,4 @@
-// VyseTV plugin helpers: global functions every plugin can call (the app loads this file before the plugin).
+// Cinehades plugin helpers: global functions every plugin can call (the app loads this file before the plugin).
 // Keep tools/helpers.js in the plugin repository identical: the test harness uses it.
 //
 //   searchQueries(query)            -> the strings to search a site for, best first

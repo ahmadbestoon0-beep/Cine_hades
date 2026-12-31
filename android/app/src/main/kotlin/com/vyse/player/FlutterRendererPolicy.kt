@@ -48,7 +48,7 @@ internal object FlutterRendererPolicy {
 }
 
 /**
- * VyseTV: the renderer picked by hand on an Android TV (Settings > Appearance > Interface,
+ * Cinehades: the renderer picked by hand on an Android TV (Settings > Appearance > Interface,
  * lib/data/app_settings.dart `device.renderer`: "" for [FlutterRendererPolicy]'s own choice,
  * "skia" or "impeller"). Read from the app's settings file before the engine starts, so a
  * change applies at the next start.

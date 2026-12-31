@@ -161,7 +161,7 @@ void main() {
       }
     });
 
-    test('repo.json: one stream plugin in VyseTV\'s own format', () {
+    test('repo.json: one stream plugin in Cinehades\'s own format', () {
       final text = read('repo-json/repo.json');
       expect(isPluginRepo(jsonDecode(text)), isTrue);
       final r = parseRepoFile(text, _url('repo-json/repo.json'));
@@ -367,7 +367,7 @@ void main() {
     test('scraper list: streams for a TMDB film, catalogs, paging, search, details, its own titles', () async {
       final url = _url('scraper-list/manifest.json');
       final info = await PluginRepos.install(url);
-      // a film from VyseTV's own catalog (TMDB): found on the Archive by title and year
+      // a film from Cinehades's own catalog (TMDB): found on the Archive by title and year
       final hits = await PluginRepos.find(url, _filmQuery(tmdb: 3085, imdb: 'tt0032599', title: 'His Girl Friday', year: 1940));
       expect(hits, isNotEmpty, reason: _log());
       expect(hits.first.stream.url, startsWith('https://archive.org/download/'));
