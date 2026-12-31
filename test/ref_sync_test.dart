@@ -98,6 +98,30 @@ void main() {
       expect(result.matched, greaterThan(reference.length ~/ 2));
     });
 
+    test('a file timed independently, line by line, still syncs by rhythm', () {
+      // another language, another translator: the same dialogue, but every line's
+      // start was placed by hand up to 0.6 s away from where the reference puts it —
+      // too loose for the close timings fit, so the rhythm fit has to carry it.
+      final reference = _irregularFilm(41);
+      final rnd = Random(7);
+      final current = [
+        for (var i = 0; i < reference.length; i++)
+          (reference[i].$1 + 12.4 + (rnd.nextDouble() * 2 - 1) * .6, reference[i].$2 + 12.4, 'Completely other words $i'),
+      ];
+      final result = syncWithReference(current, reference);
+      expect(result, isNotNull);
+      final mid = reference[reference.length ~/ 2];
+      expect(result!.map.filmAt(mid.$1 + 12.4), closeTo(mid.$1, 1.2));
+      final late = reference[reference.length - 20];
+      expect(result.map.filmAt(late.$1 + 12.4), closeTo(late.$1, 1.2));
+    });
+
+    test('a different title does not sync even by rhythm', () {
+      final reference = _irregularFilm(41);
+      final current = _irregularFilm(43, words: 'Other');
+      expect(syncWithReference(current, reference), isNull);
+    });
+
     test('a different title’s lines match nothing and change nothing', () {
       // another film entirely: other words, other timings (the auto-sync suite’s
       // unclear shape: two different Random films, one as each side).

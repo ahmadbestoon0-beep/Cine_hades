@@ -176,10 +176,12 @@ const _knownSpeeds = [0.95904, 1.04271, 0.999, 1.001, 0.96, 1.04167];
 
 /// Times [current] (the file in use) against [reference] (a subtitle that already fits
 /// the video). First by their matching lines, and when the two share no words to pair
-/// (another language, or the same lines worded differently) by their timings alone.
-/// Null when neither clearly fits — a different title, too little in common — in which
+/// (another language, or the same lines worded differently) by their timings alone —
+/// first the close fit, then the looser rhythm fit for two files timed independently.
+/// Null when none clearly fits — a different title, too little in common — in which
 /// case nothing should change.
-RefSyncResult? syncWithReference(List<RefCue> current, List<RefCue> reference) => _syncByWords(current, reference) ?? _syncByTiming(current, reference);
+RefSyncResult? syncWithReference(List<RefCue> current, List<RefCue> reference) =>
+    _syncByWords(current, reference) ?? _syncByTiming(current, reference) ?? _syncByRhythm(current, reference);
 
 /// The matching-lines fit: lines whose words occur in both files are paired, and the
 /// timing relation is fitted over those pairs (see the file's header).
@@ -326,5 +328,115 @@ RefSyncResult? _syncByTiming(List<RefCue> current, List<RefCue> reference) {
     pairs: current.length,
     span: end - starts.first,
     drift: map.parts.any((p) => p.$2 != 1.0),
+  );
+}
+
+/// First index in [a] (sorted) whose value is >= [t].
+int _lowerBound(List<double> a, double t) {
+  var lo = 0, hi = a.length;
+  while (lo < hi) {
+    final mid = (lo + hi) >> 1;
+    if (a[mid] < t) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+/// The lenient timings fit, last resort: two files timed independently (another
+/// language, another translator) disagree line by line by up to a second while saying
+/// the same dialogue — too much for [fitSubtitles]'s 0.3 s together-window, which
+/// judges a file against the video's own lines. Here the rough alignment is found from
+/// a histogram of start differences (per plausible speed), each line is paired with
+/// its nearest neighbour under it, and [_fit] does the rest. Accepted only when most
+/// lines of both files land together, tightly: a different title's starts fill the
+/// pairing window at random and fail that, however the histogram is searched.
+RefSyncResult? _syncByRhythm(List<RefCue> current, List<RefCue> reference) {
+  final cur = [for (final c in current) c.$1]..sort();
+  final ref = [for (final c in reference) c.$1]..sort();
+  if (cur.isEmpty || ref.isEmpty) return null;
+
+  ({double speed, double shift, List<_Pair> agreeing, int pairs})? best;
+  for (final rough in const [1.0, 25 / 23.976, 23.976 / 25, 24 / 23.976, 23.976 / 24, 1.001, 0.999]) {
+    // how far apart nearby starts are, in 0.25 s steps over +-180 s, smoothed
+    const bin = .25;
+    const reach = 180.0;
+    final size = ((2 * reach) / bin).round() + 1;
+    final h = List<int>.filled(size, 0);
+    for (final c in cur) {
+      final cs = c * rough;
+      var j = _lowerBound(ref, cs - reach);
+      while (j < ref.length && ref[j] <= cs + reach) {
+        final b = ((ref[j] - cs + reach) / bin).round();
+        if (b >= 0 && b < size) h[b]++;
+        j++;
+      }
+    }
+    var peak = 0;
+    var peakScore = -1;
+    for (var k = 0; k < size; k++) {
+      var t = 0;
+      for (var q = -2; q <= 2; q++) {
+        final x = k + q;
+        if (x >= 0 && x < size) t += h[x] * (5 - q.abs());
+      }
+      if (t > peakScore) {
+        peakScore = t;
+        peak = k;
+      }
+    }
+    final shift0 = -reach + peak * bin;
+    final pairs = <_Pair>[];
+    for (final c in cur) {
+      final t = c * rough + shift0;
+      final j = _lowerBound(ref, t);
+      double? near;
+      for (final cand in [if (j < ref.length) ref[j], if (j > 0) ref[j - 1]]) {
+        if ((cand - t).abs() <= 1.0 && (near == null || (cand - t).abs() < (near - t).abs())) near = cand;
+      }
+      if (near != null) pairs.add((cur: c, ref: near));
+    }
+    final got = _fit(pairs);
+    if (got == null) continue;
+    final matched = got.agreeing.length;
+    if (best == null || matched > best.agreeing.length || (matched == best.agreeing.length && (got.speed - 1).abs() < (best.speed - 1).abs())) {
+      best = (speed: got.speed, shift: got.shift, agreeing: got.agreeing, pairs: pairs.length);
+    }
+  }
+  if (best == null) return null;
+  final matched = best.agreeing.length;
+  if (matched < 6) return null;
+  final smaller = cur.length < ref.length ? cur.length : ref.length;
+  if (matched < smaller * .8) return null;
+
+  // The evidence, recounted under the fitted line: how far off the landed lines are,
+  // and how many land close, not merely within the pairing window.
+  final residuals = <double>[];
+  var tight = 0;
+  for (final c in cur) {
+    final t = c * best.speed + best.shift;
+    final j = _lowerBound(ref, t);
+    double? near;
+    for (final cand in [if (j < ref.length) ref[j], if (j > 0) ref[j - 1]]) {
+      if ((cand - t).abs() <= 1.0 && (near == null || (cand - t).abs() < (near - t).abs())) near = cand;
+    }
+    if (near != null) {
+      final r = (near - t).abs();
+      residuals.add(r);
+      if (r <= .5) tight++;
+    }
+  }
+  if (residuals.isEmpty || _median(residuals) > .45 || tight < cur.length * .57) return null;
+  final xs = [for (final p in best.agreeing) p.cur];
+  final span = xs.reduce((a, b) => a > b ? a : b) - xs.reduce((a, b) => a < b ? a : b);
+  if (span < 180) return null;
+  return RefSyncResult(
+    map: SyncMap([(0.0, best.speed, best.shift)]),
+    matched: matched,
+    pairs: best.pairs,
+    span: span,
+    drift: best.speed != 1.0,
   );
 }

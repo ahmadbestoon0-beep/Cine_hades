@@ -684,6 +684,12 @@ StreamSource _toSource(FoundStream f, String name) {
     for (final q in f.qualities) {
       StreamProxy.instance.useHeaders(q.url, f.headers);
     }
+    if (f.carryToken) {
+      StreamProxy.instance.carryToken(f.url);
+      for (final q in f.qualities) {
+        StreamProxy.instance.carryToken(q.url);
+      }
+    }
   }
   return StreamSource(
     url: f.url,

@@ -96,6 +96,11 @@ String _vsCfg(Map<String, dynamic> cfg, String key) {
   return v is String ? v : '';
 }
 
+/// A minted token by its shape: a JWT (base64url, so it opens with eyJ) of real
+/// length. Error pages and rate-limit apologies are shorter and plainer; stamping one
+/// of those would only break the link, so they are not accepted as tokens.
+bool _vsLooksJwt(String token) => token.startsWith('eyJ') && token.length > 150 && !token.contains('<');
+
 /// A token out of a generate.php answer: a JSON field, else the trimmed text itself.
 String _vsParseToken(String text) {
   final t = text.trim();
@@ -532,6 +537,10 @@ Uint8List vidsrcChaChaBlock(List<int> key, List<int> nonce, int counter) => _vsC
 @visibleForTesting
 Future<List<String>> vidsrcStreamUrls(dynamic streamJson, Map<String, String> headers) => _vsStreamUrls(streamJson, headers);
 
+/// Whether [token] is shaped like a minted JWT, for tests.
+@visibleForTesting
+bool vidsrcLooksJwt(String token) => _vsLooksJwt(token);
+
 /// vidsrcmov.js (vidsrc.sh / vidsrc.mov): the title's playlist URLs from VidSrc's servers,
 /// each stamped with its host's token and expanded to its master's qualities.
 Future<List<FoundStream>> vidsrcmov(FilmQuery q) async {
@@ -623,25 +632,35 @@ Future<List<FoundStream>> vidsrcmov(FilmQuery q) async {
     final genToken = genTokenRaw is String && genTokenRaw.isNotEmpty ? genTokenRaw : _vsCfg(cfg, 'apiToken');
     final tokenCache = <String, String>{};
 
+    // Minting is rate-limited (429s are routine there), so: a short pause before the
+    // first ask and between retries, the bare address first (what the site's player
+    // asks for itself), and only a JWT-shaped answer accepted at once — anything
+    // plainer is kept merely as a fallback while the other forms are tried.
     Future<String> hostToken(String origin) async {
       final cached = tokenCache[origin];
       if (cached != null) return cached;
       final attempts = <String>[
+        '$origin/generate.php',
         if (genToken.isNotEmpty) '$origin/generate.php?api_token=${Uri.encodeQueryComponent(genToken)}',
         '$origin/generate.php?id=${q.id}',
-        '$origin/generate.php',
       ];
       var token = '';
-      for (final url in attempts) {
-        try {
-          final text = await fetchText(url, headers: apiHeaders, timeout: const Duration(seconds: 6));
-          token = _vsParseToken(text);
-          // A real generate.php answer is a long-lived JWT; a short plain word is an
-          // error page being polite, and stamping that would only break the link.
-          if (token.length >= 8 && !token.contains(' ') && !token.contains('<')) break;
-          token = '';
-        } catch (_) {}
+      var fallback = '';
+      for (var round = 0; round < 3 && token.isEmpty; round++) {
+        await Future<void>.delayed(Duration(milliseconds: 800 * (round + 1)));
+        for (final url in attempts) {
+          try {
+            final text = await fetchText(url, headers: apiHeaders, timeout: const Duration(seconds: 6));
+            final got = _vsParseToken(text);
+            if (_vsLooksJwt(got)) {
+              token = got;
+              break;
+            }
+            if (fallback.isEmpty && got.length >= 8 && !got.contains(' ') && !got.contains('<')) fallback = got;
+          } catch (_) {}
+        }
       }
+      if (token.isEmpty) token = fallback;
       tokenCache[origin] = token;
       return token;
     }
@@ -694,6 +713,7 @@ Future<List<FoundStream>> vidsrcmov(FilmQuery q) async {
           type: type,
           headers: playbackHeaders,
           qualities: qualities,
+          carryToken: true,
         ),
       );
     }
