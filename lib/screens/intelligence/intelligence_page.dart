@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
@@ -441,6 +442,7 @@ class _IntelligencePageState extends State<IntelligencePage> {
               Pressable(
                 onTap: () {
                   thread.model = m;
+                  if (!thinkingLevelsFor(m).contains(thread.thinking)) thread.thinking = 'DEFAULT';
                   ChatStore.persist();
                   setLocal(() {});
                 },
@@ -505,6 +507,76 @@ class _IntelligencePageState extends State<IntelligencePage> {
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
               ),
             ]),
+            const _CtlLabel('Thinking level'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final level in ['DEFAULT', ...thinkingLevelsFor(thread.model)])
+                  Pressable(
+                    onTap: () {
+                      thread.thinking = level;
+                      ChatStore.persist();
+                      setLocal(() {});
+                    },
+                    builder: (context, hovered, _) {
+                      final selected = thread.thinking == level ||
+                          (level == 'DEFAULT' && !thinkingLevelsFor(thread.model).contains(thread.thinking));
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: selected ? VyseColors.accent.withValues(alpha: .16) : VyseColors.ink.withValues(alpha: hovered ? .1 : .05),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: selected ? VyseColors.accent.withValues(alpha: .45) : VyseColors.ink.withValues(alpha: .08)),
+                        ),
+                        child: Text(_levelName(level),
+                            style: TextStyle(
+                                fontSize: 12.5, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? VyseColors.text : VyseColors.textDim)),
+                      );
+                    },
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Deeper thinking = smarter, slower answers. Helium: minimal to x-high · Hydrogen: low to x-high · 3.8 Flash: low to high.',
+                  style: TextStyle(fontSize: 12, color: VyseColors.textFaint, height: 1.4)),
+            ),
+            const _CtlLabel('Tools'),
+            _ToolToggle(
+              icon: Icons.search_rounded,
+              title: 'Google Search',
+              sub: 'Live web answers — sources appear under the reply',
+              value: thread.useSearch,
+              onChanged: (v) {
+                thread.useSearch = v;
+                ChatStore.persist();
+                setLocal(() {});
+              },
+            ),
+            _ToolToggle(
+              icon: Icons.link_rounded,
+              title: 'URL context',
+              sub: 'The model can read web pages whose links you paste',
+              value: thread.useUrlContext,
+              onChanged: (v) {
+                thread.useUrlContext = v;
+                ChatStore.persist();
+                setLocal(() {});
+              },
+            ),
+            _ToolToggle(
+              icon: Icons.code_rounded,
+              title: 'Code execution',
+              sub: 'The model can run Python and show its work',
+              value: thread.useCodeExecution,
+              onChanged: (v) {
+                thread.useCodeExecution = v;
+                ChatStore.persist();
+                setLocal(() {});
+              },
+            ),
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 6),
               child: Text('Low for translation and facts, mid for writing stories. Keys rotate from Profile → Sources.',
@@ -570,6 +642,18 @@ class _Bubble extends StatelessWidget {
     final file = await ChatStore.saveToFile(thread, message);
     if (!context.mounted) return;
     showToast(context, Text('Saved to ${file.path}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
+  }
+
+  Future<void> _openSource(BuildContext context, GeminiSource s) async {
+    final url = Uri.tryParse(s.uri);
+    if (url == null) return;
+    final ok = await launchUrl(url, mode: LaunchMode.externalApplication).catchError((Object _) => false);
+    if (!ok && context.mounted) {
+      await Clipboard.setData(ClipboardData(text: s.uri));
+      if (context.mounted) {
+        showToast(context, const Text('Link copied', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.link_rounded);
+      }
+    }
   }
 
   Future<void> _copy(BuildContext context) async {
@@ -660,12 +744,68 @@ class _Bubble extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (m.thoughts.isNotEmpty && m.streaming) ...[
+              Text(m.thoughts,
+                  style: TextStyle(fontSize: 12.5, color: VyseColors.textFaint, fontStyle: FontStyle.italic, height: 1.45)),
+              const SizedBox(height: 8),
+            ],
+            if (m.thoughts.isNotEmpty && !m.streaming) ...[
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                collapsedIconColor: VyseColors.textFaint,
+                iconColor: VyseColors.accent,
+                title: Text('Thought process',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: VyseColors.textDim)),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SelectableText(m.thoughts,
+                        style: TextStyle(fontSize: 12.5, color: VyseColors.textDim, height: 1.45)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+            ],
             if (m.streaming && m.text.isEmpty)
               const Padding(padding: EdgeInsets.only(top: 8), child: _TypingDots())
             else if (m.streaming)
               Text('${m.text} ', style: const TextStyle(fontSize: 15, height: 1.5))
             else if (m.text.isNotEmpty)
               SelectableText(m.text, style: const TextStyle(fontSize: 15, height: 1.5)),
+            if (m.sources.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in m.sources)
+                    Pressable(
+                      onTap: () => _openSource(context, s),
+                      tooltip: s.uri,
+                      builder: (context, hovered, _) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: VyseColors.ink.withValues(alpha: .09)),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.link_rounded, size: 13, color: VyseColors.accent),
+                          const SizedBox(width: 5),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: Text(s.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: VyseColors.textDim)),
+                          ),
+                        ]),
+                      ),
+                    ),
+                ],
+              ),
+            ],
             if (m.error != null) ...[
               const SizedBox(height: 8),
               Text(m.error!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFF87171), height: 1.4)),
@@ -798,6 +938,42 @@ class _Sheet extends StatelessWidget {
             ]),
           ),
         ),
+      );
+}
+
+String _levelName(String level) => switch (level) {
+      'DEFAULT' => 'Default',
+      'MINIMAL' => 'Minimal',
+      'LOW' => 'Low',
+      'MEDIUM' => 'Medium',
+      'HIGH' => 'High',
+      'XHIGH' => 'X-High',
+      _ => level,
+    };
+
+/// One on/off tool in the chat settings, in the app's dress.
+class _ToolToggle extends StatelessWidget {
+  const _ToolToggle({required this.icon, required this.title, required this.sub, required this.value, required this.onChanged});
+  final IconData icon;
+  final String title;
+  final String sub;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(children: [
+          Icon(icon, size: 19, color: value ? VyseColors.accent : VyseColors.textDim),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+              Text(sub, style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint, height: 1.3)),
+            ]),
+          ),
+          Switch(value: value, activeTrackColor: VyseColors.accent, activeThumbColor: Colors.white, onChanged: onChanged),
+        ]),
       );
 }
 

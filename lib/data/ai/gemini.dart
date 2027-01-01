@@ -9,6 +9,26 @@ import 'gemini_keys.dart';
 /// The models Cinehades Intelligence offers, by the names they are picked with.
 const geminiModels = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
 
+/// A web source a grounded answer leaned on (Google Search / URL context).
+class GeminiSource {
+  const GeminiSource({required this.title, required this.uri});
+  final String title;
+  final String uri;
+}
+
+/// The thinking levels each offered model accepts on the GenerateContent API
+/// (uppercase enum values), from Google's thinking guide. Sending a level a
+/// model doesn't support (MINIMAL on Hydrogen or 3.8 Flash, XHIGH on 3.8
+/// Flash) is a 400, so the picker only ever offers these.
+const geminiThinkingLevels = <String, List<String>>{
+  'gemini-helium': ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH'],
+  'gemini-4-hydrogen': ['LOW', 'MEDIUM', 'HIGH', 'XHIGH'],
+  'gemini-3.8-flash': ['LOW', 'MEDIUM', 'HIGH'],
+};
+
+/// The thinking levels [model] accepts.
+List<String> thinkingLevelsFor(String model) => geminiThinkingLevels[model] ?? const ['LOW', 'MEDIUM', 'HIGH'];
+
 const _host = 'generativelanguage.googleapis.com';
 
 class GeminiHttpException implements Exception {
@@ -63,6 +83,24 @@ abstract final class GeminiClient {
       return r.statusCode == 200;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Every model name [key] may call (the models list, minus the `models/` prefix).
+  static Future<Set<String>> modelsForKey(String key) async {
+    try {
+      final r = await _http
+          .get(Uri.https(_host, '/v1beta/models'), headers: {'x-goog-api-key': key})
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode != 200) return const {};
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final list = (j['models'] as List?) ?? const [];
+      return {
+        for (final m in list)
+          if (m is Map<String, dynamic>) ((m['name'] as String?) ?? '').replaceFirst('models/', ''),
+      };
+    } catch (_) {
+      return const {};
     }
   }
 
@@ -159,7 +197,13 @@ abstract final class GeminiClient {
     required List<Map<String, dynamic>> contents,
     String? systemInstruction,
     double temperature = 0.7,
+    String? thinkingLevel,
+    bool useSearch = false,
+    bool useUrlContext = false,
+    bool useCodeExecution = false,
     required void Function(String fullText) onText,
+    void Function(String thoughts)? onThoughts,
+    void Function(List<GeminiSource> sources)? onSources,
     void Function(String status)? onStatus,
     bool Function()? cancelled,
   }) async {
@@ -177,7 +221,13 @@ abstract final class GeminiClient {
           contents,
           systemInstruction: systemInstruction,
           temperature: temperature,
+          thinkingLevel: thinkingLevel,
+          useSearch: useSearch,
+          useUrlContext: useUrlContext,
+          useCodeExecution: useCodeExecution,
           onText: onText,
+          onThoughts: onThoughts,
+          onSources: onSources,
           cancelled: cancelled,
         );
       } on GeminiCancelled {
@@ -193,12 +243,18 @@ abstract final class GeminiClient {
           onStatus?.call('A key was refused — switching to another key…');
           continue;
         }
-        if (e.status == 400 || e.status == 404) {
+        if (e.status == 404) {
           // The picked model is the only one ever asked — never a silent
           // downgrade to an older model. Say so plainly instead.
           throw GeminiHttpException(
             e.status,
-            "Model '$chosenModel' is not available to this key yet (${e.status}). It is the only model that will be asked — pick another model in the chat settings, or try a different key in Profile → Sources.",
+            "Model '$chosenModel' is not available to this key yet (404). It is the only model that will be asked — pick another model in the chat settings, or test the key in Profile → Sources to see which models it can use.",
+          );
+        }
+        if (e.status == 400) {
+          throw GeminiHttpException(
+            e.status,
+            "Gemini rejected that request (400): ${e.message} Check this model's chat settings (thinking level and tools differ per model).",
           );
         }
         rethrow;
@@ -213,7 +269,13 @@ abstract final class GeminiClient {
     List<Map<String, dynamic>> contents, {
     String? systemInstruction,
     required double temperature,
+    String? thinkingLevel,
+    bool useSearch = false,
+    bool useUrlContext = false,
+    bool useCodeExecution = false,
     required void Function(String fullText) onText,
+    void Function(String thoughts)? onThoughts,
+    void Function(List<GeminiSource> sources)? onSources,
     bool Function()? cancelled,
   }) async {
     final req = http.Request('POST', Uri.https(_host, '/v1beta/models/$model:streamGenerateContent', {'alt': 'sse'}));
@@ -227,13 +289,31 @@ abstract final class GeminiClient {
           ]
         },
       'contents': contents,
-      'generationConfig': {'temperature': temperature, 'maxOutputTokens': 16384},
+      'generationConfig': {
+        'temperature': temperature,
+        // The full single-request output a synchronous call can return: thinking
+        // tokens and answer share it, so a low cap truncates long work mid-thought.
+        'maxOutputTokens': 65536,
+        'thinkingConfig': {
+          'includeThoughts': true,
+          if (thinkingLevel != null) 'thinkingLevel': thinkingLevel,
+        },
+      },
+      if (useSearch || useUrlContext || useCodeExecution)
+        'tools': [
+          if (useSearch) {'google_search': <String, dynamic>{}},
+          if (useUrlContext) {'url_context': <String, dynamic>{}},
+          if (useCodeExecution) {'code_execution': <String, dynamic>{}},
+        ],
     });
     final res = await _http.send(req).timeout(const Duration(seconds: 60));
     if (res.statusCode != 200) {
       throw GeminiHttpException(res.statusCode, _problem(res.statusCode, await res.stream.bytesToString()));
     }
     final out = StringBuffer();
+    final thoughts = StringBuffer();
+    final sources = <GeminiSource>[];
+    final seenSources = <String>{};
     var rest = '';
     await for (final chunk in res.stream.transform(utf8.decoder)) {
       if (cancelled?.call() == true) throw const GeminiCancelled();
@@ -252,8 +332,31 @@ abstract final class GeminiClient {
           final parts = ((first?['content'] as Map<String, dynamic>?)?['parts'] as List?)?.cast<Map<String, dynamic>>();
           for (final p in parts ?? const <Map<String, dynamic>>[]) {
             final text = p['text'] as String?;
+            if (p['thought'] == true) {
+              if (text != null) thoughts.write(text);
+              continue;
+            }
             if (text != null) out.write(text);
+            // Code execution reports back as parts, not text: show the code it
+            // ran and what came out, right where they happened.
+            final code = (p['executableCode'] as Map<String, dynamic>?)?['code'] as String?;
+            if (code != null && code.isNotEmpty) out.write('\n\n```python\n$code\n```\n');
+            final result = (p['codeExecutionResult'] as Map<String, dynamic>?)?['output'] as String?;
+            if (result != null && result.isNotEmpty) out.write('\n> ${result.trim()}\n');
           }
+          // Grounded answers carry their web sources on the candidate: collect
+          // each new one once, in the order Google cites them.
+          final gm = first?['groundingMetadata'] as Map<String, dynamic>?;
+          var sourcesGrew = false;
+          for (final c in (gm?['groundingChunks'] as List?) ?? const []) {
+            final web = (c as Map<String, dynamic>)['web'] as Map<String, dynamic>?;
+            final uri = web?['uri'] as String?;
+            if (uri == null || !seenSources.add(uri)) continue;
+            sources.add(GeminiSource(title: (web?['title'] as String?) ?? uri, uri: uri));
+            sourcesGrew = true;
+          }
+          if (thoughts.isNotEmpty) onThoughts?.call(thoughts.toString());
+          if (sourcesGrew) onSources?.call(List<GeminiSource>.unmodifiable(sources));
           onText(out.toString());
         } catch (_) {
           // a partial line or a keep-alive: the next chunk completes it

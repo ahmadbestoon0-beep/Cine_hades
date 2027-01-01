@@ -24,11 +24,26 @@ class ChatAttachment {
 }
 
 class ChatMessage {
-  ChatMessage({required this.role, this.text = '', List<ChatAttachment>? attachments, this.streaming = false, this.error});
+  ChatMessage({
+    required this.role,
+    this.text = '',
+    List<ChatAttachment>? attachments,
+    this.streaming = false,
+    this.error,
+    this.thoughts = '',
+    List<GeminiSource>? sources,
+  })  : attachments = attachments ?? [],
+        sources = sources ?? [];
   final String role; // 'user' | 'model'
   String text;
   final List<ChatAttachment> attachments;
   bool streaming;
+
+  /// The model's thought summary for this answer (shown collapsed, AI-Studio style).
+  String thoughts;
+
+  /// Web sources a grounded answer leaned on, in citation order.
+  List<GeminiSource> sources;
 
   /// Set when this answer failed (shown under the bubble, nothing hidden).
   String? error;
@@ -38,12 +53,20 @@ class ChatMessage {
         't': error != null ? text : text,
         if (error != null) 'e': error,
         'a': [for (final a in attachments) a.toJson()],
+        if (thoughts.isNotEmpty) 'th': thoughts,
+        if (sources.isNotEmpty)
+          'src': [for (final s in sources) [s.title, s.uri]],
       };
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
         role: j['r'] as String? ?? 'user',
         text: j['t'] as String? ?? '',
         error: j['e'] as String?,
         attachments: [for (final a in (j['a'] as List?)?.cast<Map<String, dynamic>>() ?? const []) ChatAttachment.fromJson(a)],
+        thoughts: j['th'] as String? ?? '',
+        sources: [
+          for (final s in (j['src'] as List?) ?? const [])
+            if (s is List && s.length >= 2) GeminiSource(title: '${s[0]}', uri: '${s[1]}'),
+        ],
       );
 }
 
@@ -54,6 +77,10 @@ class ChatThread {
     this.model = 'gemini-helium',
     this.system = '',
     this.temperature = 0.7,
+    this.thinking = 'DEFAULT',
+    this.useSearch = false,
+    this.useUrlContext = false,
+    this.useCodeExecution = false,
     List<ChatMessage>? messages,
     DateTime? updatedAt,
   })  : messages = messages ?? [],
@@ -64,6 +91,13 @@ class ChatThread {
   String model;
   String system;
   double temperature;
+
+  /// 'DEFAULT' (the model's own level is used) or an uppercase thinking level:
+  /// MINIMAL/LOW/MEDIUM/HIGH/XHIGH, valid only where the model accepts it.
+  String thinking;
+  bool useSearch;
+  bool useUrlContext;
+  bool useCodeExecution;
   final List<ChatMessage> messages;
   DateTime updatedAt;
 
@@ -73,6 +107,10 @@ class ChatThread {
         'model': model,
         'system': system,
         'temp': temperature,
+        'think': thinking,
+        'gsearch': useSearch,
+        'gurl': useUrlContext,
+        'gcode': useCodeExecution,
         'at': updatedAt.millisecondsSinceEpoch,
         'm': [for (final m in messages) m.toJson()],
       };
@@ -82,6 +120,10 @@ class ChatThread {
         model: j['model'] as String? ?? 'gemini-helium',
         system: j['system'] as String? ?? '',
         temperature: (j['temp'] as num?)?.toDouble() ?? 0.7,
+        thinking: j['think'] as String? ?? 'DEFAULT',
+        useSearch: j['gsearch'] as bool? ?? false,
+        useUrlContext: j['gurl'] as bool? ?? false,
+        useCodeExecution: j['gcode'] as bool? ?? false,
         messages: [for (final m in (j['m'] as List?)?.cast<Map<String, dynamic>>() ?? const []) ChatMessage.fromJson(m)],
         updatedAt: DateTime.fromMillisecondsSinceEpoch((j['at'] as num?)?.toInt() ?? 0),
       );
@@ -211,8 +253,24 @@ abstract final class ChatStore {
             contents: contents,
             systemInstruction: thread.system,
             temperature: thread.temperature,
+            thinkingLevel: thinkingLevelsFor(thread.model).contains(thread.thinking) ? thread.thinking : null,
+            useSearch: thread.useSearch,
+            useUrlContext: thread.useUrlContext,
+            useCodeExecution: thread.useCodeExecution,
             onText: (t) {
               answer.text = t;
+              _touch(thread);
+              tick.value++;
+              _save();
+            },
+            onThoughts: (t) {
+              answer.thoughts = t;
+              _touch(thread);
+              tick.value++;
+              _save();
+            },
+            onSources: (s) {
+              answer.sources = List<GeminiSource>.from(s);
               _touch(thread);
               tick.value++;
               _save();
