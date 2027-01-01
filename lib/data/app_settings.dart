@@ -44,6 +44,11 @@ const appThemes = [
   AppTheme('solar-ember', 'Solar Ember', 'Warm charcoal, dying fire glow', Color(0xFFFF7A2F)),
   AppTheme('arctic-aurora', 'Arctic Aurora', 'Ice-slate night, aurora cyan', Color(0xFF3ED3FF)),
   AppTheme('royal-amethyst', 'Royal Amethyst', 'Deep plum dusk, violet royalty', Color(0xFFB983FF)),
+  AppTheme('liquid-glass', 'Liquid Glass', 'Special: the whole app in living glass', Color(0xFF7DD3FC)),
+  AppTheme('neon-cyberpunk', 'Cyberpunk Nights', 'Special: neon rain over a night city', Color(0xFFFF2BD6)),
+  AppTheme('aurora-sky', 'Aurora Sky', 'Special: northern lights, alive', Color(0xFF3DFFB5)),
+  AppTheme('sakura-drift', 'Sakura Drift', 'Special: petals on a warm dusk', Color(0xFFFF8FAB)),
+  AppTheme('starfield', 'Starfield', 'Special: drifting through deep space', Color(0xFFA5B4FC)),
 ];
 
 /// A saved preference you can listen to.
