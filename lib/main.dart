@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'core/accent.dart';
+import 'core/special_themes.dart';
 import 'data/account/account.dart';
 import 'data/account/account_sync.dart';
 import 'data/lan_sync/lan_bubble_sync.dart';
@@ -446,9 +447,13 @@ class VyseApp extends StatelessWidget {
                   ),
                 );
                 // themed looks (Christmas, Heaven, Hell, Cyberpunk, Aurora): a moving backdrop over everything, not on a TV
-                return GlassBehind(
-                  enabled: AppSettings.themeId.value == 'glass' && !tvLook,
-                  child: ChristmasBackdrop(theme: AppSettings.themeId.value, enabled: fxThemeIds.contains(AppSettings.themeId.value) && !tvLook, child: app),
+                return SpecialBackdrop(
+                  theme: AppSettings.themeId.value,
+                  enabled: specialThemeIds.contains(AppSettings.themeId.value) && !tvLook,
+                  child: GlassBehind(
+                    enabled: AppSettings.themeId.value == 'glass' && !tvLook,
+                    child: ChristmasBackdrop(theme: AppSettings.themeId.value, enabled: fxThemeIds.contains(AppSettings.themeId.value) && !tvLook, child: app),
+                  ),
                 );
               },
             ),

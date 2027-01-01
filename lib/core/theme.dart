@@ -11,6 +11,7 @@ import '../data/app_settings.dart';
 import 'christmas.dart';
 import 'platform/platform_detector.dart' show PlatformDetector;
 import 'tv_theme.dart';
+import 'special_themes.dart';
 
 /// The app's own colours, for the widgets that draw themselves (most of the app predates
 /// Material 3). They are a view of the [ColorScheme] in use ([use]): the theme picked in Settings >
@@ -121,7 +122,7 @@ String? get appFont => defaultTargetPlatform == TargetPlatform.windows ? 'Segoe 
 
 /// A see-through surface colour (Glass UI) laid over the dark page, so dialogs, sheets and menus
 /// stay readable; opaque colours are left as they are.
-Color solidOver(Color c) => c.a < 1 ? Color.alphaBlend(c, const Color(0xFF0C1225)) : c;
+Color solidOver(Color c) => c.a < 1 && AppSettings.theme.id != 'liquid-glass' ? Color.alphaBlend(c, const Color(0xFF0C1225)) : c;
 
 /// The colour scheme for [brightness]. Cinehades's own style ([glowScheme]): deep navy, the theme
 /// picked in Settings > Appearance in the accents. Solid: the theme seeds every colour, and the
@@ -263,7 +264,7 @@ ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? 
     useMaterial3: true,
     colorScheme: s,
     fontFamily: appFont,
-    scaffoldBackgroundColor: s.surface,
+    scaffoldBackgroundColor: brightness == Brightness.dark && specialThemeIds.contains(AppSettings.theme.id) ? Colors.transparent : s.surface,
     splashFactory: InkSparkle.splashFactory,
   );
   const pill = StadiumBorder();
@@ -313,7 +314,7 @@ ThemeData _classicTheme(ColorScheme s) {
     useMaterial3: true,
     // google_fonts 9 speaks material_ui's TextTheme, so take just the family (this also starts the download).
     fontFamily: GoogleFonts.inter().fontFamily,
-    scaffoldBackgroundColor: s.surface,
+    scaffoldBackgroundColor: s.brightness == Brightness.dark && specialThemeIds.contains(AppSettings.theme.id) ? Colors.transparent : s.surface,
     colorScheme: s,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,

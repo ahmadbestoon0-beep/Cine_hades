@@ -22,6 +22,7 @@ import '../../widgets/section_chrome.dart' show NetImage, GenreChip, GenreLegend
 import '../home/addon_home.dart' show NoMetadata, afterBuild;
 import '../profile/plugin_index_page.dart' show PluginIndexPage;
 import '../../widgets/star_rating.dart';
+import '../../data/catalog/imdb_rating.dart';
 
 /// One logical source/extension in Discover's top bar, grouping its feeds (e.g., Popular, Latest,
 /// Recently Uploaded) under a single pill instead of repeating the extension name per catalog.
@@ -1017,6 +1018,70 @@ class _Message extends StatelessWidget {
       );
 }
 
+/// A card with a little depth: it tips in perspective toward the pointer (or the
+/// pressing finger) and settles back when let go — the poster rack gains the feel
+/// of cases on a shelf. Visual only: taps and hovers still belong to the card inside.
+class _TiltCard extends StatefulWidget {
+  const _TiltCard({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_TiltCard> createState() => _TiltCardState();
+}
+
+class _TiltCardState extends State<_TiltCard> {
+  double _rx = 0, _ry = 0, _scale = 1;
+
+  void _tip(Offset local) {
+    final size = context.size;
+    if (size == null || size.width <= 0 || size.height <= 0) return;
+    final dx = (local.dx / size.width - .5) * 2;
+    final dy = (local.dy / size.height - .5) * 2;
+    setState(() {
+      _ry = dx.clamp(-1.0, 1.0) * .14;
+      _rx = -dy.clamp(-1.0, 1.0) * .12;
+    });
+  }
+
+  void _reset() => setState(() {
+        _rx = 0;
+        _ry = 0;
+        _scale = 1;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final m = Matrix4.identity()
+      ..setEntry(3, 2, 0.0016)
+      ..rotateX(_rx)
+      ..rotateY(_ry)
+      ..scaleByDouble(_scale, _scale, 1, 1);
+    return MouseRegion(
+      cursor: MouseCursor.defer,
+      onExit: (_) => _reset(),
+      child: Listener(
+        onPointerDown: (e) {
+          _tip(e.localPosition);
+          setState(() => _scale = 1.02);
+        },
+        onPointerMove: (e) {
+          if (e.kind == PointerDeviceKind.mouse) _tip(e.localPosition);
+        },
+        onPointerUp: (_) => _reset(),
+        onPointerCancel: (_) => _reset(),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          transform: m,
+          alignment: Alignment.center,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
 class _DiscoverCard extends StatelessWidget {
   const _DiscoverCard({required this.media, required this.showKind, this.named = false});
   final Media media;
@@ -1028,8 +1093,9 @@ class _DiscoverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tag = 'discover/${media.key}';
-    return OutlineCard(
-      label: media.title,
+    return _TiltCard(
+      child: OutlineCard(
+        label: media.title,
       onTap: () => openDetails(context, media, heroTag: tag),
       below: named ? CardName(title: media.title, detail: media.year ?? media.kind) : null,
       builder: (hovered) => Stack(fit: StackFit.expand, children: [
@@ -1058,8 +1124,17 @@ class _DiscoverCard extends StatelessWidget {
                   ),
           ),
         ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.center,
+              colors: [Color(0x14FFFFFF), Color(0x00FFFFFF)],
+            ),
+          ),
+        ),
         AnimatedOpacity(
-          opacity: hovered ? 1 : 0,
+          opacity: hovered ? 1 : .55,
           duration: const Duration(milliseconds: 200),
           child: const DecoratedBox(
             decoration: BoxDecoration(
@@ -1110,7 +1185,18 @@ class _DiscoverCard extends StatelessWidget {
               child: const Text('SERIES', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, letterSpacing: .4, color: Colors.white)),
             ),
           ),
+        if (ImdbRatings.showOf(media) != null)
+          Positioned(
+            top: 8,
+            right: 8,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999)),
+              child: StarRating(media: media, iconSize: 11, fontSize: 10.5, weight: FontWeight.w700),
+            ),
+          ),
       ]),
+      ),
     );
   }
 }
