@@ -42,6 +42,7 @@ import 'player_episodes.dart' show EpisodeStore;
 import 'player_page.dart';
 import '../profile/profile_page.dart';
 import '../../core/interface_scale.dart' show InterfaceScale;
+import '../../data/catalog/imdb_rating.dart';
 
 /// Streaming mode off: before a film or an episode plays, its sources from your Stremio addons,
 /// to pick one. Each source reads as its addon wrote it (the way Stremio shows them),

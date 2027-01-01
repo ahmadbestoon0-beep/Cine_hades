@@ -558,7 +558,7 @@ class StreamProxy {
       buf.add(chunk);
     }
     final all = buf.toBytes();
-    final video = all.length > cut ? all.subarray(cut) : all;
+    final video = all.length > cut ? all.sublist(cut) : all;
     final res = req.response;
     res.headers
       ..contentType = ContentType('video', 'mp2t')
@@ -579,7 +579,7 @@ class StreamProxy {
         ..statusCode = HttpStatus.partialContent
         ..headers.contentLength = end - range.$1
         ..headers.set(HttpHeaders.contentRangeHeader, 'bytes ${range.$1}-${end - 1}/${video.length}');
-      if (req.method != 'HEAD') res.add(video.subarray(range.$1, end));
+      if (req.method != 'HEAD') res.add(video.sublist(range.$1, end));
     }
     await res.close();
   }
