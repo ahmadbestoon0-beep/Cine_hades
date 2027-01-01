@@ -484,7 +484,7 @@ class _IntelligencePageState extends State<IntelligencePage> {
             ),
             const _CtlLabel('Temperature'),
             Row(children: [
-              const Text('Precise', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+              Text('Precise', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
               Expanded(
                 child: Slider(
                   value: thread.temperature,
@@ -499,7 +499,7 @@ class _IntelligencePageState extends State<IntelligencePage> {
                   onChangeEnd: (_) => ChatStore.persist(),
                 ),
               ),
-              const Text('Wild', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+              Text('Wild', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
               SizedBox(
                 width: 38,
                 child: Text(thread.temperature.toStringAsFixed(1),
