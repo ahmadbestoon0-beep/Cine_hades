@@ -92,7 +92,7 @@ List<_P> _ps(int n, int seed) {
 class _SpecialPainter extends CustomPainter {
   _SpecialPainter(this.time, this.theme) : super(repaint: time);
 
-  final ValueListenable<double> time;
+  final ValueNotifier<double> time;
   final String theme;
 
   late final _stars = _ps(90, 11);
@@ -270,7 +270,7 @@ class _SpecialPainter extends CustomPainter {
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(math.sin(t * (1.1 + p.a) + p.b * 6.28) * .9 + t * (p.a - .5) * .7);
-      _p.color = shades[i % shades.length].withValues(alpha: .5 + p.d * .4);
+      _p.color = shades[i % shades.length].withValues(alpha: .5 + p.b * .4);
       canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: s, height: s * 1.45), _p);
       canvas.restore();
     }
