@@ -45,6 +45,9 @@ NavigatorState besideRail(BuildContext context) {
   return AppShell.uncover() ?? nav;
 }
 
+/// Back to the first section (Home), like the system Back button on a tab.
+bool goHomeSection() => AppShell.goHome();
+
 class ShellRoute<T> extends PageRouteBuilder<T> {
   ShellRoute({required Widget child, super.settings})
       : super(

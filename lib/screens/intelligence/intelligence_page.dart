@@ -9,12 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../core/layout.dart';
+import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../data/ai/chat_store.dart';
 import '../../data/ai/gemini.dart';
 import '../../data/ai/gemini_keys.dart';
 import '../../widgets/common.dart';
-import '../../widgets/page_scrollbar.dart';
 
 /// Cinehades Intelligence: a chat of your own, in Cinehades's dress. It talks to
 /// Gemini with your keys from Profile → Sources (add several — answers rotate
@@ -245,6 +245,18 @@ class _IntelligencePageState extends State<IntelligencePage> {
   }
 
   Widget _topBar(ChatThread? thread) => Row(children: [
+        _RoundGlass(
+          icon: Icons.arrow_back_rounded,
+          tooltip: 'Back',
+          onTap: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              goHomeSection();
+            }
+          },
+        ),
+        const SizedBox(width: 10),
         _RoundGlass(icon: Icons.history_rounded, tooltip: 'Your chats', onTap: _openHistory),
         const SizedBox(width: 10),
         Expanded(
@@ -335,11 +347,11 @@ class _IntelligencePageState extends State<IntelligencePage> {
         ),
       );
 
-  Widget _messages(ChatThread thread) => PageScrollbar(
+  Widget _messages(ChatThread thread) => _FastScrollbar(
         controller: _scroll,
         child: ListView.builder(
           controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(2, 10, 2, 18),
+          padding: const EdgeInsets.fromLTRB(2, 10, 12, 18),
           itemCount: thread.messages.length,
           itemBuilder: (context, i) =>
               _Bubble(thread: thread, message: thread.messages[i], isLast: i == thread.messages.length - 1),
@@ -872,7 +884,15 @@ class _Bubble extends StatelessWidget {
       ),
     );
     if (kind == null || !context.mounted) return;
-    final file = await ChatStore.saveToFile(thread, message, ext: kind);
+    final File file;
+    try {
+      file = await ChatStore.saveToFile(thread, message, ext: kind);
+    } catch (_) {
+      if (!context.mounted) return;
+      showToast(context, const Text('Could not save the file here', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          icon: Icons.error_outline_rounded);
+      return;
+    }
     if (!context.mounted) return;
     showToast(context, Text('Saved to ${file.path}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         icon: Icons.check_circle_rounded);
@@ -1052,14 +1072,16 @@ class _Bubble extends StatelessWidget {
               const SizedBox(height: 8),
               Text(m.error!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFF87171), height: 1.4)),
             ],
-            if (!m.streaming && m.text.isNotEmpty) ...[
+            if (!m.streaming && (m.error != null ? isLast : m.text.isNotEmpty)) ...[
               const SizedBox(height: 6),
               Row(mainAxisSize: MainAxisSize.min, children: [
-                _MsgAction(icon: Icons.copy_rounded, label: 'Copy', onTap: () => _copy(context)),
-                const SizedBox(width: 8),
-                _MsgAction(icon: Icons.download_rounded, label: 'Save', onTap: () => _saveAsk(context)),
-                if (isLast) ...[
+                if (m.error == null) ...[
+                  _MsgAction(icon: Icons.copy_rounded, label: 'Copy', onTap: () => _copy(context)),
                   const SizedBox(width: 8),
+                  _MsgAction(icon: Icons.download_rounded, label: 'Save', onTap: () => _saveAsk(context)),
+                ],
+                if (isLast) ...[
+                  if (m.error == null) const SizedBox(width: 8),
                   _MsgAction(icon: Icons.refresh_rounded, label: 'Regenerate', onTap: () => ChatStore.retryLast(thread)),
                 ],
               ]),
@@ -1187,6 +1209,26 @@ class _Sheet extends StatelessWidget {
       );
 }
 
+/// The chat's own scrollbar: always visible and grabbable on every
+/// platform (phones included), so a long answer can be jumped through
+/// with a finger instead of swiped for minutes.
+class _FastScrollbar extends StatelessWidget {
+  const _FastScrollbar({required this.controller, required this.child});
+  final ScrollController controller;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scrollbar(
+        controller: controller,
+        thumbVisibility: true,
+        interactive: true,
+        thickness: 7,
+        radius: const Radius.circular(8),
+        thumbColor: VyseColors.accent.withValues(alpha: .65),
+        child: child,
+      );
+}
+
 String _fmtInt(int n) {
   final s = n.toString();
   final b = StringBuffer();
@@ -1294,7 +1336,7 @@ class _TextReaderPageState extends State<_TextReaderPage> {
           if (save != null) IconButton(tooltip: 'Save to Files', onPressed: save, icon: const Icon(Icons.download_rounded)),
         ],
       ),
-      body: PageScrollbar(
+      body: _FastScrollbar(
         controller: _scroll,
         child: SingleChildScrollView(
           controller: _scroll,

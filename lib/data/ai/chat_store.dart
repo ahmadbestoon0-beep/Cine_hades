@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -390,8 +391,24 @@ abstract final class ChatStore {
     }
   }
 
-  /// This thread as Gemini reads it: pictures small enough inline, everything else
-  /// uploaded through the Files API first.
+  /// Uploads through the Files API, walking the key pool until one key's
+  /// project takes the file.
+  static Future<String> _uploadWithKeys(List<int> bytes, ChatAttachment a) async {
+    final keys = GeminiKeys.keys.value;
+    Object? lastError;
+    for (var i = 0; i < (keys.isEmpty ? 1 : keys.length); i++) {
+      try {
+        return await GeminiClient.upload(GeminiClient.nextKey(), bytes, a.mime, a.name);
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw lastError ?? const GeminiHttpException(0, 'That file could not be uploaded.');
+  }
+
+  /// This thread as Gemini reads it: words travel as words (text files are
+  /// inlined, no Files API round trip), small pictures inline, and the rest
+  /// (video, audio, documents) uploaded through the Files API first.
   static Future<List<Map<String, dynamic>>> _contents(ChatThread thread) async {
     final out = <Map<String, dynamic>>[];
     for (final m in thread.messages) {
@@ -401,12 +418,18 @@ abstract final class ChatStore {
         final file = File(a.path);
         if (!await file.exists()) continue;
         final bytes = await file.readAsBytes();
-        if (a.isImage && bytes.length <= 18 * 1024 * 1024) {
+        final isText = a.mime.startsWith('text/') || a.mime == 'application/json';
+        if (isText && bytes.length <= 4 * 1024 * 1024) {
+          // Words travel as words: a subtitle or a pasted page is simply part
+          // of the message, readable by every key, with no upload to fail.
+          final text = utf8.decode(bytes, allowMalformed: true);
+          parts.add({'text': '--- file: ${a.name} ---\n$text\n--- end of ${a.name} ---'});
+        } else if (a.isImage && bytes.length <= 18 * 1024 * 1024) {
           parts.add({
             'inline_data': {'mime_type': a.mime, 'data': base64Encode(bytes)}
           });
         } else {
-          final uri = await GeminiClient.upload(GeminiClient.nextKey(), bytes, a.mime, a.name);
+          final uri = await _uploadWithKeys(bytes, a);
           parts.add({
             'file_data': {'file_uri': uri, 'mime_type': a.mime}
           });
@@ -421,19 +444,60 @@ abstract final class ChatStore {
     return out;
   }
 
+  static const _saveDirKey = 'intel.saveDir.v1';
+
+  /// The app's own exports folder (visible on Android, desktop and in the
+  /// iOS Files app under this app, thanks to UIFileSharingEnabled).
+  static Future<Directory> _docsExportsDir() async {
+    final docs = await getApplicationDocumentsDirectory();
+    final d = Directory('${docs.path}/intelligence');
+    if (!await d.exists()) await d.create(recursive: true);
+    return d;
+  }
+
+  /// Where saved answers go so they can be found again. Everywhere the app
+  /// folder is fine — except iOS, where people look in Files locations they
+  /// chose themselves: there the reader picks a folder once (remembered).
+  static Future<Directory> _exportsDir() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return _docsExportsDir();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      var picked = prefs.getString(_saveDirKey);
+      picked ??= await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose where saved answers go');
+      if (picked != null && picked.isNotEmpty) {
+        await prefs.setString(_saveDirKey, picked);
+        final d = Directory('$picked/intelligence');
+        if (!await d.exists()) await d.create(recursive: true);
+        return d;
+      }
+    } catch (_) {}
+    return _docsExportsDir();
+  }
+
   /// Writes one answer to a text file in Intelligence exports — only ever when the
   /// reader taps Save on it, never on its own. Returns the file (for the toast).
   static Future<File> saveToFile(ChatThread thread, ChatMessage m, {String ext = 'md'}) async {
-    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/intelligence');
-    if (!await dir.exists()) await dir.create(recursive: true);
     final safe = thread.title.replaceAll(RegExp(r'[^\w\- ]+'), '').trim().replaceAll(' ', '-').toLowerCase();
     final stamp = DateTime.now().toIso8601String().substring(0, 19).replaceAll(RegExp(r'[:T]'), '-');
-    final file = File('${dir.path}/${safe.isEmpty ? 'chat' : safe}-$stamp.$ext');
     // Markdown keeps the chat title header; text and subtitles are the words
     // alone, UTF-8, exactly as the model wrote them.
     final body = ext == 'md' ? '# ${thread.title}\n\n${m.text}\n' : '${m.text}\n';
-    await file.writeAsString(body, encoding: utf8, flush: true);
-    return file;
+    File target(Directory dir) => File('${dir.path}/${safe.isEmpty ? 'chat' : safe}-$stamp.$ext');
+    final file = target(await _exportsDir());
+    try {
+      await file.writeAsString(body, encoding: utf8, flush: true);
+      return file;
+    } catch (_) {
+      // A remembered iOS folder can lose access between launches: forget it
+      // and land in the app folder instead of failing the save.
+      try {
+        final p = await SharedPreferences.getInstance();
+        await p.remove(_saveDirKey);
+      } catch (_) {}
+      final fallback = target(await _docsExportsDir());
+      await fallback.writeAsString(body, encoding: utf8, flush: true);
+      return fallback;
+    }
   }
 }
 

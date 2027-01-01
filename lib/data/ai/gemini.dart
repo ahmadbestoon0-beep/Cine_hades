@@ -151,6 +151,7 @@ abstract final class GeminiClient {
           headers: {
             'x-goog-api-key': key,
             'X-Goog-Upload-Command': 'start',
+            'X-Goog-Upload-Protocol': 'resumable',
             'X-Goog-Upload-Header-Content-Length': '${bytes.length}',
             'X-Goog-Upload-Header-Content-Type': mime,
             'Content-Type': 'application/json',
@@ -162,7 +163,16 @@ abstract final class GeminiClient {
         .timeout(const Duration(seconds: 30));
     if (start.statusCode != 200) throw GeminiHttpException(start.statusCode, _problem(start.statusCode, start.body));
     final url = start.headers['x-goog-upload-url'];
-    if (url == null) throw const GeminiHttpException(0, 'Gemini did not give an upload address.');
+    if (url == null) {
+      // Some answers finalize in the start call itself: the file is already
+      // there, just without an upload address to post the bytes to.
+      try {
+        final f = (jsonDecode(start.body) as Map<String, dynamic>)['file'] as Map<String, dynamic>?;
+        final uri = f?['uri'] as String?;
+        if (uri != null && uri.isNotEmpty) return uri;
+      } catch (_) {}
+      throw GeminiHttpException(0, 'Gemini did not give an upload address (start answered ${start.statusCode}).');
+    }
     final up = await _http
         .post(
           Uri.parse(url),

@@ -128,6 +128,17 @@ class AppShell extends StatefulWidget {
   @override
   State<AppShell> createState() => _AppShellState();
 
+  /// Leaves the current section for Home, the way the system Back button does
+  /// from any tab. False when already home (or no shell is up).
+  static bool goHome() {
+    final s = _AppShellState._live;
+    if (s == null || !s.mounted) return false;
+    final home = NavLayout.visible.first.id;
+    if (s._current == home) return false;
+    s._go(home);
+    return true;
+  }
+
   /// For a page over the shell (the sources page, the player: they open on the app's own
   /// navigator) that opens a page belonging beside the rail: the navigator of the tab on screen,
   /// once what covers the shell has closed. Null when there's no shell.
