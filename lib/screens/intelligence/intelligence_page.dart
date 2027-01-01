@@ -894,6 +894,9 @@ class _Bubble extends StatelessWidget {
       return;
     }
     if (!context.mounted) return;
+    // iOS gets the real thing: the system share sheet with Save to Files.
+    if (await ChatStore.shareToFiles(file)) return;
+    if (!context.mounted) return;
     showToast(context, Text('Saved to ${file.path}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         icon: Icons.check_circle_rounded);
   }

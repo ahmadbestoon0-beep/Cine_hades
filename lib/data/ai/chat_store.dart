@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -444,8 +444,6 @@ abstract final class ChatStore {
     return out;
   }
 
-  static const _saveDirKey = 'intel.saveDir.v1';
-
   /// The app's own exports folder (visible on Android, desktop and in the
   /// iOS Files app under this app, thanks to UIFileSharingEnabled).
   static Future<Directory> _docsExportsDir() async {
@@ -455,23 +453,23 @@ abstract final class ChatStore {
     return d;
   }
 
-  /// Where saved answers go so they can be found again. Everywhere the app
-  /// folder is fine — except iOS, where people look in Files locations they
-  /// chose themselves: there the reader picks a folder once (remembered).
-  static Future<Directory> _exportsDir() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return _docsExportsDir();
+  /// Where saved answers are written first: the app exports folder. On iOS
+  /// that folder is also visible in Files (UIFileSharingEnabled), and the
+  /// share sheet (see [shareToFiles]) lets the reader file the copy anywhere.
+  static Future<Directory> _exportsDir() => _docsExportsDir();
+
+  /// On iOS, hands a saved file to the system share sheet, where the reader
+  /// taps "Save to Files" and chooses the place (iCloud Drive, On My
+  /// iPhone...). False anywhere else, or if the sheet could not be shown —
+  /// the file is already safely in the exports folder either way.
+  static Future<bool> shareToFiles(File file) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return false;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      var picked = prefs.getString(_saveDirKey);
-      picked ??= await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose where saved answers go');
-      if (picked != null && picked.isNotEmpty) {
-        await prefs.setString(_saveDirKey, picked);
-        final d = Directory('$picked/intelligence');
-        if (!await d.exists()) await d.create(recursive: true);
-        return d;
-      }
-    } catch (_) {}
-    return _docsExportsDir();
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Writes one answer to a text file in Intelligence exports — only ever when the
@@ -482,22 +480,10 @@ abstract final class ChatStore {
     // Markdown keeps the chat title header; text and subtitles are the words
     // alone, UTF-8, exactly as the model wrote them.
     final body = ext == 'md' ? '# ${thread.title}\n\n${m.text}\n' : '${m.text}\n';
-    File target(Directory dir) => File('${dir.path}/${safe.isEmpty ? 'chat' : safe}-$stamp.$ext');
-    final file = target(await _exportsDir());
-    try {
-      await file.writeAsString(body, encoding: utf8, flush: true);
-      return file;
-    } catch (_) {
-      // A remembered iOS folder can lose access between launches: forget it
-      // and land in the app folder instead of failing the save.
-      try {
-        final p = await SharedPreferences.getInstance();
-        await p.remove(_saveDirKey);
-      } catch (_) {}
-      final fallback = target(await _docsExportsDir());
-      await fallback.writeAsString(body, encoding: utf8, flush: true);
-      return fallback;
-    }
+    final dir = await _exportsDir();
+    final file = File('${dir.path}/${safe.isEmpty ? 'chat' : safe}-$stamp.$ext');
+    await file.writeAsString(body, encoding: utf8, flush: true);
+    return file;
   }
 }
 
