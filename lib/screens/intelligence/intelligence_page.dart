@@ -895,7 +895,13 @@ class _Bubble extends StatelessWidget {
     }
     if (!context.mounted) return;
     // iOS gets the real thing: the system share sheet with Save to Files.
-    if (await ChatStore.shareToFiles(file)) return;
+    // The file is already written to this iPhone's app folder either way.
+    if (await ChatStore.shareToFiles(file)) {
+      if (!context.mounted) return;
+      showToast(context, const Text('Saved on this iPhone', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          icon: Icons.check_circle_rounded);
+      return;
+    }
     if (!context.mounted) return;
     showToast(context, Text('Saved to ${file.path}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         icon: Icons.check_circle_rounded);
@@ -1221,14 +1227,20 @@ class _FastScrollbar extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Scrollbar(
-        controller: controller,
-        thumbVisibility: true,
-        interactive: true,
-        thickness: 7,
-        radius: const Radius.circular(8),
-        thumbColor: VyseColors.accent.withValues(alpha: .65),
-        child: child,
+  Widget build(BuildContext context) => ScrollbarTheme(
+        data: ScrollbarThemeData(
+          thickness: WidgetStateProperty.all(7.0),
+          thumbColor: WidgetStateProperty.all(VyseColors.accent.withValues(alpha: .65)),
+          trackColor: WidgetStateProperty.all(Colors.transparent),
+          radius: const Radius.circular(8),
+          minThumbLength: 48,
+        ),
+        child: Scrollbar(
+          controller: controller,
+          thumbVisibility: true,
+          interactive: true,
+          child: child,
+        ),
       );
 }
 

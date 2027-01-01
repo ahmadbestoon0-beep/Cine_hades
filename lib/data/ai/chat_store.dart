@@ -465,8 +465,8 @@ abstract final class ChatStore {
   static Future<bool> shareToFiles(File file) async {
     if (defaultTargetPlatform != TargetPlatform.iOS) return false;
     try {
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
-      return true;
+      final result = await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+      return result.status != ShareResultStatus.unavailable;
     } catch (_) {
       return false;
     }
