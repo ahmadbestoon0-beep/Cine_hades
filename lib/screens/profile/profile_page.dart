@@ -13,6 +13,8 @@ import 'plugin_index_page.dart';
 import '../../core/nav.dart' show ShellRoute;
 import '../../data/catalog/meta_addons.dart' show MetaAddons;
 import '../../data/catalog/tmdb_key.dart' show TmdbKey;
+import '../../data/ai/gemini_keys.dart' show GeminiKeys;
+import '../../data/ai/gemini.dart' show GeminiClient;
 import '../../data/discord/discord_presence.dart' show DiscordPresence;
 import '../../data/discord/discord_status.dart' show DiscordStatus;
 import '../../data/net.dart' show EncryptedDns;
@@ -4198,6 +4200,7 @@ class _AddonsTabState extends State<_AddonsTab> {
         ],
       ),
       const _TmdbKeySection(),
+      const _GeminiKeysSection(),
       _Section(
         title: 'Content visibility',
         children: [
@@ -4288,6 +4291,165 @@ class _TmdbKeySection extends StatelessWidget {
       );
     },
   );
+}
+
+
+/// Your Gemini keys for Cinehades Intelligence, kept as a pool: answers rotate
+/// between the keys, so several free keys behave like one big key that takes far
+/// longer to hit a rate limit.
+class _GeminiKeysSection extends StatelessWidget {
+  const _GeminiKeysSection();
+
+  String _mask(String k) => '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022${k.length > 4 ? k.substring(k.length - 4) : ''}';
+
+  Future<void> _ask(BuildContext context) async {
+    final saved = await showDialog<bool>(context: context, builder: (_) => const _GeminiKeyDialog());
+    if (saved != true || !context.mounted) return;
+    showToast(context, const Text('Key added to the pool', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
+  }
+
+  Future<void> _test(BuildContext context, String key) async {
+    final ok = await GeminiClient.checkKey(key);
+    if (!context.mounted) return;
+    showToast(
+      context,
+      Text(ok ? 'That key works' : 'That key is not accepted — check it and try again',
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      icon: ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<List<String>>(
+        valueListenable: GeminiKeys.keys,
+        builder: (context, all, _) => _Section(
+          title: 'Gemini keys',
+          subtitle: "Free keys from aistudio.google.com power Cinehades Intelligence. Add several: answers rotate between them like one big pooled key, so rate limits take far longer to hit. Keys stay in this device's keychain and never leave it except to Google.",
+          children: [
+            _Row(
+              title: all.isEmpty ? 'No key yet' : '${all.length} key${all.length == 1 ? '' : 's'} in the pool',
+              subtitle: all.isEmpty ? 'Add one to switch on the Intelligence tab' : 'Gemini answers take turns across your keys',
+              trailing: _SmallButton(label: 'Add key', icon: Icons.add_rounded, primary: true, onTap: () => _ask(context)),
+              below: all.isEmpty
+                  ? null
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final k in all)
+                          Row(children: [
+                            Icon(Icons.key_rounded, size: 15, color: VyseColors.textFaint),
+                            const SizedBox(width: 8),
+                            Text(_mask(k), style: TextStyle(fontSize: 13, color: VyseColors.text, fontFeatures: const [FontFeature.tabularFigures()])),
+                            const Spacer(),
+                            IconButton(
+                              tooltip: 'Test this key',
+                              icon: Icon(Icons.check_circle_outline_rounded, size: 18, color: VyseColors.textDim),
+                              onPressed: () => _test(context, k),
+                            ),
+                            IconButton(
+                              tooltip: 'Remove key',
+                              icon: Icon(Icons.delete_outline_rounded, size: 18, color: VyseColors.textFaint),
+                              onPressed: () => GeminiKeys.remove(k),
+                            ),
+                          ]),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      );
+}
+
+/// The box a Gemini key is pasted into. "Check and save" asks Google: a key Google
+/// doesn't take stays in the box with the reason under it, and nothing is saved.
+class _GeminiKeyDialog extends StatefulWidget {
+  const _GeminiKeyDialog();
+
+  @override
+  State<_GeminiKeyDialog> createState() => _GeminiKeyDialogState();
+}
+
+class _GeminiKeyDialogState extends State<_GeminiKeyDialog> {
+  final _key = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _key.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final text = _key.text.trim();
+    if (_busy || text.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    var ok = false;
+    var problem = "Google didn't accept that key. Check you copied all of it";
+    try {
+      ok = await GeminiClient.checkKey(GeminiKeys.tidy(text));
+    } catch (_) {
+      problem = "Couldn't reach Google. Try again in a moment";
+    }
+    if (!mounted) return;
+    if (ok) {
+      await GeminiKeys.add(text);
+      if (!mounted) return;
+      return Navigator.pop(context, true);
+    }
+    setState(() {
+      _busy = false;
+      _error = problem;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        backgroundColor: VyseColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Add a Gemini key', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'In Google AI Studio (aistudio.google.com) open Get API key and create one — free. Paste it here: it is checked, then joins the pool. Add as many as you like.',
+                style: TextStyle(color: VyseColors.textDim, height: 1.35),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _key,
+                autofocus: true,
+                enabled: !_busy,
+                autocorrect: false,
+                enableSuggestions: false,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _check(),
+                cursorColor: VyseColors.accent,
+                style: const TextStyle(fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Paste your Gemini API key',
+                  hintStyle: TextStyle(color: VyseColors.textFaint, fontSize: 14),
+                  errorText: _error,
+                  errorMaxLines: 3,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: _busy || _key.text.trim().isEmpty ? null : _check,
+            child: Text(_busy ? 'Checking…' : 'Check and save', style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ],
+      );
 }
 
 /// The box a TMDB key is pasted into. "Check and save" asks TMDB: a key TMDB doesn't take stays
