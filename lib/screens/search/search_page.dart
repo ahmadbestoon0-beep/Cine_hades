@@ -539,8 +539,8 @@ class _SearchBarState extends State<_SearchBar> {
           height: phone ? 52 : 60,
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(phone ? 16 : 20),
-            color: VyseColors.ink.withValues(alpha: _focused ? .09 : (_hovered ? .07 : .05)),
+            borderRadius: BorderRadius.circular(phone ? 18 : 22),
+            color: VyseColors.surface.withValues(alpha: _focused ? .88 : (_hovered ? .72 : .58)),
             border: Border.all(
               color: _focused ? VyseColors.accent.withValues(alpha: .55) : VyseColors.ink.withValues(alpha: _hovered ? .14 : .08),
               width: _focused ? 1.5 : 1,

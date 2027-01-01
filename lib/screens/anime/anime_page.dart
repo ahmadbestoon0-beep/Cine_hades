@@ -310,10 +310,22 @@ class _AnimePageState extends State<AnimePage> {
     );
   }
 
+  /// The featured anime's place in [_items] (the first with banner artwork), or -1 while
+  /// searching: it stands in the banner above the grid instead of in it.
+  int get _featuredIndex {
+    if (_searching || _q.search.trim().isNotEmpty || _items.isEmpty) return -1;
+    for (var i = 0; i < _items.length; i++) {
+      if (_items[i].banner != null) return i;
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final ff = Layout.of(context);
+    final featIndex = _featuredIndex;
+    final featAnime = featIndex >= 0 ? _items[featIndex] : null;
     final side = phone ? 16.0 : Layout.inset(context);
     final right = phone ? 16.0 : 40.0;
     final top = Layout.topChrome(context) + (phone ? 12 : 26);
@@ -370,6 +382,10 @@ class _AnimePageState extends State<AnimePage> {
                           ),
                         ),
                 ),
+                if (featAnime != null) ...[
+                  const SizedBox(height: 20),
+                  _AnimeBanner(anime: featAnime, onOpen: () => openAnime(context, featAnime)),
+                ],
                 const SizedBox(height: 18),
                 Row(children: [
                   Expanded(
@@ -454,6 +470,7 @@ class _AnimePageState extends State<AnimePage> {
               ),
       );
     }
+    final fi = _featuredIndex;
     return SliverAnimatedOpacity(
       opacity: _reloading ? .35 : 1,
       duration: const Duration(milliseconds: 220),
@@ -461,7 +478,7 @@ class _AnimePageState extends State<AnimePage> {
         gridDelegate: delegate,
         delegate: SliverChildBuilderDelegate(
           (_, i) {
-            final a = _items[i];
+            final a = _items[fi < 0 || i < fi ? i : i + 1];
             return FadeSlideIn(
               key: ValueKey('$_generation/${a.id}'),
               delay: Duration(milliseconds: 22 * (i % 20)),
@@ -469,7 +486,7 @@ class _AnimePageState extends State<AnimePage> {
               child: AnimeCard(anime: a, heroTag: 'anime/${a.id}', named: named),
             );
           },
-          childCount: _items.length,
+          childCount: _items.length - (fi >= 0 ? 1 : 0),
         ),
       ),
     );
@@ -489,6 +506,202 @@ class _AnimePageState extends State<AnimePage> {
 /// AniList stops counting at 5,000.
 String _countLabel(int n) => n >= 5000 ? '5,000+ titles' : '${fmtThousands(n)} title${n == 1 ? '' : 's'}';
 
+/// The Anime tab's own accent (sakura), worn by its rails and banner when the cover's
+/// colour has none to give.
+const _animeAccent = Color(0xFFF9A8C4);
+
+/// The featured anime opening the tab: its banner artwork in the same editorial dress as
+/// the cinematic browse pages (discover/cinematic.dart), tinted with the cover's colour.
+class _AnimeBanner extends StatelessWidget {
+  const _AnimeBanner({required this.anime, required this.onOpen});
+  final Anime anime;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = anime;
+    final accent = animeColor(a) ?? _animeAccent;
+    final phone = Layout.isPhone(context);
+    final url = a.banner ?? a.cover;
+    final meta = <String>[
+      if (a.year != null) '${a.year}',
+      if (a.formatLabel.isNotEmpty) a.formatLabel,
+      if (a.episodes != null && !a.isMovie) '${a.episodes} episodes',
+      if (a.status == 'RELEASING') 'Airing now',
+    ].join(' · ');
+    final genres = a.genres.take(3).join(' · ');
+    final overview = a.description.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final onAccent = ThemeData.estimateBrightnessForColor(accent) == Brightness.dark ? Colors.white : Colors.black;
+
+    return FadeSlideIn(
+      offset: 14,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final w = c.maxWidth;
+          final h = (w * (phone ? .52 : .40)).clamp(210.0, 350.0);
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: h,
+              child: Stack(fit: StackFit.expand, children: [
+                GestureDetector(
+                  onTap: onOpen,
+                  child: url == null
+                      ? ColoredBox(
+                          color: VyseColors.surfaceHi,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Center(
+                              child: Text(a.title,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: VyseColors.textDim)),
+                            ),
+                          ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: url,
+                          httpHeaders: NetImage.effectiveHeaders(url),
+                          fit: BoxFit.cover,
+                          memCacheWidth: NetImage.note(url, decodeWidth(context, w)),
+                          fadeInDuration: const Duration(milliseconds: 350),
+                          placeholder: (_, _) => ColoredBox(color: VyseColors.surfaceHi),
+                          errorWidget: (_, _) => ColoredBox(color: VyseColors.surfaceHi),
+                        ),
+                ),
+                const Scrim.bottom(alphas: [.88, .45, 0], stops: [0, .45, .82], color: Colors.black),
+                const Scrim.left(alphas: [.66, .25, 0], stops: [0, .5, .78], color: Colors.black),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    height: h * .3,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, VyseColors.bg.withValues(alpha: .8)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: .09)),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(phone ? 18 : 26, 16, phone ? 18 : 26, phone ? 16 : 20),
+                  child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        a.formatLabel.isEmpty ? 'FEATURED ANIME' : 'FEATURED · ${a.formatLabel.toUpperCase()}',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2.2,
+                          color: accent,
+                          shadows: const [Shadow(color: Colors.black54, blurRadius: 6)],
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    Text(
+                      a.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: phone ? 25 : 34,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.5,
+                        height: 1.05,
+                        shadows: const [Shadow(color: Colors.black54, blurRadius: 14, offset: Offset(0, 2))],
+                      ),
+                    ),
+                    if (a.native.isNotEmpty && a.native != a.title) ...[
+                      const SizedBox(height: 4),
+                      Text(a.native,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white.withValues(alpha: .6), fontSize: 12.5, fontWeight: FontWeight.w500)),
+                    ],
+                    const SizedBox(height: 7),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (a.score != null) ...[
+                        Icon(Icons.star_rounded, size: 13, color: VyseColors.star),
+                        const SizedBox(width: 3),
+                        Text('${a.score}%', style: const TextStyle(color: VyseColors.star, fontSize: 12, fontWeight: FontWeight.w700)),
+                      ],
+                      if (a.score != null && meta.isNotEmpty)
+                        Text('  ·  ', style: TextStyle(color: Colors.white.withValues(alpha: .65), fontSize: 12)),
+                      if (meta.isNotEmpty)
+                        Flexible(
+                          child: Text(meta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 12, fontWeight: FontWeight.w600)),
+                        ),
+                    ]),
+                    if (genres.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(genres,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white.withValues(alpha: .7), fontSize: 12)),
+                    ],
+                    if (overview.isNotEmpty && h >= 250) ...[
+                      const SizedBox(height: 8),
+                      Text(overview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 13, height: 1.35)),
+                    ],
+                    const SizedBox(height: 14),
+                    Pressable(
+                      onTap: onOpen,
+                      tooltip: 'Details',
+                      builder: (context, hovered, pressed) => AnimatedScale(
+                        scale: pressed ? .95 : 1,
+                        duration: const Duration(milliseconds: 120),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 17),
+                          decoration: BoxDecoration(
+                            color: hovered ? Color.lerp(accent, Colors.white, .14) : accent,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [BoxShadow(color: accent.withValues(alpha: .35), blurRadius: 18, offset: const Offset(0, 6))],
+                          ),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Text('Details', style: TextStyle(color: onAccent, fontWeight: FontWeight.w800, fontSize: 14)),
+                            const SizedBox(width: 6),
+                            Icon(Icons.arrow_forward_rounded, size: 16, color: onAccent),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _RoundButton extends StatelessWidget {
   const _RoundButton({required this.icon, required this.tooltip, required this.onTap, this.active = false});
   final IconData icon;
@@ -503,16 +716,17 @@ class _RoundButton extends StatelessWidget {
         builder: (context, hovered, pressed) => AnimatedScale(
           scale: pressed ? .92 : 1,
           duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: active ? VyseColors.accent.withValues(alpha: .22) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-              border: Border.all(color: active ? VyseColors.accent.withValues(alpha: .5) : VyseColors.stroke),
+          child: Glass(
+            radius: 999,
+            blur: 14,
+            opacity: active ? .65 : .45,
+            padding: EdgeInsets.zero,
+            borderColor: active ? _animeAccent.withValues(alpha: .55) : null,
+            child: SizedBox(
+              width: 42,
+              height: 42,
+              child: Icon(icon, size: 21, color: active ? _animeAccent : VyseColors.text),
             ),
-            child: Icon(icon, size: 21, color: active ? VyseColors.accent : VyseColors.text),
           ),
         ),
       );
@@ -559,11 +773,11 @@ class _SearchField extends StatelessWidget {
               prompt: 'Search anime',
             ),
             filled: true,
-            fillColor: VyseColors.ink.withValues(alpha: .06),
+            fillColor: VyseColors.surface.withValues(alpha: .58),
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.stroke)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.stroke)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .6))),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.stroke)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.stroke)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: _animeAccent.withValues(alpha: .6))),
           ),
         ),
       );
@@ -616,8 +830,13 @@ class AnimeCard extends StatelessWidget {
                   ),
           ),
         ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [Color(0x14FFFFFF), Color(0x00FFFFFF)]),
+          ),
+        ),
         AnimatedOpacity(
-          opacity: hovered ? 1 : 0,
+          opacity: hovered ? 1 : .55,
           duration: const Duration(milliseconds: 200),
           child: const DecoratedBox(
             decoration: BoxDecoration(
@@ -672,6 +891,24 @@ class AnimeCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(color: Colors.black.withValues(alpha: .65), borderRadius: BorderRadius.circular(4)),
                 child: Text(badge, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, letterSpacing: .4)),
+              ),
+            ),
+          ),
+        if (a.score != null)
+          Positioned(
+            top: 8,
+            right: 8,
+            child: AnimatedOpacity(
+              opacity: hovered ? 0 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.star_rounded, size: 11, color: VyseColors.star),
+                  const SizedBox(width: 3),
+                  Text('${a.score}%', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: VyseColors.star)),
+                ]),
               ),
             ),
           ),
@@ -749,13 +986,12 @@ class _SortBar extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Container(
+          child: Glass(
+            radius: 14,
+            blur: 18,
+            opacity: .5,
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: VyseColors.ink.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: .06)),
-            ),
+            borderColor: _animeAccent.withValues(alpha: .22),
             // one row to a D-pad: the page starts on the order in use, and coming up from the
             // grid lands on it
             child: DpadRail(child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -771,7 +1007,8 @@ class _SortBar extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(9),
-                        color: on ? const Color(0xFF242842) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
+                        color: on ? _animeAccent.withValues(alpha: .2) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
+                        border: on ? Border.all(color: _animeAccent.withValues(alpha: .4)) : null,
                         boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -780,7 +1017,7 @@ class _SortBar extends StatelessWidget {
                           width: on ? 6 : 0,
                           height: 6,
                           margin: EdgeInsets.only(right: on ? 7 : 0),
-                          decoration: BoxDecoration(color: VyseColors.accent, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: _animeAccent, shape: BoxShape.circle),
                         ),
                         Text(
                           searching && s == AnimeSort.trending ? 'Best match' : s.label,
@@ -811,14 +1048,12 @@ class _FiltersButton extends StatelessWidget {
         builder: (context, hovered, pressed) => AnimatedScale(
           scale: pressed ? .94 : 1,
           duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+          child: Glass(
+            radius: 20,
+            blur: 16,
+            opacity: .5,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-              border: Border.all(color: VyseColors.stroke),
-            ),
+            borderColor: count > 0 ? _animeAccent.withValues(alpha: .5) : null,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.tune_rounded, size: 16),
               const SizedBox(width: 6),
@@ -827,8 +1062,8 @@ class _FiltersButton extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(left: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
-                  child: Text('$count', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
+                  decoration: BoxDecoration(color: _animeAccent, borderRadius: BorderRadius.circular(10)),
+                  child: Text('$count', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF4A0E24))),
                 ),
             ]),
           ),

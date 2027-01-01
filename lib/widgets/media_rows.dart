@@ -24,8 +24,9 @@ import 'section_chrome.dart' show NetImage;
 import 'tv.dart';
 import 'watched_marks.dart' show WatchedCardBadge;
 import '../data/catalog/imdb_rating.dart';
+import 'star_rating.dart';
 
-const _cardRadius = 7.0;
+const _cardRadius = 12.0;
 
 /// TV M3's room around a card in a row: 20 dp between cards, and above and below the row as much
 /// as a card grows under focus (5 % of its height each way), so the row's clip never cuts it.
@@ -452,6 +453,16 @@ class PosterCard extends StatelessWidget {
             Hero(tag: heroTag, child: _image(media.poster())),
             if (rank != null) Positioned(top: 7, left: 7, child: RankTag(rank: rank!)),
             Positioned(top: 7, right: 7, child: badge ?? WatchedCardBadge(media: media)),
+            if (rank == null && ImdbRatings.showOf(media) != null)
+              Positioned(
+                left: 7,
+                bottom: 7,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999)),
+                  child: StarRating(media: media, iconSize: 10, fontSize: 10, weight: FontWeight.w700),
+                ),
+              ),
           ]),
         )
       : OutlineCard(
@@ -463,8 +474,41 @@ class PosterCard extends StatelessWidget {
       children: [
         Hero(tag: heroTag, child: _cardImage(media.poster(), hovered)),
         _dimmer(hovered),
+        // glass sheen over the top, a resting shade at the foot: the artwork leads,
+        // the chrome follows (a TV draws its dim in the picture instead; see _dimmer)
+        if (!_dimInPicture) ...[
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.center,
+                colors: [Color(0x14FFFFFF), Color(0x00FFFFFF)],
+              ),
+            ),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                stops: [0, .55],
+                colors: [Color(0x99000000), Color(0x00000000)],
+              ),
+            ),
+          ),
+        ],
         if (rank != null) Positioned(top: 7, left: 7, child: RankTag(rank: rank!)),
         Positioned(top: 7, right: 7, child: badge ?? WatchedCardBadge(media: media)),
+        if (rank == null && ImdbRatings.showOf(media) != null)
+          Positioned(
+            left: 7,
+            bottom: 7,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(999)),
+              child: StarRating(media: media, iconSize: 10, fontSize: 10, weight: FontWeight.w700),
+            ),
+          ),
       ],
     ),
   );
@@ -512,7 +556,7 @@ class CardName extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600)),
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700)),
             if (more) Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, height: 1.2, color: VyseColors.textFaint)),
           ],
         ),

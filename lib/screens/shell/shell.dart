@@ -95,6 +95,7 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
           title: 'Shorts',
           subtitle: 'Vertical short dramas and micro-series',
           initial: DiscoverQuery(type: MediaType.shorts),
+          cinematic: false,
         ),
       'top' => const DiscoverPage(
           title: 'Top Rated',
