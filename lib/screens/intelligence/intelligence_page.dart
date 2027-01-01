@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -13,6 +14,7 @@ import '../../data/ai/chat_store.dart';
 import '../../data/ai/gemini.dart';
 import '../../data/ai/gemini_keys.dart';
 import '../../widgets/common.dart';
+import '../../widgets/page_scrollbar.dart';
 
 /// Cinehades Intelligence: a chat of your own, in Cinehades's dress. It talks to
 /// Gemini with your keys from Profile → Sources (add several — answers rotate
@@ -32,16 +34,30 @@ class _IntelligencePageState extends State<IntelligencePage> {
   final _focus = FocusNode();
   final _scroll = ScrollController();
   final _pending = <ChatAttachment>[];
+  final _tokens = <String, int>{};
+  bool _wasBusy = false;
+  bool _showFab = false;
+  bool _pinningPaste = false;
 
   void _onTick() {
     if (!mounted) return;
     setState(() {});
-    // stay pinned to the latest words while an answer streams in (only if the
-    // reader is already down there — scrolling up to re-read is never fought)
     if (_scroll.hasClients) {
       final p = _scroll.position;
+      // stay pinned to the latest words while an answer streams in (only if the
+      // reader is already down there — scrolling up to re-read is never fought)
       if (p.maxScrollExtent - p.pixels < 260) p.jumpTo(p.maxScrollExtent);
     }
+    // when the work finishes, land at the end of the words
+    if (_wasBusy && !ChatStore.busy) _scrollSoon();
+    _wasBusy = ChatStore.busy;
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients || !mounted) return;
+    final p = _scroll.position;
+    final show = p.maxScrollExtent - p.pixels > 600;
+    if (show != _showFab) setState(() => _showFab = show);
   }
 
   @override
@@ -51,6 +67,7 @@ class _IntelligencePageState extends State<IntelligencePage> {
       ChatStore.current = ChatStore.threads.first;
     }
     ChatStore.tick.addListener(_onTick);
+    _scroll.addListener(_onScroll);
   }
 
   @override
@@ -65,6 +82,56 @@ class _IntelligencePageState extends State<IntelligencePage> {
   void _scrollSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
       });
+
+  void _onInputChanged(String v) {
+    setState(() {});
+    // A long paste becomes a pinned file (its own box above the composer),
+    // so the text field never has to render a hundred thousand characters.
+    if (!_pinningPaste && v.length > 20000) _pinLongText(v);
+  }
+
+  Future<void> _pinLongText(String v) async {
+    _pinningPaste = true;
+    final att = await ChatStore.keepText(v);
+    final tokens = await ChatStore.tokenEstimate(att);
+    if (!mounted) {
+      _pinningPaste = false;
+      return;
+    }
+    setState(() {
+      _pending.add(att);
+      if (tokens != null) _tokens[att.path] = tokens;
+      if (_input.text == v) _input.clear();
+    });
+    _pinningPaste = false;
+    showToast(context, const Text('Long text pinned as a file', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        icon: Icons.content_paste_rounded);
+  }
+
+  Future<void> _countTokens(ChatAttachment a) async {
+    final t = await ChatStore.tokenEstimate(a);
+    if (t == null || !mounted) return;
+    setState(() => _tokens[a.path] = t);
+  }
+
+  Future<void> _preview(ChatAttachment a) async {
+    try {
+      final bytes = await File(a.path).readAsBytes();
+      final capped = bytes.length > 5 * 1024 * 1024 ? bytes.sublist(0, 5 * 1024 * 1024) : bytes;
+      final text = utf8.decode(capped, allowMalformed: true);
+      if (!mounted) return;
+      _openReader(title: a.name, text: text);
+    } catch (_) {
+      if (mounted) {
+        showToast(context, const Text('That file could not be read here', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            icon: Icons.error_outline_rounded);
+      }
+    }
+  }
+
+  void _openReader({required String title, required String text, VoidCallback? onSave}) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _TextReaderPage(title: title, text: text, onSave: onSave)));
+  }
 
   Future<void> _send() async {
     final text = _input.text.trim();
@@ -110,6 +177,9 @@ class _IntelligencePageState extends State<IntelligencePage> {
     final kept = await ChatStore.keep(picked);
     if (!mounted) return;
     setState(() => _pending.addAll(kept));
+    for (final a in kept) {
+      if (!a.isImage) _countTokens(a);
+    }
   }
 
   void _newChat() {
@@ -136,7 +206,31 @@ class _IntelligencePageState extends State<IntelligencePage> {
           _topBar(thread),
           const SizedBox(height: 10),
           if (!GeminiKeys.hasKeys) _noKeyBanner(),
-          Expanded(child: hasThread ? _messages(thread) : _welcome()),
+          Expanded(
+            child: Stack(fit: StackFit.expand, children: [
+              hasThread ? _messages(thread) : _welcome(),
+              if (_showFab && hasThread)
+                Positioned(
+                  right: 14,
+                  bottom: 12,
+                  child: Pressable(
+                    onTap: _scrollSoon,
+                    tooltip: 'Go to the latest answer',
+                    builder: (context, hovered, pressed) => AnimatedScale(
+                      scale: pressed ? .92 : 1,
+                      duration: const Duration(milliseconds: 120),
+                      child: Glass(
+                        radius: 999,
+                        blur: 14,
+                        opacity: .55,
+                        padding: EdgeInsets.zero,
+                        child: SizedBox(width: 40, height: 40, child: Icon(Icons.arrow_downward_rounded, size: 20, color: VyseColors.text)),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
           if (ChatStore.statusLine != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -241,11 +335,15 @@ class _IntelligencePageState extends State<IntelligencePage> {
         ),
       );
 
-  Widget _messages(ChatThread thread) => ListView.builder(
+  Widget _messages(ChatThread thread) => PageScrollbar(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(2, 10, 2, 18),
-        itemCount: thread.messages.length,
-        itemBuilder: (context, i) => _Bubble(thread: thread, message: thread.messages[i]),
+        child: ListView.builder(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(2, 10, 2, 18),
+          itemCount: thread.messages.length,
+          itemBuilder: (context, i) =>
+              _Bubble(thread: thread, message: thread.messages[i], isLast: i == thread.messages.length - 1),
+        ),
       );
 
   Widget _pendingStrip() => Padding(
@@ -253,35 +351,63 @@ class _IntelligencePageState extends State<IntelligencePage> {
         child: Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [
-            for (final a in _pending)
-              Container(
-                padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
-                decoration: BoxDecoration(
-                  color: VyseColors.ink.withValues(alpha: .07),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VyseColors.ink.withValues(alpha: .1)),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(a.isImage ? Icons.image_outlined : Icons.description_outlined, size: 15, color: VyseColors.textDim),
-                  const SizedBox(width: 6),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 180),
-                    child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 16),
-                    color: VyseColors.textDim,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                    tooltip: 'Remove',
-                    onPressed: () => setState(() => _pending.remove(a)),
-                  ),
-                ]),
-              ),
-          ],
+          children: [for (final a in _pending) _pendingChip(a)],
         ),
       );
+
+  /// One pinned file above the composer, paste-box style: its box, its name,
+  /// its token count for text — never the words themselves.
+  Widget _pendingChip(ChatAttachment a) {
+    final tokens = _tokens[a.path];
+    final isText = a.mime.startsWith('text/');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(7, 6, 3, 6),
+      decoration: BoxDecoration(
+        color: VyseColors.ink.withValues(alpha: .07),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: VyseColors.ink.withValues(alpha: .1)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .08), borderRadius: BorderRadius.circular(10)),
+          child: Icon(a.isImage ? Icons.image_outlined : (isText ? Icons.article_rounded : Icons.description_outlined),
+              size: 18, color: VyseColors.textDim),
+        ),
+        const SizedBox(width: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 170),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            if (tokens != null)
+              Text('${_fmtInt(tokens)} tokens',
+                  style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint, fontFeatures: const [FontFeature.tabularFigures()])),
+          ]),
+        ),
+        if (isText)
+          IconButton(
+            icon: const Icon(Icons.subject_rounded, size: 17),
+            color: VyseColors.textDim,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+            tooltip: 'Preview',
+            onPressed: () => _preview(a),
+          ),
+        IconButton(
+          icon: const Icon(Icons.close_rounded, size: 16),
+          color: VyseColors.textDim,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          tooltip: 'Remove',
+          onPressed: () => setState(() {
+            _pending.remove(a);
+            _tokens.remove(a.path);
+          }),
+        ),
+      ]),
+    );
+  }
 
   Widget _inputBar(bool phone) {
     final busy = ChatStore.busy;
@@ -322,7 +448,7 @@ class _IntelligencePageState extends State<IntelligencePage> {
                 hintText: 'Ask Cinehades Intelligence…',
                 hintStyle: TextStyle(color: VyseColors.textFaint),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: _onInputChanged,
             ),
           ),
           const SizedBox(width: 6),
@@ -482,6 +608,81 @@ class _IntelligencePageState extends State<IntelligencePage> {
                 ChatStore.persist();
               },
             ),
+            const _CtlLabel('Saved instructions'),
+            if (ChatStore.savedInstructions.isEmpty)
+              Text('None saved yet. Write an instruction above, then save it here to reuse it in any chat.',
+                  style: TextStyle(fontSize: 12, color: VyseColors.textFaint, height: 1.4))
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in ChatStore.savedInstructions)
+                    Pressable(
+                      onTap: () {
+                        sys.text = s;
+                        thread.system = s;
+                        ChatStore.persist();
+                        setLocal(() {});
+                      },
+                      tooltip: s,
+                      builder: (context, hovered, _) => Container(
+                        padding: const EdgeInsets.fromLTRB(11, 7, 4, 7),
+                        decoration: BoxDecoration(
+                          color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: VyseColors.ink.withValues(alpha: .09)),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 210),
+                            child: Text(s.replaceAll('\n', ' '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 14),
+                            color: VyseColors.textFaint,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                            tooltip: 'Forget this instruction',
+                            onPressed: () async {
+                              await ChatStore.removeSavedInstruction(s);
+                              setLocal(() {});
+                            },
+                          ),
+                        ]),
+                      ),
+                    ),
+                ],
+              ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Pressable(
+                onTap: () async {
+                  if (sys.text.trim().isEmpty) return;
+                  await ChatStore.addSavedInstruction(sys.text);
+                  setLocal(() {});
+                },
+                tooltip: 'Keep this instruction for every chat',
+                builder: (context, hovered, _) => Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: VyseColors.accent.withValues(alpha: hovered ? .2 : .13),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: VyseColors.accent.withValues(alpha: .35)),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.bookmark_add_rounded, size: 15, color: VyseColors.accent),
+                    const SizedBox(width: 6),
+                    Text('Save current instruction',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: VyseColors.accent)),
+                  ]),
+                ),
+              ),
+            ),
             const _CtlLabel('Temperature'),
             Row(children: [
               Text('Precise', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
@@ -634,14 +835,53 @@ class _ThreadRow extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.thread, required this.message});
+  const _Bubble({required this.thread, required this.message, this.isLast = false});
   final ChatThread thread;
   final ChatMessage message;
 
-  Future<void> _save(BuildContext context) async {
-    final file = await ChatStore.saveToFile(thread, message);
+  /// The newest message in the chat (gets Regenerate).
+  final bool isLast;
+
+  Future<void> _saveAsk(BuildContext context) async {
+    final kind = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheet) => _Sheet(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Save answer as', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          ListTile(
+            leading: Icon(Icons.article_rounded, color: VyseColors.text),
+            title: const Text('Markdown (.md)'),
+            subtitle: Text('With the chat title on top', style: TextStyle(color: VyseColors.textFaint, fontSize: 12)),
+            onTap: () => Navigator.pop(sheet, 'md'),
+          ),
+          ListTile(
+            leading: Icon(Icons.text_snippet_rounded, color: VyseColors.text),
+            title: const Text('Text (.txt)'),
+            subtitle: Text('The words alone, UTF-8', style: TextStyle(color: VyseColors.textFaint, fontSize: 12)),
+            onTap: () => Navigator.pop(sheet, 'txt'),
+          ),
+          ListTile(
+            leading: Icon(Icons.subtitles_rounded, color: VyseColors.text),
+            title: const Text('Subtitles (.srt)'),
+            subtitle: Text('UTF-8 — for players and subtitle editors', style: TextStyle(color: VyseColors.textFaint, fontSize: 12)),
+            onTap: () => Navigator.pop(sheet, 'srt'),
+          ),
+        ]),
+      ),
+    );
+    if (kind == null || !context.mounted) return;
+    final file = await ChatStore.saveToFile(thread, message, ext: kind);
     if (!context.mounted) return;
-    showToast(context, Text('Saved to ${file.path}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
+    showToast(context, Text('Saved to ${file.path}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        icon: Icons.check_circle_rounded);
+  }
+
+  void _openLong(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _TextReaderPage(title: thread.title, text: message.text, onSave: () => _saveAsk(context)),
+    ));
   }
 
   Future<void> _openSource(BuildContext context, GeminiSource s) async {
@@ -771,6 +1011,8 @@ class _Bubble extends StatelessWidget {
               const Padding(padding: EdgeInsets.only(top: 8), child: _TypingDots())
             else if (m.streaming)
               Text('${m.text} ', style: const TextStyle(fontSize: 15, height: 1.5))
+            else if (m.text.isNotEmpty && m.text.length > 3000)
+              _LongBox(text: m.text, onOpen: () => _openLong(context), onSave: () => _saveAsk(context), onCopy: () => _copy(context))
             else if (m.text.isNotEmpty)
               SelectableText(m.text, style: const TextStyle(fontSize: 15, height: 1.5)),
             if (m.sources.isNotEmpty) ...[
@@ -815,7 +1057,11 @@ class _Bubble extends StatelessWidget {
               Row(mainAxisSize: MainAxisSize.min, children: [
                 _MsgAction(icon: Icons.copy_rounded, label: 'Copy', onTap: () => _copy(context)),
                 const SizedBox(width: 8),
-                _MsgAction(icon: Icons.download_rounded, label: 'Save', onTap: () => _save(context)),
+                _MsgAction(icon: Icons.download_rounded, label: 'Save', onTap: () => _saveAsk(context)),
+                if (isLast) ...[
+                  const SizedBox(width: 8),
+                  _MsgAction(icon: Icons.refresh_rounded, label: 'Regenerate', onTap: () => ChatStore.retryLast(thread)),
+                ],
               ]),
             ],
           ]),
@@ -939,6 +1185,125 @@ class _Sheet extends StatelessWidget {
           ),
         ),
       );
+}
+
+String _fmtInt(int n) {
+  final s = n.toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
+/// A long answer folded into a box: the opening lines, then tap to read it
+/// all (and save it from there). Keeps long translations from flooding the chat.
+class _LongBox extends StatelessWidget {
+  const _LongBox({required this.text, required this.onOpen, required this.onSave, required this.onCopy});
+  final String text;
+  final VoidCallback onOpen;
+  final VoidCallback onSave;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onTap: onOpen,
+        tooltip: 'Open the full text',
+        builder: (context, hovered, _) => Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+          decoration: BoxDecoration(
+            color: VyseColors.ink.withValues(alpha: hovered ? .07 : .04),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: VyseColors.ink.withValues(alpha: .1)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(text,
+                maxLines: 6,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13.5, color: VyseColors.textDim, height: 1.45)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Icon(Icons.open_in_full_rounded, size: 14, color: VyseColors.accent),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text('Long answer · ${_fmtInt(text.length)} characters — tap to open',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: VyseColors.accent)),
+              ),
+              IconButton(
+                  icon: const Icon(Icons.copy_rounded, size: 17),
+                  color: VyseColors.textDim,
+                  tooltip: 'Copy',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  onPressed: onCopy),
+              IconButton(
+                  icon: const Icon(Icons.download_rounded, size: 17),
+                  color: VyseColors.textDim,
+                  tooltip: 'Save to Files',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  onPressed: onSave),
+            ]),
+          ]),
+        ),
+      );
+}
+
+/// The full words on their own page: scrollable, selectable, with the fast
+/// scrollbar — for translations and long writing.
+class _TextReaderPage extends StatefulWidget {
+  const _TextReaderPage({required this.title, required this.text, this.onSave});
+  final String title;
+  final String text;
+  final VoidCallback? onSave;
+
+  @override
+  State<_TextReaderPage> createState() => _TextReaderPageState();
+}
+
+class _TextReaderPageState extends State<_TextReaderPage> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    showToast(context, const Text('Copied', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.copy_rounded);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final save = widget.onSave;
+    return Scaffold(
+      backgroundColor: VyseColors.bg,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(widget.title,
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        actions: [
+          IconButton(tooltip: 'Copy', onPressed: _copy, icon: const Icon(Icons.copy_rounded)),
+          if (save != null) IconButton(tooltip: 'Save to Files', onPressed: save, icon: const Icon(Icons.download_rounded)),
+        ],
+      ),
+      body: PageScrollbar(
+        controller: _scroll,
+        child: SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 40),
+          child: SelectableText(widget.text, style: const TextStyle(fontSize: 15, height: 1.55)),
+        ),
+      ),
+    );
+  }
 }
 
 String _levelName(String level) => switch (level) {

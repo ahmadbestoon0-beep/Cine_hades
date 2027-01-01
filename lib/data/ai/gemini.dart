@@ -119,6 +119,9 @@ abstract final class GeminiClient {
       'pdf' => 'application/pdf',
       'txt' => 'text/plain',
       'md' => 'text/markdown',
+      'srt' || 'vtt' || 'ass' || 'ssa' || 'log' => 'text/plain',
+      'csv' => 'text/csv',
+      'json' => 'application/json',
       'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       _ => 'application/octet-stream',
     };
