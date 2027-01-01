@@ -565,7 +565,7 @@ class _AnimeBanner extends StatelessWidget {
                           memCacheWidth: NetImage.note(url, decodeWidth(context, w)),
                           fadeInDuration: const Duration(milliseconds: 350),
                           placeholder: (_, _) => ColoredBox(color: VyseColors.surfaceHi),
-                          errorWidget: (_, _) => ColoredBox(color: VyseColors.surfaceHi),
+                          errorWidget: (_, _, _) => ColoredBox(color: VyseColors.surfaceHi),
                         ),
                 ),
                 const Scrim.bottom(alphas: [.88, .45, 0], stops: [0, .45, .82], color: Colors.black),
