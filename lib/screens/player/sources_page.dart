@@ -367,6 +367,7 @@ class _SourcesPageState extends State<SourcesPage> {
   }
 
   Future<_Info> _loadInfo() async {
+    ImdbRatings.warm(_m);
     final ep = _ep;
     final a = widget.anime?.anime;
     String? mins(int? m) => m == null || m <= 0 ? null : (m >= 60 ? '${m ~/ 60}h ${m % 60}m' : '${m}m');
@@ -391,7 +392,7 @@ class _SourcesPageState extends State<SourcesPage> {
         episode: 'Season ${ep.season} · Episode ${ep.number}',
         overview: (e?.overview.isNotEmpty ?? false) ? e!.overview : _m.overview,
         art: _m.backdrop('w1280') ?? e?.stillUrl('w1280'),
-        meta: [if (e?.aired != null) '${e!.aired!.year}' else ?_m.year, ?mins(e?.runtime), if (_m.rating > 0) '${_m.rating.toStringAsFixed(1)} / 10'],
+        meta: [if (e?.aired != null) '${e!.aired!.year}' else ?_m.year, ?mins(e?.runtime), if (ImdbRatings.showOf(_m) != null) '${ImdbRatings.showOf(_m)!.toStringAsFixed(1)} / 10'],
       );
     }
     final d = await HomeFeed.instance.details(_m).then<MediaDetails?>((d) => d, onError: (Object _) => null);
@@ -400,7 +401,7 @@ class _SourcesPageState extends State<SourcesPage> {
       show: '',
       overview: d?.media.overview.isNotEmpty == true ? d!.media.overview : _m.overview,
       art: _m.backdrop('w1280'),
-      meta: [?_m.year, ?mins(d?.runtime ?? widget.runtime), if (_m.rating > 0) '${_m.rating.toStringAsFixed(1)} / 10', ...?d?.genres.take(2)],
+      meta: [?_m.year, ?mins(d?.runtime ?? widget.runtime), if (ImdbRatings.showOf(_m) != null) '${ImdbRatings.showOf(_m)!.toStringAsFixed(1)} / 10', ...?d?.genres.take(2)],
     );
   }
 

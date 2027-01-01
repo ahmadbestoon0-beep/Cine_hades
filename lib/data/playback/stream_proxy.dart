@@ -459,6 +459,9 @@ class StreamProxy {
     final hidden = _hidden[target];
     // a part of a piece hidden in a picture: the same part of the video inside it
     if (range != null && hidden != null) return _hiddenPart(req, target, range, hidden);
+    // a piece dressed as a JPEG picture: the video inside it, the picture cut off
+    final cut = photoBytes(target);
+    if (cut > 0) return _photoSegment(req, target, cut);
     // a cold CDN edge can stall or fail the first ask for a piece while it pulls it in (ReCloud's
     // does); a second ask usually gets it, so the player never sees that first failure
     HttpClientResponse? up;
@@ -541,6 +544,73 @@ class StreamProxy {
       await res.addStream(_resumable(target, body, head.takeBytes(), span, seeks: seeks));
     }
     await res.close();
+  }
+
+  /// A piece dressed as a JPEG picture (VidSrc's /staticp/…​.jpg segments): the whole
+  /// file is asked for (the picture's byte count is in its address, so a range of it
+  /// means nothing), the picture cut off, and the video inside served — the part of it a
+  /// range asked for, when one was asked.
+  Future<void> _photoSegment(HttpRequest req, String target, int cut) async {
+    final up = await _get(target);
+    if (up.statusCode >= 400) RelayLog.instance.trouble('piece', 'HTTP ${up.statusCode}', host: Uri.tryParse(target)?.host ?? '');
+    final buf = BytesBuilder(copy: false);
+    await for (final chunk in _gzipped(up) ? up.cast<List<int>>().transform(gzip.decoder) : up) {
+      buf.add(chunk);
+    }
+    final all = buf.toBytes();
+    final video = all.length > cut ? all.subarray(cut) : all;
+    final res = req.response;
+    res.headers
+      ..contentType = ContentType('video', 'mp2t')
+      ..set(HttpHeaders.acceptRangesHeader, 'bytes');
+    final range = _byteRange(req.headers.value(HttpHeaders.rangeHeader), video.length);
+    if (range == null) {
+      res
+        ..statusCode = HttpStatus.ok
+        ..headers.contentLength = video.length;
+      if (req.method != 'HEAD') res.add(video);
+    } else if (range.$1 >= video.length) {
+      res
+        ..statusCode = HttpStatus.requestedRangeNotSatisfiable
+        ..headers.set(HttpHeaders.contentRangeHeader, 'bytes */${video.length}');
+    } else {
+      final end = range.$2 > video.length ? video.length : range.$2;
+      res
+        ..statusCode = HttpStatus.partialContent
+        ..headers.contentLength = end - range.$1
+        ..headers.set(HttpHeaders.contentRangeHeader, 'bytes ${range.$1}-${end - 1}/${video.length}');
+      if (req.method != 'HEAD') res.add(video.subarray(range.$1, end));
+    }
+    await res.close();
+  }
+
+  /// The (start, end exclusive) a `bytes=…` range asks for in a body of [length], or
+  /// null when no usable range was asked.
+  static (int, int)? _byteRange(String? header, int length) {
+    if (header == null || length <= 0) return null;
+    final m = RegExp(r'bytes=(\d*)-(\d*)').firstMatch(header.trim());
+    if (m == null) return null;
+    final a = m[1]!, b = m[2]!;
+    if (a.isEmpty && b.isEmpty) return null;
+    if (a.isEmpty) {
+      final n = int.tryParse(b) ?? 0;
+      return (n >= length ? 0 : length - n, length);
+    }
+    final start = int.tryParse(a) ?? 0;
+    final end = b.isEmpty ? length : (int.tryParse(b) ?? length - 1) + 1;
+    return (start, end > length ? length : end);
+  }
+
+  static final _staticp = RegExp(r'/staticp/([0-9a-f]{32})/[0-9a-f]{32}/[A-Za-z0-9_-]{22}-([0-9a-f]{1,10})\.jpg(?:$|\?|#)', caseSensitive: false);
+
+  /// The picture bytes before the video in a /staticp/…​.jpg piece, counted from its own
+  /// address as the SDK's photoBytes does: where the second block ends, less where the
+  /// first one's head says it started. 0 when [url] is no such piece.
+  static int photoBytes(String url) {
+    final m = _staticp.firstMatch(url);
+    if (m == null) return 0;
+    final cut = int.parse(m[2]!, radix: 16) - int.parse(m[1]!.substring(0, 7), radix: 16);
+    return cut > 0 && cut < 50000000 ? cut : 0;
   }
 
   /// Where an answer's body sits in the file it is part of, first and last byte: from its
@@ -1231,6 +1301,11 @@ class StreamProxy {
     if (!_tokenHosts.contains(base.host)) return resolved;
     final tok = base.queryParameters['token'];
     if (tok == null || tok.isEmpty) return resolved;
+    // the child carries it now, so its own lines inherit it in turn: a master's variants
+    // (and their pieces) may live on other hosts, and the token must cross with them
+    try {
+      _tokenHosts.add(Uri.parse(resolved).host);
+    } catch (_) {}
     if (resolved.contains('?token=') || resolved.contains('&token=')) return resolved;
     return '$resolved${resolved.contains('?') ? '&' : '?'}token=${Uri.encodeQueryComponent(tok)}';
   }

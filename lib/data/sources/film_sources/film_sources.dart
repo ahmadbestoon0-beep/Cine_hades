@@ -288,7 +288,7 @@ class FilmSession {
           if (f.type == 'dash' && !dash) {
             // (nothing to check: it can't be played here)
           } else if (f.type == 'hls'
-              ? await _hlsAnswers(f.url, h, top: (lines) => l._topLines = lines)
+              ? await _hlsAnswers(f.url, h, top: (lines) => l._topLines = lines, carryToken: f.carryToken)
               : f.type == 'dash'
               ? await _dashAnswers(f.url, h)
               : await _answers(f.url, h)) {
@@ -598,8 +598,12 @@ Future<bool> _dashAnswers(String url, Map<String, String> h) async {
 
 /// [top] hears the tallest picture a master playlist offers (its RESOLUTION rows), when it
 /// gives sizes: what the link can play at, known before anything of it is played.
-Future<bool> _hlsAnswers(String url, Map<String, String> h, {void Function(int lines)? top}) async {
+Future<bool> _hlsAnswers(String url, Map<String, String> h, {void Function(int lines)? top, bool carryToken = false}) async {
   var base = Uri.parse(url);
+  // a host that wants its master's ?token= everywhere (VidSrc): resolving a playlist line
+  // drops the query, so the probe asks with it carried over, as playback does — asked
+  // tokenless, its variants and pieces are refused and the link looks dead when it is not
+  final tok = carryToken ? base.queryParameters['token'] : null;
   var r = await fetchRaw(url, headers: h, timeout: _probeTimeout);
   if (r.statusCode >= 300 || !r.body.contains('#EXTM3U')) return false;
   if (r.body.contains('#EXT-X-STREAM-INF')) {
@@ -607,12 +611,19 @@ Future<bool> _hlsAnswers(String url, Map<String, String> h, {void Function(int l
     if (tallest > 0) top?.call(tallest);
     final variant = _firstUri(r.body);
     if (variant == null) return false;
-    base = base.resolve(variant);
+    base = Uri.parse(withCarriedToken(base.resolve(variant).toString(), tok));
     r = await fetchRaw('$base', headers: h, timeout: _probeTimeout);
     if (r.statusCode >= 300 || !r.body.contains('#EXTM3U')) return false;
   }
   final piece = _firstUri(r.body);
-  return piece != null && await _answers('${base.resolve(piece)}', h);
+  return piece != null && await _answers(withCarriedToken(base.resolve(piece).toString(), tok), h);
+}
+
+/// [resolved] with [token] carried over as `?token=…` when it has none of its own.
+String withCarriedToken(String resolved, String? token) {
+  if (token == null || token.isEmpty) return resolved;
+  if (resolved.contains('?token=') || resolved.contains('&token=')) return resolved;
+  return '$resolved${resolved.contains('?') ? '&' : '?'}token=${Uri.encodeQueryComponent(token)}';
 }
 
 /// The first bytes of [url] come back. A server that says it is busy (429, "too many requests")

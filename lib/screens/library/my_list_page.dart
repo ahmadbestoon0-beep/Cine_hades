@@ -19,6 +19,7 @@ import '../../widgets/media_rows.dart' show CardName, PosterGridDelegate, Poster
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../data/trackers/tracker_hub.dart';
+import '../../data/catalog/imdb_rating.dart';
 import '../player/player_page.dart';
 
 enum _Filter {
@@ -960,11 +961,12 @@ class _RowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = item.media;
+    ImdbRatings.warm(m);
     final p = progress;
     final meta = [
       m.kind,
       if (m.year != null) m.year!,
-      if (m.rating > 0) '★ ${m.rating.toStringAsFixed(1)}',
+      if (ImdbRatings.starLabel(m) != null) ImdbRatings.starLabel(m)!,
       'added ${_ago(item.added)}',
     ].join('  ·  ');
     return GestureDetector(
@@ -1173,6 +1175,7 @@ class _PickForMeState extends State<_PickForMe> {
     final phone = Layout.isPhone(context);
     final s = widget.pool[_i];
     final m = s.media;
+    ImdbRatings.warm(m);
     final p = widget.progress[m.key];
     final posterW = phone ? 170.0 : 210.0;
     return Center(
@@ -1217,7 +1220,7 @@ class _PickForMeState extends State<_PickForMe> {
                 Text(m.title, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: -.3)),
                 const SizedBox(height: 4),
                 Text(
-                  [m.kind, if (m.year != null) m.year!, if (m.rating > 0) '★ ${m.rating.toStringAsFixed(1)}', if (p != null) _left(p.left)].join('  ·  '),
+                  [m.kind, if (m.year != null) m.year!, if (ImdbRatings.starLabel(m) != null) ImdbRatings.starLabel(m)!, if (p != null) _left(p.left)].join('  ·  '),
                   style: TextStyle(fontSize: 12.5, color: VyseColors.textDim),
                 ),
               ]),
