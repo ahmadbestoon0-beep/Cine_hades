@@ -18,6 +18,7 @@ import '../../widgets/media_rows.dart';
 import '../../widgets/tv.dart' show TvCard;
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
+import '../../widgets/star_rating.dart';
 
 /// A person: portrait, bio, facts, socials, Known for, Photos and a filmography by department.
 /// Renders immediately from what the caller knows (name, photo) and fills in from TMDB.
