@@ -14,7 +14,7 @@ import '../../core/nav.dart' show ShellRoute;
 import '../../data/catalog/meta_addons.dart' show MetaAddons;
 import '../../data/catalog/tmdb_key.dart' show TmdbKey;
 import '../../data/ai/gemini_keys.dart' show GeminiKeys;
-import '../../data/ai/gemini.dart' show GeminiClient;
+import '../../data/ai/gemini.dart' show GeminiClient, geminiModels;
 import '../../data/discord/discord_presence.dart' show DiscordPresence;
 import '../../data/discord/discord_status.dart' show DiscordStatus;
 import '../../data/net.dart' show EncryptedDns;
@@ -4309,13 +4309,20 @@ class _GeminiKeysSection extends StatelessWidget {
   }
 
   Future<void> _test(BuildContext context, String key) async {
-    final ok = await GeminiClient.checkKey(key);
+    final models = await GeminiClient.modelsForKey(key);
     if (!context.mounted) return;
+    final mine = [for (final m in geminiModels) if (models.contains(m)) m];
     showToast(
       context,
-      Text(ok ? 'That key works' : 'That key is not accepted — check it and try again',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-      icon: ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+      Text(
+        models.isEmpty
+            ? 'That key is not accepted — check it and try again'
+            : mine.isEmpty
+                ? 'Key works, but none of your models (Helium, Hydrogen, 3.8 Flash) are open to it yet'
+                : 'Key works — ${mine.length == geminiModels.length ? 'all your models' : mine.join(', ')} available',
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+      icon: models.isEmpty ? Icons.error_outline_rounded : Icons.check_circle_rounded,
     );
   }
 
