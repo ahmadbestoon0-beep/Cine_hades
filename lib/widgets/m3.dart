@@ -179,8 +179,9 @@ class M3Chip extends StatelessWidget {
         padding: EdgeInsets.only(left: lead == null ? 16 : 8, right: trailing == null ? 16 : 8),
         decoration: BoxDecoration(
           color: _layer(bg, fg, hovered, pressed),
-          borderRadius: BorderRadius.circular(8),
-          border: on ? null : Border.all(color: s.outlineVariant),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: on ? s.primary.withValues(alpha: .55) : s.outlineVariant),
+          boxShadow: on ? [BoxShadow(color: s.primary.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, 3))] : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

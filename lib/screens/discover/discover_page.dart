@@ -24,6 +24,7 @@ import '../home/addon_home.dart' show NoMetadata, afterBuild;
 import '../profile/plugin_index_page.dart' show PluginIndexPage;
 import '../../widgets/star_rating.dart';
 import '../../data/catalog/imdb_rating.dart';
+import 'cinematic.dart';
 
 /// One logical source/extension in Discover's top bar, grouping its feeds (e.g., Popular, Latest,
 /// Recently Uploaded) under a single pill instead of repeating the extension name per catalog.
@@ -159,6 +160,7 @@ class DiscoverPage extends StatefulWidget {
     this.logo,
     this.catalog,
     this.genre,
+    this.cinematic = true,
   });
 
   final String title;
@@ -171,6 +173,10 @@ class DiscoverPage extends StatefulWidget {
   /// Opens on one of your metadata addons' catalogs, at [genre] when given.
   final CatalogRef? catalog;
   final String? genre;
+
+  /// The cinematic browse look (the default): a featured banner and glass rails over
+  /// the same results. Shorts opts out.
+  final bool cinematic;
 
   @override
   State<DiscoverPage> createState() => _DiscoverPageState();
@@ -610,6 +616,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               },
               onApply: _apply,
               onOpenFilters: hasFilters ? (desktop ? _openFilterDrawer : _openFilterSheet) : null,
+              cinematic: widget.cinematic,
               sources: choices < 2
                   ? null
                   : _CatalogBar(
@@ -617,6 +624,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
                       tmdb: _hasTmdbFeed && widget.catalog == null,
                       selectedGroup: group,
                       onPickGroup: _pickGroup,
+                      glass: widget.cinematic,
+                      accent: sectionAccent(widget.initial.type),
                     ),
               extensionFeeds: cat == null ? null : feeds,
               selectedGenre: _c.genre,
@@ -741,6 +750,7 @@ class _Results extends StatelessWidget {
     this.selectedGenre,
     this.onPickFeed,
     this.onPickGenre,
+    this.cinematic = false,
   });
 
   final DiscoverController controller;
@@ -763,11 +773,40 @@ class _Results extends StatelessWidget {
   final ValueChanged<CatalogRef>? onPickFeed;
   final ValueChanged<String?>? onPickGenre;
 
+  /// The cinematic look (Movies / TV Shows): featured banner + glass rails. See DiscoverPage.cinematic.
+  final bool cinematic;
+
   @override
   Widget build(BuildContext context) {
     final c = controller;
     final q = c.query;
     final cat = c.catalog;
+    final accent = sectionAccent(q.type);
+    // The cinematic opening: the first backdrop the results offer, while nobody is
+    // searching. It leaves the grid (see _grid) so it is not shown twice.
+    var featuredIndex = -1;
+    Media? featured;
+    if (cinematic && cat == null && c.search.isEmpty && c.items.isNotEmpty) {
+      for (var i = 0; i < c.items.length; i++) {
+        if (c.items[i].backdropPath != null) {
+          featuredIndex = i;
+          break;
+        }
+      }
+      if (featuredIndex < 0) featuredIndex = 0;
+      featured = c.items[featuredIndex];
+    }
+    final feat = featured;
+    Widget searchField(double height) {
+      final field = VyseSearchField(
+        controller: searchController,
+        hint: searchHint,
+        height: height,
+        busy: c.reloading && c.search.isNotEmpty,
+        onSubmit: onSearchSubmit,
+      );
+      return field;
+    }
     final phone = Layout.isPhone(context);
     final ff = Layout.of(context);
     final side = phone ? 16.0 : Layout.inset(context);
@@ -788,23 +827,21 @@ class _Results extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (header != null) ...[header!, const SizedBox(height: 20)],
               if (sources != null) ...[sources!, const SizedBox(height: 12)],
+              if (feat != null) ...[
+                CinematicBanner(media: feat, accent: accent, onOpen: () => openDetails(context, feat)),
+                const SizedBox(height: 14),
+              ],
               Row(children: [
                 Expanded(
                   child: cat == null
-                      ? _SortBar(sort: q.sort, onChanged: (s) => onApply(q.copyWith(sort: s)))
-                      : _FeedBar(feeds: extensionFeeds ?? const [], selected: cat, onPick: onPickFeed!),
+                      ? _SortBar(sort: q.sort, onChanged: (s) => onApply(q.copyWith(sort: s)), glass: cinematic, accent: accent)
+                      : _FeedBar(feeds: extensionFeeds ?? const [], selected: cat, onPick: onPickFeed!, glass: cinematic, accent: accent),
                 ),
                 if (!phone) ...[
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 240,
-                    child: VyseSearchField(
-                      controller: searchController,
-                      hint: searchHint,
-                      height: 40,
-                      busy: c.reloading && c.search.isNotEmpty,
-                      onSubmit: onSearchSubmit,
-                    ),
+                    child: searchField(40),
                   ),
                 ],
                 if (onOpenFilters != null) ...[
@@ -812,18 +849,14 @@ class _Results extends StatelessWidget {
                   _FiltersButton(
                     count: cat == null ? q.activeFilters : (selectedGenre != null ? 1 : 0),
                     onTap: onOpenFilters!,
+                    glass: cinematic,
+                    accent: accent,
                   ),
                 ],
               ]),
               if (phone) ...[
                 const SizedBox(height: 10),
-                VyseSearchField(
-                  controller: searchController,
-                  hint: searchHint,
-                  height: 44,
-                  busy: c.reloading && c.search.isNotEmpty,
-                  onSubmit: onSearchSubmit,
-                ),
+                searchField(44),
               ],
               if (cat == null)
                 _ActiveFilters(query: q, onChanged: onApply)
@@ -857,7 +890,7 @@ class _Results extends StatelessWidget {
           // (names under posters: Settings > Appearance > Home, followed at once)
           sliver: ValueListenableBuilder<bool>(
             valueListenable: PosterNames.changes,
-            builder: (context, _, _) => _grid(context, maxExtent),
+            builder: (context, _, _) => _grid(context, maxExtent, featuredIndex),
           ),
         ),
         SliverToBoxAdapter(
@@ -870,7 +903,7 @@ class _Results extends StatelessWidget {
     );
   }
 
-  Widget _grid(BuildContext context, double maxExtent) {
+  Widget _grid(BuildContext context, double maxExtent, int featuredIndex) {
     final c = controller;
     // an addon catalog of square or landscape pictures: cards of that shape
     final shape = c.catalog == null ? 'poster' : MetaAddons.shapeOf(c.catalog!);
@@ -948,6 +981,8 @@ class _Results extends StatelessWidget {
       );
     }
 
+    // (the featured title stands in the banner above: the grid skips it while it does)
+    final skip = featuredIndex >= 0 ? 1 : 0;
     return SliverAnimatedOpacity(
       opacity: c.reloading ? .35 : 1,
       duration: const Duration(milliseconds: 220),
@@ -955,15 +990,20 @@ class _Results extends StatelessWidget {
         gridDelegate: delegate,
         delegate: SliverChildBuilderDelegate(
           (_, i) {
-            final m = c.items[i];
+            final m = c.items[featuredIndex < 0 || i < featuredIndex ? i : i + 1];
             return FadeSlideIn(
               key: ValueKey('${c.generation}/${m.key}'),
               delay: Duration(milliseconds: 22 * (i % 20)),
               offset: 12,
-              child: _DiscoverCard(media: m, showKind: cat == null && c.query.type == MediaType.all, named: named),
+              child: _DiscoverCard(
+                media: m,
+                showKind: cat == null && (c.query.type == MediaType.all || cinematic),
+                named: named,
+                cinematic: cinematic,
+              ),
             );
           },
-          childCount: c.items.length,
+          childCount: c.items.length - skip,
         ),
       ),
     );
@@ -1084,21 +1124,26 @@ class _TiltCardState extends State<_TiltCard> {
 }
 
 class _DiscoverCard extends StatelessWidget {
-  const _DiscoverCard({required this.media, required this.showKind, this.named = false});
+  const _DiscoverCard({required this.media, required this.showKind, this.named = false, this.cinematic = false});
   final Media media;
   final bool showKind;
 
   /// Its name and year under it ([PosterNames]); under the mouse only its rating then.
   final bool named;
 
+  /// The cinematic browse look: a series wears its kind over its year, and the hover
+  /// overlay names its genres.
+  final bool cinematic;
+
   @override
   Widget build(BuildContext context) {
     final tag = 'discover/${media.key}';
+    final genres = cinematic ? genreNames(media, max: 2).join(' · ') : '';
     return _TiltCard(
       child: OutlineCard(
         label: media.title,
       onTap: () => openDetails(context, media, heroTag: tag),
-      below: named ? CardName(title: media.title, detail: media.year ?? media.kind) : null,
+      below: named ? CardName(title: media.title, detail: cinematic && media.isTv ? [media.kind, if (media.year != null) media.year].join(' · ') : (media.year ?? media.kind)) : null,
       builder: (hovered) => Stack(fit: StackFit.expand, children: [
         // Decoded at the card's size (an addon's poster can be 2000 pixels wide), worked out
         // outside the Hero so that its flight back keeps this very copy.
@@ -1167,6 +1212,11 @@ class _DiscoverCard extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2)),
                   const SizedBox(height: 3),
                 ],
+                if (!named && genres.isNotEmpty) ...[
+                  Text(genres, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
+                  const SizedBox(height: 3),
+                ],
                 Row(children: [
                   if (!named) Text(media.year ?? '—', style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
                   const Spacer(),
@@ -1207,11 +1257,13 @@ class _DiscoverCard extends StatelessWidget {
 /// What the page browses: TMDB, or one pill per grouped extension/addon. One row to a D-pad,
 /// entered on the one on show.
 class _CatalogBar extends StatelessWidget {
-  const _CatalogBar({required this.groups, required this.tmdb, required this.selectedGroup, required this.onPickGroup});
+  const _CatalogBar({required this.groups, required this.tmdb, required this.selectedGroup, required this.onPickGroup, this.glass = false, this.accent});
   final List<DiscoverCatalogGroup> groups;
   final bool tmdb;
   final DiscoverCatalogGroup? selectedGroup;
   final ValueChanged<DiscoverCatalogGroup?> onPickGroup;
+  final bool glass;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) => _PillRow(
@@ -1220,6 +1272,8 @@ class _CatalogBar extends StatelessWidget {
           for (final g in groups) (key: g.key, label: g.label, note: g.note),
         ],
         selected: selectedGroup?.key ?? 'tmdb',
+        glass: glass,
+        accent: accent,
         onPick: (k) => onPickGroup(k == 'tmdb' ? null : groups.firstWhere((g) => g.key == k)),
       );
 }
@@ -1227,10 +1281,12 @@ class _CatalogBar extends StatelessWidget {
 /// An extension's feeds (e.g., Popular, Latest, Recently Uploaded) shown in the same spot as
 /// TMDB's sort bar.
 class _FeedBar extends StatelessWidget {
-  const _FeedBar({required this.feeds, required this.selected, required this.onPick});
+  const _FeedBar({required this.feeds, required this.selected, required this.onPick, this.glass = false, this.accent});
   final List<({CatalogRef ref, String label})> feeds;
   final CatalogRef selected;
   final ValueChanged<CatalogRef> onPick;
+  final bool glass;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -1240,6 +1296,8 @@ class _FeedBar extends StatelessWidget {
         for (final f in feeds) (key: f.ref.key, label: f.label, note: null),
       ],
       selected: selected.key,
+      glass: glass,
+      accent: accent,
       onPick: (k) => onPick(feeds.firstWhere((f) => f.ref.key == k).ref),
     );
   }
@@ -1247,173 +1305,215 @@ class _FeedBar extends StatelessWidget {
 
 /// Pills in the sort bar's look, scrolling sideways; the one picked has the accent dot.
 class _PillRow extends StatelessWidget {
-  const _PillRow({required this.options, required this.selected, required this.onPick});
+  const _PillRow({required this.options, required this.selected, required this.onPick, this.glass = false, this.accent});
   final List<({String key, String label, String? note})> options;
   final String selected;
   final ValueChanged<String> onPick;
 
+  /// The cinematic look: the row sits in liquid glass, the picked pill wears [accent].
+  final bool glass;
+  final Color? accent;
+
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .05),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: .06)),
-        ),
-        child: DpadRail(
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final o in options)
-              Pressable(
-                onTap: () => onPick(o.key),
-                railEntry: o.key == selected,
-                builder: (context, hovered, pressed) {
-                  final on = o.key == selected;
-                  return AnimatedContainer(
+  Widget build(BuildContext context) {
+    final a = accent ?? VyseColors.accent;
+    final bar = DpadRail(
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (final o in options)
+          Pressable(
+            onTap: () => onPick(o.key),
+            railEntry: o.key == selected,
+            builder: (context, hovered, pressed) {
+              final on = o.key == selected;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  color: on ? (glass ? a.withValues(alpha: .22) : const Color(0xFF242842)) : Colors.white.withValues(alpha: hovered ? .05 : 0),
+                  border: glass && on ? Border.all(color: a.withValues(alpha: .4)) : null,
+                  boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9),
-                      color: on ? const Color(0xFF242842) : Colors.white.withValues(alpha: hovered ? .05 : 0),
-                      boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
+                    width: on ? 6 : 0,
+                    height: 6,
+                    margin: EdgeInsets.only(right: on ? 7 : 0),
+                    decoration: BoxDecoration(color: a, shape: BoxShape.circle),
+                  ),
+                  Text(
+                    o.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                      color: on || hovered ? VyseColors.text : VyseColors.textDim,
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        width: on ? 6 : 0,
-                        height: 6,
-                        margin: EdgeInsets.only(right: on ? 7 : 0),
-                        decoration: BoxDecoration(color: VyseColors.accent, shape: BoxShape.circle),
-                      ),
-                      Text(
-                        o.label,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-                          color: on || hovered ? VyseColors.text : VyseColors.textDim,
-                        ),
-                      ),
-                      if (o.note != null) ...[
-                        const SizedBox(width: 6),
-                        Text(o.note!, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textFaint)),
-                      ],
-                    ]),
-                  );
-                },
+                  ),
+                  if (o.note != null) ...[
+                    const SizedBox(width: 6),
+                    Text(o.note!, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textFaint)),
+                  ],
+                ]),
+              );
+            },
+          ),
+      ]),
+    );
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: glass
+            ? Glass(radius: 14, blur: 18, opacity: .5, padding: const EdgeInsets.all(4), borderColor: a.withValues(alpha: .22), child: bar)
+            : Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .05),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white.withValues(alpha: .06)),
+                ),
+                child: bar,
               ),
-          ]),
-        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // ───────────────────────── Sort + active filters ─────────────────────────
 
 class _SortBar extends StatelessWidget {
-  const _SortBar({required this.sort, required this.onChanged});
+  const _SortBar({required this.sort, required this.onChanged, this.glass = false, this.accent});
   final SortBy sort;
   final ValueChanged<SortBy> onChanged;
 
+  /// The cinematic look: the bar sits in liquid glass, the picked sort wears [accent].
+  final bool glass;
+  final Color? accent;
+
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: VyseColors.ink.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: .06)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (final s in SortBy.values)
-                Pressable(
-                  onTap: () => onChanged(s),
-                  builder: (context, hovered, pressed) {
-                    final on = s == sort;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(9),
-                        color: on ? const Color(0xFF242842) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
-                        boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          width: on ? 6 : 0,
-                          height: 6,
-                          margin: EdgeInsets.only(right: on ? 7 : 0),
-                          decoration: BoxDecoration(color: VyseColors.accent, shape: BoxShape.circle),
-                        ),
-                        AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 220),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-                            color: on || hovered ? VyseColors.text : VyseColors.textDim,
-                          ),
-                          child: Text(s.label),
-                        ),
-                      ]),
-                    );
-                  },
+  Widget build(BuildContext context) {
+    final a = accent ?? VyseColors.accent;
+    final bar = Row(mainAxisSize: MainAxisSize.min, children: [
+      for (final s in SortBy.values)
+        Pressable(
+          onTap: () => onChanged(s),
+          builder: (context, hovered, pressed) {
+            final on = s == sort;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                color: on ? (glass ? a.withValues(alpha: .22) : const Color(0xFF242842)) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
+                border: glass && on ? Border.all(color: a.withValues(alpha: .4)) : null,
+                boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: on ? 6 : 0,
+                  height: 6,
+                  margin: EdgeInsets.only(right: on ? 7 : 0),
+                  decoration: BoxDecoration(color: a, shape: BoxShape.circle),
                 ),
-            ]),
-          ),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 220),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                    color: on || hovered ? VyseColors.text : VyseColors.textDim,
+                  ),
+                  child: Text(s.label),
+                ),
+              ]),
+            );
+          },
         ),
-      );
+    ]);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: glass
+            ? Glass(radius: 14, blur: 18, opacity: .5, padding: const EdgeInsets.all(4), borderColor: a.withValues(alpha: .22), child: bar)
+            : Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: VyseColors.ink.withValues(alpha: .05),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: VyseColors.ink.withValues(alpha: .06)),
+                ),
+                child: bar,
+              ),
+      ),
+    );
+  }
 }
 
 class _FiltersButton extends StatelessWidget {
-  const _FiltersButton({required this.count, required this.onTap});
+  const _FiltersButton({required this.count, required this.onTap, this.glass = false, this.accent});
   final int count;
   final VoidCallback onTap;
 
+  /// The cinematic look: liquid glass, ringed in [accent] while filters are on.
+  final bool glass;
+  final Color? accent;
+
   @override
-  Widget build(BuildContext context) => Pressable(
-        onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
-          scale: pressed ? .94 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-              border: Border.all(color: VyseColors.stroke),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.tune_rounded, size: 16),
-              const SizedBox(width: 6),
-              const Text('Filters', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 220),
-                child: count == 0
-                    ? const SizedBox.shrink()
-                    : Container(
-                        margin: const EdgeInsets.only(left: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
-                        child: Text('$count',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
-                      ),
+  Widget build(BuildContext context) {
+    final a = accent ?? VyseColors.accent;
+    final content = Row(mainAxisSize: MainAxisSize.min, children: [
+      const Icon(Icons.tune_rounded, size: 16),
+      const SizedBox(width: 6),
+      const Text('Filters', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        child: count == 0
+            ? const SizedBox.shrink()
+            : Container(
+                margin: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: a, borderRadius: BorderRadius.circular(10)),
+                child: Text('$count',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeData.estimateBrightnessForColor(a) == Brightness.dark ? Colors.white : Colors.black)),
               ),
-            ]),
-          ),
-        ),
-      );
+      ),
+    ]);
+    return Pressable(
+      onTap: onTap,
+      builder: (context, hovered, pressed) => AnimatedScale(
+        scale: pressed ? .94 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: glass
+            ? Glass(
+                radius: 20,
+                blur: 16,
+                opacity: .5,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                borderColor: count > 0 ? a.withValues(alpha: .5) : null,
+                child: content,
+              )
+            : AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
+                  border: Border.all(color: VyseColors.stroke),
+                ),
+                child: content,
+              ),
+      ),
+    );
+  }
 }
 
 /// Removable pills for every active filter, so you always see (and can undo) what's narrowing the grid.
@@ -1810,7 +1910,15 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 22, bottom: 10),
-        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 3,
+            height: 12,
+            decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+          ),
+          const SizedBox(width: 8),
+          Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .4, color: VyseColors.textDim)),
+        ]),
       );
 }
 

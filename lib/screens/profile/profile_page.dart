@@ -682,17 +682,28 @@ class _Section extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title,
-            style: tvLook
-                ? Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)
-                : const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.4)),
+        Row(children: [
+          Container(
+            width: 3.5,
+            height: 24,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+          ),
+          Expanded(
+            child: Text(title,
+                style: tvLook
+                    ? Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)
+                    : const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.4)),
+          ),
+        ]),
         if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle!, style: TextStyle(fontSize: 13, color: VyseColors.textDim))],
         const SizedBox(height: 14),
         Container(
           decoration: BoxDecoration(
             color: _card,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: VyseColors.stroke),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 24, offset: const Offset(0, 8))],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 22),
           child: Column(
@@ -733,7 +744,7 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -.2)),
                   if (subtitleWidget != null || subtitle != null) ...[
                     const SizedBox(height: 4),
                     subtitleWidget ?? Text(subtitle!, style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.35)),

@@ -93,10 +93,21 @@ class _CollectionsPageState extends State<CollectionsPage> {
                 // On a phone "Collections" gets the whole line and the buttons go under it:
                 // beside them it was squeezed until it broke mid-word ("Collect/ions").
                 if (Layout.isPhone(context)) ...[
-                  const Text('Collections',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                  Row(children: [
+                    Container(
+                      width: 3.5,
+                      height: 34,
+                      margin: const EdgeInsets.only(top: 3),
+                      decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text('Collections',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                    ),
+                  ]),
                   const SizedBox(height: 10),
                   Row(children: [
                     PillButton(label: 'Import', icon: Icons.ios_share_rounded, onTap: _import),
@@ -105,6 +116,13 @@ class _CollectionsPageState extends State<CollectionsPage> {
                   ]),
                 ] else
                   Row(children: [
+                    Container(
+                      width: 3.5,
+                      height: 40,
+                      margin: const EdgeInsets.only(top: 3),
+                      decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+                    ),
+                    const SizedBox(width: 12),
                     const Expanded(
                       child: Text('Collections',
                           maxLines: 1,

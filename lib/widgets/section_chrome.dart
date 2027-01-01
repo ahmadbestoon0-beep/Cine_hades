@@ -64,21 +64,33 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final canPop = Navigator.of(context).canPop();
-    final titleBlock = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      FadeSlideIn(
-        offset: 10,
-        // One line, always: squeezing this beside the header buttons on a phone broke
-        // words in the middle ("Collect/ions"). The buttons go under it there instead.
-        child: Text(title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+    final titleBlock = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // the section's accent tick: every page in the app opens the same editorial way
+      Container(
+        width: 3.5,
+        height: phone ? 34 : 40,
+        margin: const EdgeInsets.only(top: 3),
+        decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
       ),
-      const SizedBox(height: 6),
-      FadeSlideIn(
-        delay: const Duration(milliseconds: 60),
-        offset: 8,
-        child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          FadeSlideIn(
+            offset: 10,
+            // One line, always: squeezing this beside the header buttons on a phone broke
+            // words in the middle ("Collect/ions"). The buttons go under it there instead.
+            child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+          ),
+          const SizedBox(height: 6),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 60),
+            offset: 8,
+            child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+          ),
+        ]),
       ),
     ]);
     final header = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -207,8 +219,8 @@ class _VyseSearchFieldState extends State<VyseSearchField> {
           height: widget.height ?? (phone ? 48 : 52),
           padding: EdgeInsets.symmetric(horizontal: (widget.height ?? 52) < 46 ? 12 : 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: VyseColors.ink.withValues(alpha: _focused ? .09 : (_hovered ? .07 : .05)),
+            borderRadius: BorderRadius.circular(18),
+            color: VyseColors.surface.withValues(alpha: _focused ? .88 : (_hovered ? .72 : .58)),
             border: Border.all(
               color: _focused ? VyseColors.accent.withValues(alpha: .55) : VyseColors.ink.withValues(alpha: _hovered ? .14 : .08),
               width: _focused ? 1.5 : 1,
@@ -348,6 +360,8 @@ class FilterChipPill extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 color: selected ? VyseColors.pill(false) : VyseColors.ink.withValues(alpha: hovered ? .1 : 0),
+                border: Border.all(color: selected ? VyseColors.accent.withValues(alpha: .45) : Colors.transparent),
+                boxShadow: selected ? [BoxShadow(color: VyseColors.accent.withValues(alpha: .22), blurRadius: 14, offset: const Offset(0, 3))] : null,
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
@@ -471,11 +485,16 @@ class EmptyState extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 24),
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: .05)),
-                child: Icon(icon, size: 28, color: VyseColors.textDim),
+              Glass(
+                radius: 999,
+                blur: 14,
+                opacity: .45,
+                padding: EdgeInsets.zero,
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Icon(icon, size: 28, color: VyseColors.accent.withValues(alpha: .85)),
+                ),
               ),
               const SizedBox(height: 16),
               Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),

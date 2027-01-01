@@ -143,18 +143,29 @@ class _HistoryPageState extends State<HistoryPage> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Watch History', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
-                            const SizedBox(height: 6),
-                            Text(
-                              all.isEmpty
-                                  ? 'What you watch shows up here'
-                                  : [
-                                      '${all.length} ${all.length == 1 ? 'title' : 'titles'}',
-                                      if (finished > 0) '$finished finished',
-                                      if (all.length - finished > 0) '${all.length - finished} in progress',
-                                    ].join('  ·  '),
-                              style: TextStyle(fontSize: phone ? 12.5 : 14, color: VyseColors.textDim, fontWeight: FontWeight.w500),
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Container(
+                              width: 3.5,
+                              height: phone ? 34 : 40,
+                              margin: const EdgeInsets.only(top: 3),
+                              decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text('Watch History', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                                const SizedBox(height: 6),
+                                Text(
+                                  all.isEmpty
+                                      ? 'What you watch shows up here'
+                                      : [
+                                          '${all.length} ${all.length == 1 ? 'title' : 'titles'}',
+                                          if (finished > 0) '$finished finished',
+                                          if (all.length - finished > 0) '${all.length - finished} in progress',
+                                        ].join('  ·  '),
+                                  style: TextStyle(fontSize: phone ? 12.5 : 14, color: VyseColors.textDim, fontWeight: FontWeight.w500),
+                                ),
+                              ]),
                             ),
                           ]),
                         ),

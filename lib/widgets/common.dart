@@ -795,13 +795,14 @@ class PillButton extends StatelessWidget {
               height: 46,
               padding: const EdgeInsets.symmetric(horizontal: 24),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 color: a != null
                     ? (hovered ? Color.lerp(a, Colors.white, .15) : a)
                     : primary
                     ? VyseColors.pill(hovered, rest: const Color(0xFFF1F1F5), lit: Colors.white)
                     : VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
                 border: primary ? null : Border.all(color: VyseColors.ink.withValues(alpha: .14)),
+                boxShadow: primary ? [BoxShadow(color: Colors.black.withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 5))] : null,
                 boxShadow: primary && hovered
                     ? [BoxShadow(color: (a ?? Colors.white).withValues(alpha: a != null ? .45 : .25), blurRadius: 24)]
                     : null,
