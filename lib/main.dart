@@ -38,6 +38,8 @@ import 'data/net.dart' show EncryptedDns;
 import 'data/catalog/collections.dart' show Collections;
 import 'data/catalog/tmdb.dart' show MyList;
 import 'data/catalog/tmdb_key.dart' show TmdbKey;
+import 'data/ai/gemini_keys.dart' show GeminiKeys;
+import 'data/ai/chat_store.dart' show ChatStore;
 import 'data/downloads/downloads.dart';
 import 'data/music/music_downloads.dart' show MusicDownloads;
 import 'data/usenet/usenet.dart';
@@ -208,6 +210,8 @@ Future<void> _prepare() async {
     FebBox.initialize(), // (its token, from the keychain: the FebBox source is asked with one)
     Virgil.initialize(), // (its session, from the keychain: the Virgil source is asked with one)
     TmdbKey.initialize(), // (your own TMDB key, from the keychain: TMDB is asked with it)
+    GeminiKeys.initialize(), // (your Gemini keys for Cinehades Intelligence, from the keychain)
+    ChatStore.initialize(), // (Intelligence chat history, on this device)
     // Usenet: your providers and indexers (keychain), what releases did; no engine unless kept warm
     Usenet.initialize(),
     Account.initialize(),

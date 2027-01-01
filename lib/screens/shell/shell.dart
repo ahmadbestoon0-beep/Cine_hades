@@ -24,6 +24,8 @@ import '../../data/party/friends.dart';
 import '../../data/party/party_music.dart';
 import '../../data/party/watch_party.dart';
 import '../../data/catalog/discover.dart';
+import '../coming/coming_page.dart';
+import '../intelligence/intelligence_page.dart';
 import '../../data/discord/discord_status.dart';
 import '../../data/lan_sync/lan_bubble_sync.dart';
 import '../../data/updates/updater.dart';
@@ -108,6 +110,8 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
       'downloads' => const DownloadsPage(),
       'history' => const HistoryPage(),
       'servers' => const ServersPage(),
+      'coming' => const ComingPage(),
+      'intelligence' => const IntelligencePage(),
       'local' => const LocalPage(),
       'manga' => const MangaPage(),
       'novels' => const NovelsPage(),

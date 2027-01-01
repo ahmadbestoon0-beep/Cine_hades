@@ -43,6 +43,8 @@ const navItems = [
   NavItem('music', 'Music', Icons.music_note_outlined, Icons.music_note_rounded),
   NavItem('audiobooks', 'Audiobooks', Icons.headphones_outlined, Icons.headphones_rounded),
   NavItem('radio', 'Radio', Icons.radio_outlined, Icons.radio_rounded),
+  NavItem('coming', 'Countdown', Icons.hourglass_top_outlined, Icons.hourglass_top_rounded),
+  NavItem('intelligence', 'Intelligence', Icons.auto_awesome_outlined, Icons.auto_awesome_rounded),
   NavItem('live', 'Live TV', Icons.live_tv_outlined, Icons.live_tv_rounded),
 ];
 
