@@ -9,11 +9,6 @@ import 'gemini_keys.dart';
 /// The models Cinehades Intelligence offers, by the names they are picked with.
 const geminiModels = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
 
-/// What a picked name falls back to when Google has not opened that exact model yet:
-/// the nearest working Flash models, so a chat never dead-ends on a name. The picked
-/// name is always tried first, and the one that answered is remembered for the chat.
-const _fallbackModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-
 const _host = 'generativelanguage.googleapis.com';
 
 class GeminiHttpException implements Exception {
@@ -38,10 +33,6 @@ abstract final class GeminiClient {
   static final _http = http.Client();
   static int _keyCursor = 0;
   static DateTime? _lastCall;
-
-  /// The model that last answered for each picked name, so a fallback is asked directly
-  /// next time instead of being discovered again on every message.
-  static final _working = <String, String>{};
 
   /// The next key in the pool (the key itself, never shown anywhere).
   static String nextKey() {
@@ -161,7 +152,7 @@ abstract final class GeminiClient {
   }
 
   /// Streams one answer: [contents] is Gemini's own shape (`[{role, parts}]`), each
-  /// chunk calls [onText] with everything so far. Keys and models rotate as needed;
+  /// chunk calls [onText] with everything so far. Keys rotate as needed; the picked model is always the one asked, never a fallback;
   /// [cancelled] returning true stops the stream (the Stop button).
   static Future<String> streamChat({
     required String chosenModel,
@@ -174,48 +165,43 @@ abstract final class GeminiClient {
   }) async {
     final keys = GeminiKeys.keys.value;
     if (keys.isEmpty) throw const GeminiHttpException(0, 'Add a Gemini API key in Profile → Sources first.');
-    final models = <String>[
-      if (_working[chosenModel] case final w?) w else chosenModel,
-      chosenModel,
-      ..._fallbackModels,
-    ].fold(<String>[], (acc, m) => acc.contains(m) ? acc : [...acc, m]);
     var lastError = '';
-    for (final model in models) {
-      for (var attempt = 0; attempt < keys.length; attempt++) {
-        if (cancelled?.call() == true) throw const GeminiCancelled();
-        final key = nextKey();
-        await _pace();
-        try {
-          final text = await _streamOnce(
-            key,
-            model,
-            contents,
-            systemInstruction: systemInstruction,
-            temperature: temperature,
-            onText: onText,
-            cancelled: cancelled,
-          );
-          _working[chosenModel] = model;
-          return text;
-        } on GeminiCancelled {
-          rethrow;
-        } on GeminiHttpException catch (e) {
-          lastError = e.message;
-          if (e.status == 429) {
-            onStatus?.call('Rate limit on that key — switching to another key…');
-            await Future.delayed(Duration(seconds: math.min(2 * (attempt + 1), 8)));
-            continue;
-          }
-          if (e.status == 403) {
-            onStatus?.call('A key was refused — switching to another key…');
-            continue;
-          }
-          if (e.status == 400 || e.status == 404) {
-            onStatus?.call('Trying another model…');
-            break; // next model
-          }
-          rethrow;
+    for (var attempt = 0; attempt < keys.length; attempt++) {
+      if (cancelled?.call() == true) throw const GeminiCancelled();
+      final key = nextKey();
+      await _pace();
+      try {
+        return await _streamOnce(
+          key,
+          chosenModel,
+          contents,
+          systemInstruction: systemInstruction,
+          temperature: temperature,
+          onText: onText,
+          cancelled: cancelled,
+        );
+      } on GeminiCancelled {
+        rethrow;
+      } on GeminiHttpException catch (e) {
+        lastError = e.message;
+        if (e.status == 429) {
+          onStatus?.call('Rate limit on that key — switching to another key…');
+          await Future.delayed(Duration(seconds: math.min(2 * (attempt + 1), 8)));
+          continue;
         }
+        if (e.status == 403) {
+          onStatus?.call('A key was refused — switching to another key…');
+          continue;
+        }
+        if (e.status == 400 || e.status == 404) {
+          // The picked model is the only one ever asked — never a silent
+          // downgrade to an older model. Say so plainly instead.
+          throw GeminiHttpException(
+            e.status,
+            "Model '$chosenModel' is not available to this key yet (${e.status}). It is the only model that will be asked — pick another model in the chat settings, or try a different key in Profile → Sources.",
+          );
+        }
+        rethrow;
       }
     }
     throw GeminiHttpException(0, lastError.isEmpty ? 'Gemini did not answer. Try again.' : lastError);
