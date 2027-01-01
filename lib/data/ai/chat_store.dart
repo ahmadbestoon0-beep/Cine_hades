@@ -134,6 +134,7 @@ class ChatThread {
 /// tabs (or apps) never stops an answer that is on its way; the page only watches.
 abstract final class ChatStore {
   static const _prefsKey = 'intel.chats.v1';
+  static const _instrKey = 'intel.instructions.v1';
   static const _uuid = Uuid();
 
   /// Fires whenever threads change (a chunk landed, a chat opened…): pages rebuild.
@@ -148,6 +149,9 @@ abstract final class ChatStore {
   /// What Gemini is doing meanwhile ("Rate limit on that key — switching…"), or null.
   static String? statusLine;
 
+  /// System instructions the reader saved once, to reuse in any chat.
+  static List<String> savedInstructions = [];
+
   static bool _cancelled = false;
   static DateTime _lastSave = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -160,7 +164,31 @@ abstract final class ChatStore {
           ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       }
     } catch (_) {}
+    try {
+      final p = await SharedPreferences.getInstance();
+      final raw = p.getString(_instrKey);
+      if (raw != null && raw.isNotEmpty) savedInstructions = (jsonDecode(raw) as List).cast<String>();
+    } catch (_) {}
     tick.value++;
+  }
+
+  static Future<void> addSavedInstruction(String text) async {
+    final t = text.trim();
+    if (t.isEmpty || savedInstructions.contains(t)) return;
+    savedInstructions = [t, ...savedInstructions];
+    await _saveInstructions();
+  }
+
+  static Future<void> removeSavedInstruction(String text) async {
+    savedInstructions = [for (final s in savedInstructions) if (s != text) s];
+    await _saveInstructions();
+  }
+
+  static Future<void> _saveInstructions() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setString(_instrKey, jsonEncode(savedInstructions));
+    } catch (_) {}
   }
 
   /// Saves now (settings edits call this; answers save themselves on landing).
@@ -219,8 +247,59 @@ abstract final class ChatStore {
     return out;
   }
 
+  static const _monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  /// Pins a long piece of pasted text as a file (the composer's paste box):
+  /// the chat stays light however much was pasted, and Gemini reads the file.
+  static Future<ChatAttachment> keepText(String text) async {
+    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/intelligence/attachments');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    final now = DateTime.now();
+    final stamp = now.toIso8601String().substring(0, 19).replaceAll(RegExp(r'[:T]'), '-');
+    final file = File('${dir.path}/paste-$stamp.txt');
+    await file.writeAsString(text, encoding: utf8, flush: true);
+    return ChatAttachment(
+        path: file.path, name: 'Paste ${_monthNames[now.month - 1]} ${now.day}, ${now.year}', mime: 'text/plain');
+  }
+
+  /// Rough token count for a text file (about 4 characters per token), for
+  /// the paste box subtitle. Null for pictures and binaries.
+  static Future<int?> tokenEstimate(ChatAttachment a) async {
+    if (a.isImage) return null;
+    if (!a.mime.startsWith('text/') && a.mime != 'application/json') return null;
+    try {
+      final f = File(a.path);
+      if (!await f.exists()) return null;
+      final len = await f.length();
+      if (len == 0) return null;
+      if (len > 8 * 1024 * 1024) return (len / 4).ceil();
+      final text = utf8.decode(await f.readAsBytes(), allowMalformed: true);
+      return (text.length / 4).ceil();
+    } catch (_) {
+      return null;
+    }
+  }
+
   static void cancel() {
     _cancelled = true;
+  }
+
+  /// Asks again from the last thing the reader said: drops the trailing
+  /// answer (and the user turn under it) and sends that turn afresh.
+  static Future<void> retryLast(ChatThread thread) async {
+    if (busy) return;
+    while (thread.messages.isNotEmpty && thread.messages.last.role != 'user') {
+      thread.messages.removeLast();
+    }
+    if (thread.messages.isEmpty) return;
+    final lastUser = thread.messages.removeLast();
+    _touch(thread);
+    tick.value++;
+    await _save(force: true);
+    await send(thread, lastUser.text, lastUser.attachments);
   }
 
   /// Sends [text] (and [attachments]) in [thread] and streams the answer into it.
@@ -344,13 +423,16 @@ abstract final class ChatStore {
 
   /// Writes one answer to a text file in Intelligence exports — only ever when the
   /// reader taps Save on it, never on its own. Returns the file (for the toast).
-  static Future<File> saveToFile(ChatThread thread, ChatMessage m) async {
+  static Future<File> saveToFile(ChatThread thread, ChatMessage m, {String ext = 'md'}) async {
     final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/intelligence');
     if (!await dir.exists()) await dir.create(recursive: true);
     final safe = thread.title.replaceAll(RegExp(r'[^\w\- ]+'), '').trim().replaceAll(' ', '-').toLowerCase();
     final stamp = DateTime.now().toIso8601String().substring(0, 19).replaceAll(RegExp(r'[:T]'), '-');
-    final file = File('${dir.path}/${safe.isEmpty ? 'chat' : safe}-$stamp.md');
-    await file.writeAsString('# ${thread.title}\n\n${m.text}\n', flush: true);
+    final file = File('${dir.path}/${safe.isEmpty ? 'chat' : safe}-$stamp.$ext');
+    // Markdown keeps the chat title header; text and subtitles are the words
+    // alone, UTF-8, exactly as the model wrote them.
+    final body = ext == 'md' ? '# ${thread.title}\n\n${m.text}\n' : '${m.text}\n';
+    await file.writeAsString(body, encoding: utf8, flush: true);
     return file;
   }
 }
