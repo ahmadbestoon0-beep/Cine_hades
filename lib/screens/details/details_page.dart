@@ -38,6 +38,7 @@ import '../../widgets/watched_marks.dart';
 import '../../widgets/m3.dart';
 import '../../widgets/tv.dart';
 import '../../data/trackers/tracker_hub.dart';
+import '../../widgets/star_rating.dart';
 
 part 'anime_details_page.dart';
 
@@ -683,12 +684,7 @@ class _MetaLine extends StatelessWidget {
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded, color: VyseColors.star, size: 15),
-                    const SizedBox(width: 3),
-                    Text(
-                      media.rating.toStringAsFixed(1),
-                      style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13),
-                    ),
+                    StarRating(media: media, detailed: true),
                     if (d != null && d.voteCount > 0) ...[
                       const SizedBox(width: 4),
                       Text('(${fmtCompact(d.voteCount)})', style: TextStyle(color: VyseColors.textFaint, fontSize: 12)),

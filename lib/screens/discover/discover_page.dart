@@ -21,6 +21,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage, GenreChip, GenreLegend, VyseSearchField;
 import '../home/addon_home.dart' show NoMetadata, afterBuild;
 import '../profile/plugin_index_page.dart' show PluginIndexPage;
+import '../../widgets/star_rating.dart';
 
 /// One logical source/extension in Discover's top bar, grouping its feeds (e.g., Popular, Latest,
 /// Recently Uploaded) under a single pill instead of repeating the extension name per catalog.
@@ -1093,9 +1094,7 @@ class _DiscoverCard extends StatelessWidget {
                 Row(children: [
                   if (!named) Text(media.year ?? '—', style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
                   const Spacer(),
-                  const Icon(Icons.star_rounded, size: 12, color: VyseColors.star),
-                  const SizedBox(width: 2),
-                  Text(media.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 10.5, color: VyseColors.star)),
+                  StarRating(media: media, iconSize: 12, fontSize: 10.5, weight: FontWeight.normal),
                 ]),
               ]),
             ),

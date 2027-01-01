@@ -961,13 +961,10 @@ class _CreditRow extends StatelessWidget {
             const SizedBox(width: 12),
             SizedBox(
               width: 44,
-              child: m.rating > 0
-                  ? Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      const Icon(Icons.star_rounded, size: 13, color: VyseColors.star),
-                      const SizedBox(width: 2),
-                      Text(m.rating.toStringAsFixed(1), style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
-                    ])
-                  : null,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: StarRating(media: m, iconSize: 13, fontSize: 12, weight: FontWeight.normal, textColor: VyseColors.textDim),
+              ),
             ),
             AnimatedOpacity(
               opacity: hovered ? 1 : 0,

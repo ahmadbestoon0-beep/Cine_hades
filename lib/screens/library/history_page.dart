@@ -11,6 +11,7 @@ import '../../widgets/voice_search.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../data/trackers/tracker_hub.dart';
+import '../../data/catalog/imdb_rating.dart';
 import '../player/player_page.dart';
 
 enum _Filter {
@@ -363,11 +364,12 @@ class _HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = entry;
     final m = e.media;
+    ImdbRatings.warm(m);
     final pct = (e.fraction * 100).round();
     final meta = [
       if (m.year != null) m.year!,
       m.kind,
-      if (m.rating > 0) '★ ${m.rating.toStringAsFixed(1)}',
+      if (ImdbRatings.starLabel(m) != null) ImdbRatings.starLabel(m)!,
       if (e.season != null && e.episode != null) episodeLabel(e.season, e.episode ?? 0, gap: ' '),
       _ago(e.updated),
     ].join('  ·  ');

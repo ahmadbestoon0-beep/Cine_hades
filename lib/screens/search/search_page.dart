@@ -33,6 +33,7 @@ import '../../data/trackers/tracker_hub.dart';
 import 'open_link.dart';
 import '../home/addon_home.dart' show AddonGenreGrid, AddonHome, NoMetadata, afterBuild;
 import '../player/player_page.dart';
+import '../../widgets/star_rating.dart';
 
 /// Search: a glowing bar up top, then sliders. Before typing you get recents, suggestions,
 /// trending and genres; while typing, a Top result spotlight plus Movies / TV / People rows.
@@ -1554,10 +1555,7 @@ class _TopResult extends StatelessWidget {
                         style: TextStyle(fontSize: phone ? 22 : 30, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.08)),
                     const SizedBox(height: 8),
                     Row(children: [
-                      const Icon(Icons.star_rounded, size: 15, color: VyseColors.star),
-                      const SizedBox(width: 3),
-                      Text(media.rating.toStringAsFixed(1),
-                          style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13)),
+                      StarRating(media: media),
                       const SizedBox(width: 10),
                       Text([media.year ?? '', media.kind].where((s) => s.isNotEmpty).join('  ·  '),
                           style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
@@ -1679,11 +1677,7 @@ class _TitledPoster extends StatelessWidget {
         Row(children: [
           Text(media.year ?? '—', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
           const Spacer(),
-          if (media.rating > 0) ...[
-            const Icon(Icons.star_rounded, size: 11, color: VyseColors.star),
-            const SizedBox(width: 2),
-            Text(media.rating.toStringAsFixed(1), style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
-          ],
+          StarRating(media: media, iconSize: 11, fontSize: 11, weight: FontWeight.normal, textColor: VyseColors.textFaint),
         ]),
       ]);
 }

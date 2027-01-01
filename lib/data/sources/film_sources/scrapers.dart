@@ -20,6 +20,8 @@ import 'febbox.dart';
 import 'film_sources.dart' show FilmSource;
 import 'virgil.dart';
 import 'vidsrc.dart';
+import 'vidfast.dart';
+import 'superembed.dart';
 /// The film and TV scrapers ported from the Vyla SDK (`src/sources/*.js`) that passed Cinehades's
 /// checks: each found a stream for a real title, played it through the relay (or straight, for
 /// files) and kept playing after a seek far into it. Each keeps its JS logic: requests, headers,
@@ -121,6 +123,8 @@ const portedSources = [
   FilmSource(id: 'cinevu', name: 'Cinevu', note: 'Films and shows, several mirrors', scraper: cinevu),
   FilmSource(id: 'tungtube', name: 'TungTube', note: 'Films and shows, as video files', scraper: tungtube),
   FilmSource(id: 'vidsrcmov', name: 'VidSrc', note: 'Films and shows, up to 1080p', scraper: vidsrcmov), // vidsrcmov.js
+  FilmSource(id: 'vidfast', name: 'VidFast', note: 'Films and shows', scraper: vidfast), // vidfast.vc
+  FilmSource(id: 'superembed', name: 'SuperEmbed', note: 'Films and shows', scraper: superembed), // superembed.stream
   // (not from the SDK: these play from your own account, and are only asked once it is on
   // this device; Settings then switches the source on and puts it first. FebBox stays last.)
   FilmSource(id: 'virgil', name: 'Virgil', note: 'Films and shows, as direct links from your own Virgil account', scraper: virgil, ready: virgilReady),

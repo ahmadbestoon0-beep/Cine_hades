@@ -23,6 +23,7 @@ import 'common.dart';
 import 'section_chrome.dart' show NetImage;
 import 'm3.dart';
 import 'tv.dart';
+import 'star_rating.dart';
 
 const _ease = Curves.easeInOutCubic;
 const _morph = Duration(milliseconds: 720);
@@ -644,16 +645,7 @@ class _Meta extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (!hide) ...[
-          const Icon(Icons.star_rounded, color: VyseColors.star, size: 15),
-          const SizedBox(width: 3),
-          Text(
-            media.rating.toStringAsFixed(1),
-            style: const TextStyle(
-              color: VyseColors.star,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-          ),
+          StarRating(media: media, weight: FontWeight.w600),
         ],
         if (media.year != null) ...[
           if (!hide) const SizedBox(width: 12),

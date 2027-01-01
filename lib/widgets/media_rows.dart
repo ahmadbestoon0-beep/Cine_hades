@@ -23,6 +23,7 @@ import 'common.dart';
 import 'section_chrome.dart' show NetImage;
 import 'tv.dart';
 import 'watched_marks.dart' show WatchedCardBadge;
+import '../data/catalog/imdb_rating.dart';
 
 const _cardRadius = 7.0;
 
@@ -655,13 +656,14 @@ class _LandscapeCardState extends State<LandscapeCard> {
   @override
   Widget build(BuildContext context) {
     final m = widget.media;
+    ImdbRatings.warm(m);
     // its name at rest, on the shade the details have on hover
     final named = !widget.logo || _noLogo;
     final art = m.backdrop('w780') ?? (widget.standIns ? m.poster() : null);
     if (tvLook) {
       return TvCard(
         title: m.title,
-        subtitle: [m.year ?? '', m.kind, '★ ${m.rating.toStringAsFixed(1)}'].where((s) => s.isNotEmpty).join('  ·  '),
+        subtitle: [m.year ?? '', m.kind, if (ImdbRatings.starLabel(m) != null) ImdbRatings.starLabel(m)!].where((s) => s.isNotEmpty).join('  ·  '),
         onTap: () => openDetails(context, m),
         image: _image(art, alignment: m.backdropPath == null ? const Alignment(0, -.4) : Alignment.center),
       );
@@ -757,7 +759,7 @@ class _LandscapeCardState extends State<LandscapeCard> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [m.year ?? '', m.kind, '★ ${m.rating.toStringAsFixed(1)}'].where((s) => s.isNotEmpty).join('  ·  '),
+                      [m.year ?? '', m.kind, if (ImdbRatings.starLabel(m) != null) ImdbRatings.starLabel(m)!].where((s) => s.isNotEmpty).join('  ·  '),
                       style: TextStyle(fontSize: 10.5, color: VyseColors.textDim),
                     ),
                   ],
